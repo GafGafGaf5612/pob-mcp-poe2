@@ -10,6 +10,7 @@ import type { PoBLuaApiClient } from "../pobLuaBridge.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import type { PoBBuild, PoBGem, PoBSkill } from "../types.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { notSupported } from "../utils/notSupported.js";
 import { activeSkillSet, asArray } from "../utils/xmlCollections.js";
 
 export interface LevelingContext {
@@ -80,6 +81,12 @@ export async function handlePlanLeveling(
   }
 ) {
   return wrapHandler('plan leveling', async () => {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "plan_leveling",
+      "the planner still uses PoE1 acts, Merveil/Dominus milestones and PoE1 starter links; PoE2 campaign and gem-availability data are not wired yet",
+    );
+  }
   let className = args.class_name;
   let mainSkill = args.main_skill;
   let ascendancy = args.ascendancy;

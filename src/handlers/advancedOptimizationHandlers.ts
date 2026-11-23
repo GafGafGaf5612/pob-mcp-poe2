@@ -16,6 +16,7 @@ import {
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
 import { loadBuildIfDifferent, readNamedBuild } from "../utils/namedBuild.js";
 import { activeSkillSet, asArray } from "../utils/xmlCollections.js";
+import { notSupported } from "../utils/notSupported.js";
 
 interface AdvancedOptimizationContext {
   buildService: BuildService;
@@ -282,6 +283,12 @@ export async function handleCreateBudgetBuild(
   buildName: string,
   budgetTier: string = 'league-start'
 ) {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "create_budget_build",
+      "its budget is PoE1 Chaos/Tabula/6-link advice; PoE2 prices are Exalted and gems use support slots",
+    );
+  }
   try {
     // Map budget tier to internal level
     const budgetTierMap: Record<string, 'low' | 'medium' | 'high'> = {

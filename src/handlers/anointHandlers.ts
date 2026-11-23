@@ -13,7 +13,9 @@ export async function handleFindBestAnointment(context: { getLuaClient: () => Po
       const dpsPct = result.base.CombinedDPS ? candidate.dpsDelta / result.base.CombinedDPS * 100 : 0;
       const ehpPct = result.base.TotalEHP ? candidate.ehpDelta / result.base.TotalEHP * 100 : 0;
       lines.push(`${index + 1}. **${candidate.name}** [${candidate.nodeId}]`, `   Score: ${candidate.score.toFixed(4)} | DPS Δ: ${candidate.dpsDelta >= 0 ? '+' : ''}${Math.round(candidate.dpsDelta).toLocaleString()} (${dpsPct >= 0 ? '+' : ''}${dpsPct.toFixed(2)}%) | EHP Δ: ${candidate.ehpDelta >= 0 ? '+' : ''}${Math.round(candidate.ehpDelta).toLocaleString()} (${ehpPct >= 0 ? '+' : ''}${ehpPct.toFixed(2)}%)`);
-      if (candidate.recipe?.length) lines.push(`   Oils: ${candidate.recipe.join(' + ')}`);
+      if (candidate.recipe?.length) {
+        lines.push(`   Emotions: ${candidate.recipe.map((emotion) => `${emotion} (distilled)`).join(' + ')}`);
+      }
       lines.push('');
     }
     if (!top.length) lines.push('No candidates were evaluated. Check the selected anointable item and loaded build.');

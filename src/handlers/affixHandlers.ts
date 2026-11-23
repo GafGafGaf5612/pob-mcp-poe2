@@ -10,6 +10,7 @@ import { loadAllMods } from "../services/modDataStore.js";
 import { resolveAffixes } from "../services/affixMatcher.js";
 import { findAffixTiers, findCraftableMods } from "../services/affixQuery.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { notSupported } from "../utils/notSupported.js";
 
 const text = (lines: string[]) => ({ content: [{ type: "text" as const, text: lines.join("\n") }] });
 
@@ -19,6 +20,12 @@ const affixType = (value: string | undefined): AffixSlot | undefined =>
 const tierRange = (statLines: string[]): string => statLines.join(" / ");
 
 export async function handleClassifyItemAffixes(args: { mod_lines: string[] }) {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "classify_item_affixes",
+      "PoB2 0.23.1 has no Data/ModMaster.lua or PoE2 affix catalogue, so mod lines cannot be classified",
+    );
+  }
   return wrapHandler("classify item affixes", async () => {
     const lines = args.mod_lines ?? [];
     if (!lines.length) throw new Error("mod_lines was empty. Pass the item's explicit mod lines, one per entry.");
@@ -64,6 +71,12 @@ export async function handleListCraftableMods(args: {
   affix_type?: string;
   search?: string;
 }) {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "list_craftable_mods",
+      "PoB2 0.23.1 ships no Data/ModMaster.lua; PoE2 bench-craft tables are not in this build",
+    );
+  }
   return wrapHandler("list craftable mods", async () => {
     const result = findCraftableMods({
       itemClass: args.item_class,

@@ -1,5 +1,6 @@
 import type { PoBLuaApiClient } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { notSupported } from "../utils/notSupported.js";
 
 interface BossReadinessContext {
   getLuaClient: () => PoBLuaApiClient | null;
@@ -78,6 +79,12 @@ const BOSS_ALIASES: Record<string, string> = {
 
 export async function handleCheckBossReadiness(context: BossReadinessContext, boss: string) {
   return wrapHandler('check boss readiness', async () => {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "check_boss_readiness",
+      "its thresholds are PoE1 bosses (Shaper, Sirus, Maven); PoE2 pinnacle-boss HP and damage requirements are not in this server",
+    );
+  }
   await context.ensureLuaClient();
   const luaClient = context.getLuaClient();
   if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');

@@ -153,9 +153,8 @@ const args = {
 };
 
 const NETWORK = new Set([
-  "search_trade_items", "get_item_price", "get_leagues", "search_stats", "compare_trade_items",
-  "find_resistance_gear", "search_cluster_jewels", "generate_shopping_list", "get_currency_rates",
-  "find_arbitrage", "calculate_trading_profit", "lua_import_pobb",
+  "search_trade_items", "get_item_price", "compare_trade_items", "find_resistance_gear",
+  "lua_import_pobb",
 ]);
 
 const SKIP = new Set([
