@@ -68,6 +68,12 @@ try {
   assert.equal(tree.weaponSet2.length, 24);
   assert.equal(items.length, expected.items);
   assert.equal(skills.groups.length, expected.groups);
+  for (const group of skills.groups) {
+    assert.ok(
+      Array.isArray(group.gems) && group.gems.length > 0,
+      `skill group ${group.index} (${group.label ?? "unlabelled"}) has no gems`,
+    );
+  }
   assert.ok(stats.Life > 0, `Life: ${stats.Life}`);
   assert.ok(stats.TotalEHP > 0, `TotalEHP: ${stats.TotalEHP}`);
   assert.ok(stats.Spirit > 0, `Spirit: ${stats.Spirit}`);

@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
 
@@ -43,7 +43,21 @@ try {
   if (info.className !== "Witch" || info.ascendClassName !== "Infernalist") {
     throw new Error(`unexpected class mapping: ${JSON.stringify(info)}`);
   }
-  log(`PASS boot: ${JSON.stringify({ stats, capabilities, info })}`);
+
+  const bowPath = resolve("builds/2026-11-23_poe2-port/trade2_item_text.txt");
+  if (!existsSync(bowPath)) throw new Error(`missing ${bowPath}`);
+  await client.setLevel(90);
+  await client.addItem(readFileSync(bowPath, "utf8"), "Weapon 1");
+  const group = await client.createSocketGroup({ label: "Probe" });
+  await client.addGem({ groupIndex: group.index, gemName: "Lightning Arrow", level: 20 });
+  await client.addGem({ groupIndex: group.index, gemName: "Rapid Attacks I", level: 1 });
+  await client.setMainSelection({ mainSocketGroup: group.index });
+  const dps = await client.getStats(["TotalDPS", "CombinedDPS"]);
+  if (!(Number(dps.TotalDPS) > 0)) {
+    throw new Error(`expected positive DPS for Lightning Arrow + Rapid Attacks I: ${JSON.stringify(dps)}`);
+  }
+
+  log(`PASS boot: ${JSON.stringify({ stats, capabilities, info, dps })}`);
 } catch (error) {
   log(`FAIL boot: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;

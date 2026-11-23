@@ -958,8 +958,11 @@ end
 
 function M.get_skills()
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
+  local skillSetId = build.skillsTab.activeSkillSetId or 1
+  local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[skillSetId]
+  local groupList = (skillSet and skillSet.socketGroupList) or build.skillsTab.socketGroupList or {}
   local groups = {}
-  for idx, g in ipairs(build.skillsTab.socketGroupList or {}) do
+  for idx, g in ipairs(groupList) do
     local names = {}
     if g.displaySkillList then
       for _, eff in ipairs(g.displaySkillList) do
@@ -1007,7 +1010,10 @@ function M.set_main_selection(params)
   if params.mainSocketGroup ~= nil then
     build.mainSocketGroup = tonumber(params.mainSocketGroup) or build.mainSocketGroup
   end
-  local g = build.skillsTab.socketGroupList[build.mainSocketGroup]
+  local skillSetId = build.skillsTab.activeSkillSetId or 1
+  local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[skillSetId]
+  local groupList = (skillSet and skillSet.socketGroupList) or build.skillsTab.socketGroupList or {}
+  local g = groupList[build.mainSocketGroup]
   if not g then return nil, 'invalid mainSocketGroup' end
   if params.mainActiveSkill ~= nil then
     g.mainActiveSkill = tonumber(params.mainActiveSkill) or g.mainActiveSkill
@@ -1202,20 +1208,23 @@ function M.add_gem(params)
     count = tonumber(params.count) or 1,
   }
 
-  if build.data and build.data.gems then
-    for _, gemData in pairs(build.data.gems) do
-      if gemData.name == gemInstance.nameSpec or gemData.nameSpec == gemInstance.nameSpec then
-        gemInstance.gemId = gemData.id
-        if gemData.grantedEffect then
-          gemInstance.skillId = gemData.grantedEffect.id
-        elseif gemData.grantedEffectId then
-          gemInstance.skillId = gemData.grantedEffectId
-        end
-        gemInstance.gemData = gemData
+  local lookupErr, gemData = build.skillsTab:FindSkillGem(gemInstance.nameSpec)
+  if lookupErr then
+    -- Fall back to an exact data.gems match for names FindSkillGem normalises
+    -- differently (transfigured/legacy variants). The error is kept if neither
+    -- lookup finds a gem, so the caller sees the ambiguous/unrecognised reason.
+    gemData = nil
+    for _, candidate in pairs((build.data and build.data.gems) or {}) do
+      if candidate.name == gemInstance.nameSpec or candidate.nameSpec == gemInstance.nameSpec then
+        gemData = candidate
         break
       end
     end
+    if not gemData then return nil, lookupErr end
   end
+  gemInstance.gemId = gemData.id
+  gemInstance.skillId = gemData.grantedEffectId or (gemData.grantedEffect and gemData.grantedEffect.id)
+  gemInstance.gemData = gemData
 
   table.insert(socketGroup.gemList, gemInstance)
   local gemIndex = #socketGroup.gemList
@@ -1388,14 +1397,21 @@ function M.save_build(params)
 
   -- Re-process all socket groups so that gem modifications made via add_gem /
   -- set_gem_level / set_gem_quality are fully resolved before SaveDB serialises
-  -- the skillsTab.  ProcessSocketGroup populates gemData / grantedEffect from
-  -- the current gemId/nameSpec, ensuring accurate gemId and nameSpec values in
-  -- the output XML.
-  if build.skillsTab and build.skillsTab.socketGroupList then
-    for _, socketGroup in ipairs(build.skillsTab.socketGroupList) do
+  -- the skillsTab. PoE2 keeps groups per SkillSet.
+  local function processGroups(list)
+    for _, socketGroup in ipairs(list or {}) do
       if build.skillsTab.ProcessSocketGroup then
         build.skillsTab:ProcessSocketGroup(socketGroup)
       end
+    end
+  end
+  if build.skillsTab then
+    if build.skillsTab.skillSets then
+      for _, skillSet in pairs(build.skillsTab.skillSets) do
+        processGroups(skillSet.socketGroupList)
+      end
+    else
+      processGroups(build.skillsTab.socketGroupList)
     end
   end
 
