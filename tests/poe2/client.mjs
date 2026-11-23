@@ -104,3 +104,42 @@ assert.equal(loadTable("Tags")[0].Id, "default");
 assert.equal(loadTable("MonsterMapDifficulty")[0].MapLevel, 66);
 assert.equal(loadTable("MonsterVarieties").length, 2794);
 console.log("PASS client json: 13 tables decoded");
+
+// Array elements keep their own stride: a Tags row must resolve to real tags,
+// not to repeated "default" (the 4-byte-stride bug).
+const bit = decodeTable(
+  readDat(readSnapshot("baseitemtypes.datc64"), { name: "BaseItemTypes" }),
+  tableLayout(schema.tables.find((t) => t.name === "BaseItemTypes")),
+);
+const socketCurrency = bit.rows.find((r) => r.Id === "Metadata/Items/Currency/CurrencyAddSkillGemSocket5");
+assert.deepEqual(
+  socketCurrency.Tags.map((index) => tags.rows[index].Id),
+  ["socket_currency", "rare_socket_currency", "jewellers_orb"],
+);
+
+// Unnamed schema columns must not collapse into one "null" key.
+const unnamed = Object.keys(wa.rows[390]).filter((key) => key.startsWith("_unnamed_"));
+assert.ok(unnamed.length > 1, `unnamed keys: ${unnamed.length}`);
+
+// Offsets 0..7 point into the 8-byte marker, not payload: must throw.
+const brokenTags = Buffer.from(readSnapshot("tags.datc64"));
+brokenTags.writeUInt32LE(0, 4);
+assert.throws(
+  () =>
+    decodeTable(
+      readDat(brokenTags, { name: "Tags-broken" }),
+      tableLayout(schema.tables.find((t) => t.name === "Tags")),
+    ),
+  /string offset 0/,
+);
+const brokenTypes = Buffer.from(readSnapshot("monstertypes.datc64"));
+brokenTypes.writeUInt32LE(0, 4 + 29 + 8); // MonsterResistances array offset -> 0
+assert.throws(
+  () =>
+    decodeTable(
+      readDat(brokenTypes, { name: "MonsterTypes-broken" }),
+      tableLayout(schema.tables.find((t) => t.name === "MonsterTypes")),
+    ),
+  /outside variable section/,
+);
+console.log("PASS client datc64 guards: array stride, unnamed keys, offset bounds");

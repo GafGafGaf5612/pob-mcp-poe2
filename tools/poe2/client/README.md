@@ -90,10 +90,11 @@ Both row lengths match the client, and row 0 resolves through `Stats` to
 
 Output: `tools/data/poe2-client/json/<table>.json.gz` + `decode-manifest.json`
 (row count, row length, decompressed JSON SHA-256, unknown-type array
-warnings). 13 tables, 43.06 MB of JSON in 1.88 MB of gzip.
+warnings). 13 tables, 49.24 MB of JSON in 1.95 MB of gzip.
 
 `enumrow` columns decode to the raw client index. The upstream enumeration
 names are shared with PoE1 and can drift between patches, so they are not
 baked into the JSON; `enumName(schema, "ModDomains", 38)` is available when a
 caller accepts that risk.
+
 

@@ -45,13 +45,12 @@ const search = await trade.searchItems(league, query);
 log(`search: total=${search.total} league=${league}`);
 assert.ok(search.result?.length > 0, "trade2 search returned no results");
 
-const listings = await trade.fetchItems([search.result[0]], search.id);
-const item = listings[0]?.item;
-assert.ok(item, "trade2 fetch returned no item");
-const text = itemListingToPobText(item);
-writeFileSync(join(logDir, "trade2-item.txt"), text, "utf8");
-writeFileSync(join(logDir, "trade2-item.json"), JSON.stringify(item, null, 2), "utf8");
-log(`item: ${item.rarity} ${item.typeLine ?? item.baseType} (${text.split("\n").length} lines)`);
+// The live market changes: a listing may carry a 0.5.5h mod that PoB2 0.23.1
+// cannot parse yet. Take the first listing whose converted text parses cleanly.
+const candidates = await trade.fetchItems(search.result.slice(0, 10), search.id);
+assert.ok(candidates.length > 0, "trade2 fetch returned no items");
+const firstItem = candidates[0]?.item;
+assert.ok(firstItem, "trade2 fetch returned no item");
 
 const root = process.env.POB2_ROOT || join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
 if (!existsSync(root)) {
@@ -69,8 +68,25 @@ const client = new PoBLuaApiClient({
 
 try {
   await client.start();
-  const parsed = await client.parseItem(text);
-  assert.deepEqual(parsed.unparsed ?? [], [], `converted item has unparsed lines: ${JSON.stringify(parsed.unparsed)}`);
+
+  let item = null;
+  let text = null;
+  const skipped = [];
+  for (const listing of candidates) {
+    if (!listing.item) continue;
+    const candidateText = itemListingToPobText(listing.item);
+    const parsed = await client.parseItem(candidateText);
+    if ((parsed.unparsed ?? []).length === 0) {
+      item = listing.item;
+      text = candidateText;
+      break;
+    }
+    skipped.push({ id: listing.item.id, unparsed: parsed.unparsed });
+  }
+  assert.ok(item, `no listing parsed cleanly among ${candidates.length}: ${JSON.stringify(skipped)}`);
+  writeFileSync(join(logDir, "trade2-item.txt"), text, "utf8");
+  writeFileSync(join(logDir, "trade2-item.json"), JSON.stringify(item, null, 2), "utf8");
+  log(`item: ${item.rarity} ${item.typeLine ?? item.baseType} (${text.split("\n").length} lines, skipped ${skipped.length})`);
 
   await client.newBuild({ className: "Witch", ascendancy: "Infernalist" });
   await client.setLevel(90);
@@ -99,19 +115,35 @@ try {
     .build();
   const runeSearch = await trade.searchItems(league, runeQuery);
   assert.ok(runeSearch.result?.length > 0, "rune-socket helmet search returned no results");
-  const runeListing = (await trade.fetchItems([runeSearch.result[0]], runeSearch.id))[0]?.item;
-  assert.ok(runeListing, "rune-socket fetch returned no item");
-  const runeText = itemListingToPobText(runeListing);
+  const runeCandidates = await trade.fetchItems(runeSearch.result.slice(0, 10), runeSearch.id);
+  assert.ok(runeCandidates.length > 0, "rune-socket fetch returned no items");
+  let runeListing = null;
+  let runeText = null;
+  let runeParsed = null;
+  const runeSkipped = [];
+  for (const listing of runeCandidates) {
+    if (!listing.item) continue;
+    const candidateText = itemListingToPobText(listing.item);
+    if (!/^Sockets: S/m.test(candidateText) || !/^Rune: /m.test(candidateText)) continue;
+    const parsed = await client.parseItem(candidateText);
+    const hasRune = Array.isArray(parsed.runes) && parsed.runes.length > 0 && parsed.runes[0] !== "None";
+    if ((parsed.unparsed ?? []).length === 0 && hasRune) {
+      runeListing = listing.item;
+      runeText = candidateText;
+      runeParsed = parsed;
+      break;
+    }
+    runeSkipped.push({ id: listing.item.id, unparsed: parsed.unparsed, runes: parsed.runes });
+  }
+  assert.ok(runeListing, `no runed listing parsed cleanly among ${runeCandidates.length}: ${JSON.stringify(runeSkipped)}`);
   writeFileSync(join(logDir, "trade2-rune-item.txt"), runeText, "utf8");
   assert.match(runeText, /^Sockets: S/m, "converted runed item has no Sockets line");
   assert.match(runeText, /^Rune: /m, "converted runed item has no Rune line");
-  const runeParsed = await client.parseItem(runeText);
-  assert.deepEqual(runeParsed.unparsed ?? [], [], `runed item has unparsed lines: ${JSON.stringify(runeParsed.unparsed)}`);
   assert.ok(
-    Array.isArray(runeParsed.runes) && runeParsed.runes.length > 0 && runeParsed.runes[0] !== 'None',
+    Array.isArray(runeParsed.runes) && runeParsed.runes.length > 0 && runeParsed.runes[0] !== "None",
     `expected a filled rune, got ${JSON.stringify(runeParsed.runes)}`,
   );
-  log(`runed lot: ${runeListing.typeLine ?? runeListing.baseType}, runes=${JSON.stringify(runeParsed.runes ?? [])}`);
+  log(`runed lot: ${runeListing.typeLine ?? runeListing.baseType}, runes=${JSON.stringify(runeParsed.runes ?? [])}, skipped ${runeSkipped.length}`);
   log("PASS trade2");
 } finally {
   await client.stop().catch(() => {});

@@ -12,8 +12,8 @@
       "rows": 5496,
       "rowLength": 360,
       "schemaRowLength": 360,
-      "jsonBytes": 3643200,
-      "jsonSha256": "12ce55eb1e4237b977e3b999fed4dc3896712d701be4b6183037928ab1f402a3",
+      "jsonBytes": 4280431,
+      "jsonSha256": "7e018bdeff76862de37a8053e3e8922d088bca2dfc6fb656ad95969ab8e8ddf3",
       "warnings": []
     },
     {
@@ -23,8 +23,8 @@
       "rows": 16911,
       "rowLength": 693,
       "schemaRowLength": 693,
-      "jsonBytes": 23735507,
-      "jsonSha256": "75df077f6d2caebbb95ad653f0be79e06d6fca26d5cdb6d6e2e0beefea99fbc8",
+      "jsonBytes": 25308244,
+      "jsonSha256": "ff843f1b7c003ec7b72c212cca9f4f5156c7e53e7ae3c584e4305ea6bddb0d61",
       "warnings": []
     },
     {
@@ -34,8 +34,8 @@
       "rows": 27299,
       "rowLength": 106,
       "schemaRowLength": 106,
-      "jsonBytes": 11363090,
-      "jsonSha256": "5c67d23f403cd96c87a9b55850b8a7b2ec8d2eef20632bd58dcaec17abaa85d5",
+      "jsonBytes": 11554183,
+      "jsonSha256": "c1aeeb8bbcf7adb453a019124ea94d2d989259b5a368e6ecf59163c9ccfa7b26",
       "warnings": []
     },
     {
@@ -45,8 +45,8 @@
       "rows": 1339,
       "rowLength": 44,
       "schemaRowLength": 44,
-      "jsonBytes": 135423,
-      "jsonSha256": "1d9a64617bf2343e84a581ec1e324ec7ebd316a828795e957c495bc431e61b15",
+      "jsonBytes": 143457,
+      "jsonSha256": "d598a5abad96a08bb4b543c3a8252f91689cb939e55aa090c19a77f3146791d7",
       "warnings": []
     },
     {
@@ -56,8 +56,8 @@
       "rows": 448,
       "rowLength": 736,
       "schemaRowLength": 736,
-      "jsonBytes": 323255,
-      "jsonSha256": "cd8b61989a7c56d8c17eb4f1eaa5712ab99af923763d5245be64bd3c1bedcf9b",
+      "jsonBytes": 691150,
+      "jsonSha256": "46de1bd887abeeb1b6570d71e032824adae7a5e2b4dc057d360c61fd8adcdd4b",
       "warnings": [
         "null:row 390: 1 element(s) of unknown type",
         "null:row 391: 1 element(s) of unknown type",
@@ -71,8 +71,8 @@
       "rows": 22,
       "rowLength": 520,
       "schemaRowLength": 520,
-      "jsonBytes": 7273,
-      "jsonSha256": "26d96e2415139eb9360b8279ef50c76138ecf91bd7a0ea4c35d2d06b4ffaa697",
+      "jsonBytes": 11717,
+      "jsonSha256": "e7b376d0f9eb4955bbf51fff736647146376459fd7a23f4e3a8125c04d402b7e",
       "warnings": []
     },
     {
@@ -82,8 +82,8 @@
       "rows": 1571,
       "rowLength": 50,
       "schemaRowLength": 50,
-      "jsonBytes": 254762,
-      "jsonSha256": "c519efdaf7a87eb020166fd0550a2a2130e0ba2710ad0a1a40bbf24321b8230d",
+      "jsonBytes": 319242,
+      "jsonSha256": "fa36535003fd92b9c0d9c8ef09de46a00fb2dc66b977ce83a759bfdf163a3c5f",
       "warnings": []
     },
     {
@@ -93,8 +93,8 @@
       "rows": 2794,
       "rowLength": 1030,
       "schemaRowLength": 1030,
-      "jsonBytes": 4792683,
-      "jsonSha256": "084a63f91b957a48dac684f980055f5f072de5ce7eab0da6e0998724aaaec8b7",
+      "jsonBytes": 8194558,
+      "jsonSha256": "b9ff7072caff43a074f0baa1b6fc54c610e283deb22e0fce0d60148908b166fa",
       "warnings": [
         "null:row 1313: 1 element(s) of unknown type",
         "null:row 1314: 1 element(s) of unknown type",
@@ -136,8 +136,8 @@
       "rows": 100,
       "rowLength": 88,
       "schemaRowLength": 88,
-      "jsonBytes": 46679,
-      "jsonSha256": "3a4942e9168ef24df49d8cad4f1b799a92483f036b5327fc0b67911e2d0cea1e",
+      "jsonBytes": 47379,
+      "jsonSha256": "995fd6caa19f963c142b46a9c093c7b00817307b9371ce93f483234faa1ede9e",
       "warnings": []
     },
     {
@@ -169,8 +169,8 @@
       "rows": 1191,
       "rowLength": 250,
       "schemaRowLength": 250,
-      "jsonBytes": 715858,
-      "jsonSha256": "3367b88d05753032f9212caaba6291da7410b76b212fd896d4aabe29ea6ac52a",
+      "jsonBytes": 924620,
+      "jsonSha256": "0446c0579ebc9f1813dedc0d2795a35446ce40b07a150952890852a29a81b680",
       "warnings": []
     },
     {
@@ -180,10 +180,10 @@
       "rows": 637,
       "rowLength": 94,
       "schemaRowLength": 94,
-      "jsonBytes": 110868,
-      "jsonSha256": "ad08ffbda4e86c0ee4cdcc20ea0204c0da9917ad0d19ef5c71b2f6198c3dafcf",
+      "jsonBytes": 136331,
+      "jsonSha256": "4f6308a13361d18630e349e91dbd921843079859adb5548f087c6d98cd4acb2d",
       "warnings": []
     }
   ],
-  "generatedAt": "2026-11-23T19:34:26.841Z"
+  "generatedAt": "2026-11-23T19:53:25.480Z"
 }

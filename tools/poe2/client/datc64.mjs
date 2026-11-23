@@ -12,7 +12,7 @@
 import { columnSize } from "./schema.mjs";
 
 const MEM32_NULL = 0xfefefefe;
-const VDATA_MAGIC = 0xbbbbbbbbbbbbbbbbn;
+const VDATA_MAGIC_BUFFER = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb]);
 const STRING_TERMINATOR = 0;
 
 function fail(name, message) {
@@ -25,15 +25,13 @@ export function readDat(buffer, { name = "datc64", expectedRowLength } = {}) {
   const rowCount = buffer.readUInt32LE(0);
   if (rowCount === 0) fail(name, "row count is 0");
 
-  let marker = -1;
-  for (let i = 4; i <= buffer.length - 8; i++) {
-    if (buffer.readBigUInt64LE(i) !== VDATA_MAGIC) continue;
-    if ((i - 4) % rowCount === 0) {
-      marker = i;
-      break;
-    }
+  const hits = [];
+  for (let at = buffer.indexOf(VDATA_MAGIC_BUFFER, 4); at !== -1; at = buffer.indexOf(VDATA_MAGIC_BUFFER, at + 1)) {
+    if ((at - 4) % rowCount === 0) hits.push(at);
   }
-  if (marker === -1) fail(name, "variable-data marker not found");
+  if (hits.length === 0) fail(name, "variable-data marker not found");
+  if (hits.length > 1) fail(name, `variable-data marker is ambiguous at ${hits.join(", ")}`);
+  const marker = hits[0];
 
   const rowLength = (marker - 4) / rowCount;
   if (!Number.isInteger(rowLength) || rowLength <= 0) fail(name, `row length ${rowLength} is not an integer`);
@@ -53,7 +51,7 @@ export function readDat(buffer, { name = "datc64", expectedRowLength } = {}) {
 
 function readString(dat, offset, where) {
   if (offset === MEM32_NULL) return null;
-  if (offset >= dat.variableLength) fail(dat.name, `${where}: string offset ${offset} outside variable section`);
+  if (offset < 8 || offset >= dat.variableLength) fail(dat.name, `${where}: string offset ${offset} outside variable section`);
   const start = dat.variableOffset + offset;
   let end = start;
   while (end + 1 < dat.buffer.length && dat.buffer.readUInt16LE(end) !== STRING_TERMINATOR) end += 2;
@@ -103,13 +101,16 @@ function readArray(dat, column, len, variableOffset, where, warnings) {
   if (len > dat.rowCount * 1000) fail(dat.name, `${where}: array length ${len} is implausible`);
   if (len === 0) return [];
   if (column.type === "array") {
+    if (variableOffset < 8 || variableOffset >= dat.variableLength) {
+      fail(dat.name, `${where}: array at ${variableOffset} outside variable section`);
+    }
     warnings.push(`${where}: ${len} element(s) of unknown type`);
     return Array.from({ length: len }, () => null);
   }
   const element = { ...column, array: false };
   const stride = columnSize(element);
   const end = variableOffset + len * stride;
-  if (variableOffset === MEM32_NULL || end > dat.variableLength) {
+  if (variableOffset < 8 || end > dat.variableLength) {
     fail(dat.name, `${where}: array ${len}x${stride} at ${variableOffset} outside variable section`);
   }
   const values = [];
@@ -156,7 +157,8 @@ export function decodeTable(dat, layout) {
       } else {
         value = decodeElement(dat, column, at, where);
       }
-      record[column.name] = value;
+      const key = column.name || `_unnamed_${c}`;
+      record[key] = value;
       columns[c].values.push(value);
       offset += column.size;
     }

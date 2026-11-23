@@ -16,7 +16,7 @@ node tests/poe2/client.mjs                        -> 6 PASS lines
 ```
 
 Committed product: `tools/data/poe2-client/json/<table>.json.gz` (13 files) and
-`tools/data/poe2-client/decode-manifest.json`. **43.06 MB** of JSON in **1.88 MB**
+`tools/data/poe2-client/decode-manifest.json`. **49.24 MB** of JSON in **1.95 MB**
 of gzip.
 
 ```js
@@ -101,6 +101,11 @@ MonsterMapBossDifficulty[0]: level 1, the five boss stats incl.
   `MonsterVarieties`) keep their length as `null` elements and are listed in the
   manifest warnings. The schema marks these columns "All rows empty"; a few
   rows are not empty, but the element type is unknown upstream.
+- **Unnamed columns** are emitted under `_unnamed_<index>` keys (the index is the
+  column position in the layout). Before the review fix all 160 unnamed columns
+  wrote the same `"null"` key and only the last survived.
+- **Offsets below 8** (inside the marker) are rejected for both strings and
+  arrays; offset 0 used to decode marker bytes as a string.
 - **gzip bytes are not compared.** `--check` compares the SHA-256 of the
   decompressed JSON, so zlib build differences cannot cause false failures.
 - No game file was modified. Only `tools/data/poe2-client/` is written.
@@ -112,3 +117,24 @@ MonsterMapBossDifficulty[0]: level 1, the five boss stats incl.
 `npm run test:poe2` runs `node tests/poe2/client.mjs` (client, CLI, table
 snapshot, schema check, datc64 anchors, JSON check) before parity. Evidence log:
 `builds/2026-11-23_poe2-port/logs/plan5-final.log`.
+
+## 7. Review fixes
+
+Independent review of `629e13a..9af2e02` found two Important defects, both fixed
+with tests that failed first:
+
+1. **Unnamed columns collapsed.** `record[column.name]` with `name: null` wrote
+   one `"null"` key for 160 columns across the tables, so only the last value
+   survived in the JSON. Now `_unnamed_<index>`; the test asserts more than one
+   such key on `WorldAreas[390]`.
+2. **Offsets 0–7 were accepted.** They point into the 8-byte marker, so a
+   malformed file decoded marker bytes as a string. Strings and arrays now
+   require `offset >= 8`; tests corrupt `Tags` (string offset 0) and
+   `MonsterTypes` (array offset 0) and expect a throw.
+
+Also enforced the plan's "exactly one marker" rule (native `Buffer.indexOf`);
+added array anchors (`BaseItemTypes.Tags` resolves to the three real tag ids).
+
+Deferred minors: `--check` does not cross-verify manifest provenance or extra
+files; `loadTable` returns the shared cached array (do not mutate).
+
