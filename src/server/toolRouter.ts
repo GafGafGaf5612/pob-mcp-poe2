@@ -313,7 +313,8 @@ export async function routeToolCall(
         luaContext,
         args.add_nodes as string[] | undefined,
         args.remove_nodes as string[] | undefined,
-        args.mastery_effects as Record<string, number> | undefined
+        args.mastery_effects as Record<string, number> | undefined,
+        args.weapon_set as number | undefined
       );
 
     case "create_spec":

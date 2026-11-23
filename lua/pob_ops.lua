@@ -455,15 +455,23 @@ function M.get_tree()
     ascendClassId = tonumber(spec.curAscendClassId) or 0,
     secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,
     nodes = {},
+    weaponSet1 = {},
+    weaponSet2 = {},
     masteryEffects = {},
   }
   local ascendancyPointsUsed = 0
   for id, _ in pairs(spec.allocNodes or {}) do
     table.insert(out.nodes, id)
+    local node = spec.nodes and spec.nodes[id]
+    local allocMode = tonumber(node and node.allocMode) or 0
+    if allocMode == 1 then
+      table.insert(out.weaponSet1, id)
+    elseif allocMode == 2 then
+      table.insert(out.weaponSet2, id)
+    end
     -- Ascendancy points spent = allocated ascendancy nodes, minus the free
     -- ascendancy-start node every chosen ascendancy grants. TS-side guards
     -- (max-8 cap, unspent-point estimates) treat it exactly this way.
-    local node = spec.nodes and spec.nodes[id]
     if node and node.ascendancyName and node.isAscendancyStart ~= true then
       ascendancyPointsUsed = ascendancyPointsUsed + 1
     end
@@ -473,10 +481,12 @@ function M.get_tree()
     out.masteryEffects[mastery] = effect
   end
   table.sort(out.nodes)
+  table.sort(out.weaponSet1)
+  table.sort(out.weaponSet2)
   return out
 end
 
--- params: { classId, ascendClassId, secondaryAscendClassId?, nodes:[int], masteryEffects?:{[id]=effect}, treeVersion? }
+-- params: { classId, ascendClassId, secondaryAscendClassId?, nodes:[int], masteryEffects?:{[id]=effect}, treeVersion?, weaponSets?:{1:[int],2:[int]} }
 function M.set_tree(params)
   if not build or not build.spec then
     return nil, "build/spec not initialized"
@@ -495,7 +505,22 @@ function M.set_tree(params)
   end
   local mastery = params.masteryEffects or {}
   local treeVersion = params.treeVersion
-  M.import_from_node_list(build.spec, classId, ascendId, secondaryId, nodes, {}, mastery, treeVersion)
+  local setsParam = params.weaponSets
+  if setsParam == nil and (params.weaponSet1 or params.weaponSet2) then
+    setsParam = { [1] = params.weaponSet1, [2] = params.weaponSet2 }
+  end
+  local weaponSets = {}
+  if type(setsParam) == 'table' then
+    for setKey, ids in pairs(setsParam) do
+      local setIndex = tonumber(setKey)
+      if (setIndex == 1 or setIndex == 2) and type(ids) == 'table' then
+        for _, id in ipairs(ids) do
+          weaponSets[tonumber(id)] = setIndex
+        end
+      end
+    end
+  end
+  M.import_from_node_list(build.spec, classId, ascendId, secondaryId, nodes, {}, mastery, treeVersion, weaponSets)
   M.get_main_output()
   return true
 end
@@ -544,11 +569,27 @@ function M.update_tree_delta(params)
   if not current then return nil, err end
   local set = {}
   for _, id in ipairs(current.nodes) do set[id] = true end
+  local weaponSets = {}
+  for _, id in ipairs(current.weaponSet1 or {}) do weaponSets[id] = 1 end
+  for _, id in ipairs(current.weaponSet2 or {}) do weaponSets[id] = 2 end
   if params and type(params.removeNodes) == 'table' then
-    for _, id in ipairs(params.removeNodes) do set[tonumber(id)] = nil end
+    for _, id in ipairs(params.removeNodes) do
+      local nodeId = tonumber(id)
+      set[nodeId] = nil
+      weaponSets[nodeId] = nil
+    end
   end
+  local addWeaponSet = params and tonumber(params.weaponSet) or nil
   if params and type(params.addNodes) == 'table' then
-    for _, id in ipairs(params.addNodes) do set[tonumber(id)] = true end
+    for _, id in ipairs(params.addNodes) do
+      local nodeId = tonumber(id)
+      set[nodeId] = true
+      if addWeaponSet == 1 or addWeaponSet == 2 then
+        weaponSets[nodeId] = addWeaponSet
+      else
+        weaponSets[nodeId] = nil
+      end
+    end
   end
   local nodes = {}
   for id,_ in pairs(set) do table.insert(nodes, id) end
@@ -560,7 +601,7 @@ function M.update_tree_delta(params)
   local tv = params.treeVersion or current.treeVersion
   -- import_from_node_list merges the spec's existing mastery selections
   -- underneath params.masteryEffects itself, so a bare pass-through is enough.
-  M.import_from_node_list(build.spec, tonumber(classId) or 0, tonumber(ascendId) or 0, tonumber(secId) or 0, nodes, {}, params and params.masteryEffects, tv)
+  M.import_from_node_list(build.spec, tonumber(classId) or 0, tonumber(ascendId) or 0, tonumber(secId) or 0, nodes, {}, params and params.masteryEffects, tv, weaponSets)
   M.get_main_output()
 
   -- Report what PoB actually allocated. Requesting a node is not the same as

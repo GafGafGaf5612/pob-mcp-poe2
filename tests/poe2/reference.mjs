@@ -64,6 +64,8 @@ try {
   assert.equal(info.treeVersion, "0_5");
   assert.equal(tree.treeVersion, "0_5");
   assert.equal(tree.nodes.length, expected.tree.nodes);
+  assert.equal(tree.weaponSet1.length, 24);
+  assert.equal(tree.weaponSet2.length, 24);
   assert.equal(items.length, expected.items);
   assert.equal(skills.groups.length, expected.groups);
   assert.ok(stats.Life > 0, `Life: ${stats.Life}`);
@@ -73,6 +75,40 @@ try {
   const defaults = await client.getStats();
   assert.ok("Spirit" in defaults, "default getStats must include Spirit");
   assert.ok("DeflectChance" in defaults, "default getStats must include DeflectChance");
+
+  const restored = await client.setTree({
+    ...tree,
+    weaponSets: { 1: tree.weaponSet1, 2: tree.weaponSet2 },
+  });
+  assert.equal(restored.weaponSet1?.length, 24);
+  assert.equal(restored.weaponSet2?.length, 24);
+  const restoredStats = await client.getStats(["Life", "TotalEHP"]);
+  log(`setTree round-trip: Life=${restoredStats.Life} EHP=${restoredStats.TotalEHP}`);
+  const withoutSet2 = await client.setTree({
+    ...tree,
+    weaponSets: { 1: tree.weaponSet1, 2: [] },
+  });
+  assert.equal(withoutSet2.weaponSet1?.length, 24);
+  assert.equal(withoutSet2.weaponSet2?.length, 0);
+  const restoredAgain = await client.setTree({
+    ...tree,
+    weaponSets: { 1: tree.weaponSet1, 2: tree.weaponSet2 },
+  });
+  assert.equal(restoredAgain.weaponSet1?.length, 24);
+  assert.equal(restoredAgain.weaponSet2?.length, 24);
+
+  // 58714 = Grenadier, a leaf in the reference's weapon-set 2 (degree 1 in
+  // TreeData/0_5), so removing it cannot disconnect other nodes.
+  const set2Leaf = 58714;
+  assert.ok(tree.weaponSet2.includes(set2Leaf), "reference set2 no longer contains 58714");
+  const removed = await client.updateTreeDelta({ removeNodes: [set2Leaf] });
+  assert.equal(removed.tree.weaponSet2?.length, 23);
+  assert.equal(removed.tree.nodes.length, 151);
+  const readded = await client.updateTreeDelta({ addNodes: [set2Leaf], weaponSet: 2 });
+  assert.equal(readded.tree.weaponSet2?.length, 24);
+  assert.equal(readded.tree.nodes.length, 152);
+  const readdedStats = await client.getStats(["Life", "TotalEHP"]);
+  log(`weapon-set delta: Life=${readdedStats.Life} EHP=${readdedStats.TotalEHP}`);
 
   const roundTrip = join(referenceDir, "round-trip.xml");
   await client.saveBuild(roundTrip, true);

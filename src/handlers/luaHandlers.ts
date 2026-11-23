@@ -796,7 +796,7 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
       throw new Error('Lua client not initialized');
     }
 
-    const { nodes, classId: rawClassId, ascendClassId: rawAscendClassId, secondaryAscendClassId: rawSecondary, treeVersion: rawTreeVersion, masteryEffects } =
+    const { nodes, classId: rawClassId, ascendClassId: rawAscendClassId, secondaryAscendClassId: rawSecondary, treeVersion: rawTreeVersion, masteryEffects, weaponSets } =
       (args ?? {}) as {
         nodes?: unknown;
         classId?: number;
@@ -804,6 +804,7 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
         secondaryAscendClassId?: number;
         treeVersion?: string;
         masteryEffects?: Record<string, number>;
+        weaponSets?: { 1?: number[]; 2?: number[] };
       };
 
     if (!Array.isArray(nodes)) {
@@ -832,6 +833,7 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
       ascendClassId,
       secondaryAscendClassId,
       nodes: (nodes as string[]).map(Number),
+      weaponSets,
       masteryEffects,
       treeVersion,
     });
@@ -920,7 +922,7 @@ export async function handleLuaReloadBuild(context: LuaHandlerContext, buildName
   });
 }
 
-export async function handleUpdateTreeDelta(context: LuaHandlerContext, addNodes?: string[], removeNodes?: string[], masteryEffects?: Record<string, number>) {
+export async function handleUpdateTreeDelta(context: LuaHandlerContext, addNodes?: string[], removeNodes?: string[], masteryEffects?: Record<string, number>, weaponSet?: number) {
   return wrapHandler('update tree delta', async () => {
     await context.ensureLuaClient();
     const luaClient = context.getLuaClient();
@@ -930,10 +932,11 @@ export async function handleUpdateTreeDelta(context: LuaHandlerContext, addNodes
       throw new Error('At least one of add_nodes or remove_nodes must be provided.');
     }
 
-    const params: { addNodes?: number[]; removeNodes?: number[]; masteryEffects?: Record<string, number> } = {};
+    const params: { addNodes?: number[]; removeNodes?: number[]; masteryEffects?: Record<string, number>; weaponSet?: number } = {};
     if (addNodes?.length)    params.addNodes    = addNodes.map(Number);
     if (removeNodes?.length) params.removeNodes = removeNodes.map(Number);
     if (masteryEffects && Object.keys(masteryEffects).length) params.masteryEffects = masteryEffects;
+    if (weaponSet === 1 || weaponSet === 2) params.weaponSet = weaponSet;
 
     const result = await luaClient.updateTreeDelta(params);
     const tree = result?.tree;

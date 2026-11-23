@@ -49,6 +49,10 @@ export interface TreeState {
   ascendClassId: number;
   secondaryAscendClassId: number;
   nodes: number[];
+  /** Nodes allocated only when weapon set 1 is active (PoE2). */
+  weaponSet1?: number[];
+  /** Nodes allocated only when weapon set 2 is active (PoE2). */
+  weaponSet2?: number[];
   masteryEffects: Record<string, number>;
   /**
    * Allocated ascendancy nodes minus the free ascendancy-start node. Computed
@@ -866,6 +870,7 @@ async setTree(params: {
     ascendClassId: number;
     secondaryAscendClassId?: number;
     nodes: number[];
+    weaponSets?: { 1?: number[]; 2?: number[] };
     masteryEffects?: Record<number, number>;
     treeVersion?: string;
   }): Promise<TreeState> {
@@ -967,7 +972,7 @@ async setTree(params: {
     return res.results as SearchNodesResult;
   }
 
-  async updateTreeDelta(params: { addNodes?: Array<number | string>; removeNodes?: Array<number | string>; masteryEffects?: Record<string, number>; classId?: number; ascendClassId?: number; secondaryAscendClassId?: number; treeVersion?: string; }): Promise<{ tree: TreeState; droppedNodes?: number[] }> {
+  async updateTreeDelta(params: { addNodes?: Array<number | string>; removeNodes?: Array<number | string>; masteryEffects?: Record<string, number>; weaponSet?: number; classId?: number; ascendClassId?: number; secondaryAscendClassId?: number; treeVersion?: string; }): Promise<{ tree: TreeState; droppedNodes?: number[] }> {
     const res = await this.send({ action: "update_tree_delta", params });
     if (!res.ok) throw new Error(res.error || "update_tree_delta failed");
     return {
