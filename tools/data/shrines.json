@@ -1,0 +1,1450 @@
+{
+  "snapshotVersion": 1,
+  "generatedAt": "2026-11-22T11:14:04.782Z",
+  "meta": {
+    "pobSrc": "E:\\pob-mcp\\PathOfBuilding\\src",
+    "treeVersion": "3_30",
+    "clientData": [
+      "3_30"
+    ],
+    "maxResistCap": 90
+  },
+  "counts": {
+    "regular": 14,
+    "lesser": 6,
+    "blood": 5
+  },
+  "flags": [
+    {
+      "flag": "AccelerationShrine",
+      "condition": "AccelerationShrine",
+      "suppressedBy": null,
+      "line": 102
+    },
+    {
+      "flag": "BloodShrineOfBats",
+      "condition": "BloodShrineOfBats",
+      "suppressedBy": null,
+      "line": 126
+    },
+    {
+      "flag": "BloodShrineOfCrows",
+      "condition": "BloodShrineOfCrows",
+      "suppressedBy": null,
+      "line": 125
+    },
+    {
+      "flag": "BloodShrineOfLocusts",
+      "condition": "BloodShrineOfLocusts",
+      "suppressedBy": null,
+      "line": 123
+    },
+    {
+      "flag": "BloodShrineOfRats",
+      "condition": "BloodShrineOfRats",
+      "suppressedBy": null,
+      "line": 122
+    },
+    {
+      "flag": "BloodShrineOfToads",
+      "condition": "BloodShrineOfToads",
+      "suppressedBy": null,
+      "line": 124
+    },
+    {
+      "flag": "BrutalShrine",
+      "condition": "BrutalShrine",
+      "suppressedBy": null,
+      "line": 103
+    },
+    {
+      "flag": "DiamondShrine",
+      "condition": "DiamondShrine",
+      "suppressedBy": null,
+      "line": 104
+    },
+    {
+      "flag": "DivineShrine",
+      "condition": "DivineShrine",
+      "suppressedBy": null,
+      "line": 105
+    },
+    {
+      "flag": "EchoingShrine",
+      "condition": "EchoingShrine",
+      "suppressedBy": null,
+      "line": 106
+    },
+    {
+      "flag": "GloomShrine",
+      "condition": "GloomShrine",
+      "suppressedBy": null,
+      "line": 107
+    },
+    {
+      "flag": "GreaterFreezingShrine",
+      "condition": "GreaterFreezingShrine",
+      "suppressedBy": null,
+      "line": 108
+    },
+    {
+      "flag": "GreaterShockingShrine",
+      "condition": "GreaterShockingShrine",
+      "suppressedBy": null,
+      "line": 109
+    },
+    {
+      "flag": "GreaterSkeletalShrine",
+      "condition": "GreaterSkeletalShrine",
+      "suppressedBy": null,
+      "line": 110
+    },
+    {
+      "flag": "ImpenetrableShrine",
+      "condition": "ImpenetrableShrine",
+      "suppressedBy": null,
+      "line": 111
+    },
+    {
+      "flag": "LesserAccelerationShrine",
+      "condition": "LesserAccelerationShrine",
+      "suppressedBy": "AccelerationShrine",
+      "line": 116
+    },
+    {
+      "flag": "LesserBrutalShrine",
+      "condition": "LesserBrutalShrine",
+      "suppressedBy": "BrutalShrine",
+      "line": 117
+    },
+    {
+      "flag": "LesserImpenetrableShrine",
+      "condition": "LesserImpenetrableShrine",
+      "suppressedBy": "ImpenetrableShrine",
+      "line": 118
+    },
+    {
+      "flag": "LesserMassiveShrine",
+      "condition": "LesserMassiveShrine",
+      "suppressedBy": "MassiveShrine",
+      "line": 119
+    },
+    {
+      "flag": "LesserReplenishingShrine",
+      "condition": "LesserReplenishingShrine",
+      "suppressedBy": "ReplenishingShrine",
+      "line": 120
+    },
+    {
+      "flag": "LesserResistanceShrine",
+      "condition": "LesserResistanceShrine",
+      "suppressedBy": "ResistanceShrine",
+      "line": 121
+    },
+    {
+      "flag": "MassiveShrine",
+      "condition": "MassiveShrine",
+      "suppressedBy": null,
+      "line": 112
+    },
+    {
+      "flag": "ReplenishingShrine",
+      "condition": "ReplenishingShrine",
+      "suppressedBy": null,
+      "line": 113
+    },
+    {
+      "flag": "ResistanceShrine",
+      "condition": "ResistanceShrine",
+      "suppressedBy": null,
+      "line": 114
+    },
+    {
+      "flag": "ResonatingShrine",
+      "condition": "ResonatingShrine",
+      "suppressedBy": null,
+      "line": 115
+    }
+  ],
+  "shrines": [
+    {
+      "flag": "AccelerationShrine",
+      "name": "Acceleration",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "ActionSpeed",
+          "mode": "INC",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Acceleration Shrine",
+          "line": 300
+        },
+        {
+          "stat": "ProjectileSpeed",
+          "mode": "INC",
+          "base": 80,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(80 * shrineEffectMod)",
+          "label": "Acceleration Shrine",
+          "line": 301
+        }
+      ]
+    },
+    {
+      "flag": "BloodShrineOfBats",
+      "name": "Blood Shrine of Bats",
+      "category": "blood",
+      "effects": [
+        {
+          "stat": "EnemyCurseLimit",
+          "mode": "BASE",
+          "base": 1,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(1 * shrineEffectMod)",
+          "label": "Blood Shrine of Bats",
+          "line": 396
+        },
+        {
+          "stat": "ExtraCurse",
+          "mode": "LIST",
+          "base": null,
+          "floor": false,
+          "fixed": false,
+          "special": "{ skillId = \"Enfeeble\", level = 1 }",
+          "expr": "{ skillId = \"Enfeeble\", level = 1 }",
+          "label": "Blood Shrine of Bats",
+          "line": 397
+        }
+      ]
+    },
+    {
+      "flag": "BloodShrineOfCrows",
+      "name": "Blood Shrine of Crows",
+      "category": "blood",
+      "effects": [
+        {
+          "stat": "ChaosResist",
+          "mode": "BASE",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Blood Shrine of Crows",
+          "line": 391
+        },
+        {
+          "stat": "ElementalDamageFromHitsTakenAsChaos",
+          "mode": "BASE",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Blood Shrine of Crows",
+          "line": 392
+        },
+        {
+          "stat": "PhysicalDamageFromHitsTakenAsChaos",
+          "mode": "BASE",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Blood Shrine of Crows",
+          "line": 393
+        }
+      ]
+    },
+    {
+      "flag": "BloodShrineOfLocusts",
+      "name": "Blood Shrine of Locusts",
+      "category": "blood",
+      "effects": [
+        {
+          "stat": "DotMultiplier",
+          "mode": "BASE",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Blood Shrine of Locusts",
+          "line": 385
+        }
+      ]
+    },
+    {
+      "flag": "BloodShrineOfRats",
+      "name": "Blood Shrine of Rats",
+      "category": "blood",
+      "effects": [
+        {
+          "stat": "ElementalDamageGainAsChaos",
+          "mode": "BASE",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Blood Shrine of Rats",
+          "line": 382
+        }
+      ]
+    },
+    {
+      "flag": "BloodShrineOfToads",
+      "name": "Blood Shrine of Toads",
+      "category": "blood",
+      "effects": [
+        {
+          "stat": "BloodShrineExplodingToadTriggerChance",
+          "mode": "BASE",
+          "base": 25,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(25 * shrineEffectMod)",
+          "label": "Blood Shrine of Toads",
+          "line": 388
+        }
+      ]
+    },
+    {
+      "flag": "BrutalShrine",
+      "name": "Brutal",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "Damage",
+          "mode": "INC",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Brutal Shrine",
+          "line": 304
+        },
+        {
+          "stat": "EnemyStunDuration",
+          "mode": "INC",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Brutal Shrine",
+          "line": 305
+        },
+        {
+          "stat": "EnemyKnockbackChance",
+          "mode": "INC",
+          "base": 100,
+          "floor": false,
+          "fixed": true,
+          "special": null,
+          "expr": "100",
+          "label": "Brutal Shrine",
+          "line": 306
+        }
+      ]
+    },
+    {
+      "flag": "DiamondShrine",
+      "name": "Diamond",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "CritChance",
+          "mode": "OVERRIDE",
+          "base": 100,
+          "floor": false,
+          "fixed": true,
+          "special": null,
+          "expr": "100",
+          "label": "Diamond Shrine",
+          "line": 309
+        }
+      ]
+    },
+    {
+      "flag": "DivineShrine",
+      "name": "Divine",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "DamageTaken",
+          "mode": "MORE",
+          "base": -100,
+          "floor": false,
+          "fixed": true,
+          "special": null,
+          "expr": "-100",
+          "label": "Divine Shrine",
+          "line": 312
+        }
+      ]
+    },
+    {
+      "flag": "EchoingShrine",
+      "name": "Echoing",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "Speed",
+          "mode": "MORE",
+          "base": 100,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(100 * shrineEffectMod)",
+          "label": "Echoing Shrine",
+          "line": 315
+        },
+        {
+          "stat": "Speed",
+          "mode": "MORE",
+          "base": 100,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(100 * shrineEffectMod)",
+          "label": "Echoing Shrine",
+          "line": 316
+        },
+        {
+          "stat": "RepeatCount",
+          "mode": "BASE",
+          "base": 1,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(1 * shrineEffectMod)",
+          "label": "Echoing Shrine",
+          "line": 317
+        }
+      ]
+    },
+    {
+      "flag": "GloomShrine",
+      "name": "Gloom",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "NonChaosDamageGainAsChaos",
+          "mode": "BASE",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Gloom Shrine",
+          "line": 320
+        }
+      ]
+    },
+    {
+      "flag": "GreaterFreezingShrine",
+      "name": "Greater Freezing",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "PhysicalDamageGainAsCold",
+          "mode": "BASE",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Greater Freezing Shrine",
+          "line": 323
+        }
+      ]
+    },
+    {
+      "flag": "GreaterShockingShrine",
+      "name": "Greater Shocking",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "PhysicalDamageGainAsLightning",
+          "mode": "BASE",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Greater Shocking Shrine",
+          "line": 326
+        }
+      ]
+    },
+    {
+      "flag": "GreaterSkeletalShrine",
+      "name": "Greater Skeletal",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "PhysicalDamageGainAsChaos",
+          "mode": "BASE",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Greater Skeletal Shrine",
+          "line": 329
+        }
+      ]
+    },
+    {
+      "flag": "ImpenetrableShrine",
+      "name": "Impenetrable",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "Armour",
+          "mode": "INC",
+          "base": 100,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(100 * shrineEffectMod)",
+          "label": "Impenetrable Shrine",
+          "line": 332
+        },
+        {
+          "stat": "Evasion",
+          "mode": "INC",
+          "base": 100,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(100 * shrineEffectMod)",
+          "label": "Impenetrable Shrine",
+          "line": 333
+        },
+        {
+          "stat": "EnergyShield",
+          "mode": "INC",
+          "base": 100,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(100 * shrineEffectMod)",
+          "label": "Impenetrable Shrine",
+          "line": 334
+        }
+      ]
+    },
+    {
+      "flag": "LesserAccelerationShrine",
+      "name": "Lesser Acceleration",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "ActionSpeed",
+          "mode": "INC",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Lesser Acceleration Shrine",
+          "line": 355
+        },
+        {
+          "stat": "ProjectileSpeed",
+          "mode": "INC",
+          "base": 30,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(30 * shrineEffectMod)",
+          "label": "Lesser Acceleration Shrine",
+          "line": 356
+        }
+      ]
+    },
+    {
+      "flag": "LesserBrutalShrine",
+      "name": "Lesser Brutal",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "Damage",
+          "mode": "INC",
+          "base": 20,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(20 * shrineEffectMod)",
+          "label": "Lesser Brutal Shrine",
+          "line": 359
+        },
+        {
+          "stat": "EnemyStunDuration",
+          "mode": "INC",
+          "base": 20,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(20 * shrineEffectMod)",
+          "label": "Lesser Brutal Shrine",
+          "line": 360
+        },
+        {
+          "stat": "EnemyKnockbackChance",
+          "mode": "INC",
+          "base": 100,
+          "floor": false,
+          "fixed": true,
+          "special": null,
+          "expr": "100",
+          "label": "Lesser Brutal Shrine",
+          "line": 361
+        }
+      ]
+    },
+    {
+      "flag": "LesserImpenetrableShrine",
+      "name": "Lesser Impenetrable",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "Armour",
+          "mode": "INC",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Lesser Impenetrable Shrine",
+          "line": 364
+        },
+        {
+          "stat": "Evasion",
+          "mode": "INC",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Lesser Impenetrable Shrine",
+          "line": 365
+        },
+        {
+          "stat": "EnergyShield",
+          "mode": "INC",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Lesser Impenetrable Shrine",
+          "line": 366
+        }
+      ]
+    },
+    {
+      "flag": "LesserMassiveShrine",
+      "name": "Lesser Massive",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "Life",
+          "mode": "INC",
+          "base": 20,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(20 * shrineEffectMod)",
+          "label": "Lesser Massive Shrine",
+          "line": 369
+        },
+        {
+          "stat": "AreaOfEffect",
+          "mode": "INC",
+          "base": 20,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(20 * shrineEffectMod)",
+          "label": "Lesser Massive Shrine",
+          "line": 370
+        }
+      ]
+    },
+    {
+      "flag": "LesserReplenishingShrine",
+      "name": "Lesser Replenishing",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "ManaRegen",
+          "mode": "INC",
+          "base": 100,
+          "floor": false,
+          "fixed": false,
+          "special": null,
+          "expr": "100 * shrineEffectMod",
+          "label": "Lesser Replenishing Shrine",
+          "line": 373
+        },
+        {
+          "stat": "LifeRegenPercent",
+          "mode": "BASE",
+          "base": 3.3,
+          "floor": false,
+          "fixed": false,
+          "special": null,
+          "expr": "3.3 * shrineEffectMod",
+          "label": "Lesser Replenishing Shrine",
+          "line": 374
+        }
+      ]
+    },
+    {
+      "flag": "LesserResistanceShrine",
+      "name": "Lesser Resistance",
+      "category": "lesser",
+      "effects": [
+        {
+          "stat": "ElementalResist",
+          "mode": "BASE",
+          "base": 25,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(25 * shrineEffectMod)",
+          "label": "Lesser Resistance Shrine",
+          "line": 377
+        },
+        {
+          "stat": "ElementalResistMax",
+          "mode": "BASE",
+          "base": 2,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(2 * shrineEffectMod)",
+          "label": "Lesser Resistance Shrine",
+          "line": 378
+        },
+        {
+          "stat": "ChaosResistMax",
+          "mode": "BASE",
+          "base": 2,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(2 * shrineEffectMod)",
+          "label": "Lesser Resistance Shrine",
+          "line": 379
+        }
+      ]
+    },
+    {
+      "flag": "MassiveShrine",
+      "name": "Massive",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "Life",
+          "mode": "INC",
+          "base": 40,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(40 * shrineEffectMod)",
+          "label": "Massive Shrine",
+          "line": 337
+        },
+        {
+          "stat": "AreaOfEffect",
+          "mode": "INC",
+          "base": 40,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(40 * shrineEffectMod)",
+          "label": "Massive Shrine",
+          "line": 338
+        }
+      ]
+    },
+    {
+      "flag": "ReplenishingShrine",
+      "name": "Replenishing",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "ManaRegen",
+          "mode": "INC",
+          "base": 200,
+          "floor": false,
+          "fixed": false,
+          "special": null,
+          "expr": "200 * shrineEffectMod",
+          "label": "Replenishing Shrine",
+          "line": 341
+        },
+        {
+          "stat": "LifeRegenPercent",
+          "mode": "BASE",
+          "base": 6.7,
+          "floor": false,
+          "fixed": false,
+          "special": null,
+          "expr": "6.7 * shrineEffectMod",
+          "label": "Replenishing Shrine",
+          "line": 342
+        }
+      ]
+    },
+    {
+      "flag": "ResistanceShrine",
+      "name": "Resistance",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "ElementalResist",
+          "mode": "BASE",
+          "base": 50,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(50 * shrineEffectMod)",
+          "label": "Resistance Shrine",
+          "line": 345
+        },
+        {
+          "stat": "ElementalResistMax",
+          "mode": "BASE",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Resistance Shrine",
+          "line": 346
+        },
+        {
+          "stat": "ChaosResistMax",
+          "mode": "BASE",
+          "base": 10,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(10 * shrineEffectMod)",
+          "label": "Resistance Shrine",
+          "line": 347
+        }
+      ]
+    },
+    {
+      "flag": "ResonatingShrine",
+      "name": "Resonating",
+      "category": "regular",
+      "effects": [
+        {
+          "stat": "PowerChargesMax",
+          "mode": "BASE",
+          "base": 1,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(1 * shrineEffectMod)",
+          "label": "Resonating Shrine",
+          "line": 350
+        },
+        {
+          "stat": "FrenzyChargesMax",
+          "mode": "BASE",
+          "base": 1,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(1 * shrineEffectMod)",
+          "label": "Resonating Shrine",
+          "line": 351
+        },
+        {
+          "stat": "EnduranceChargesMax",
+          "mode": "BASE",
+          "base": 1,
+          "floor": true,
+          "fixed": false,
+          "special": null,
+          "expr": "m_floor(1 * shrineEffectMod)",
+          "label": "Resonating Shrine",
+          "line": 352
+        }
+      ]
+    }
+  ],
+  "config": [
+    {
+      "configVar": "buffAccelerationShrine",
+      "flag": "AccelerationShrine",
+      "label": "Have Acceleration Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Acceleration Shrine buff.\n\t50% increased Action Speed\n\t80% increased Projectile Speed",
+      "line": 1719
+    },
+    {
+      "configVar": "buffBloodShrineOfBats",
+      "flag": "BloodShrineOfBats",
+      "label": "Have Blood Shrine of Bats?",
+      "gate": "Condition:CanHaveBloodShrines",
+      "tooltip": "This will enable the Blood Shrine of Bats buff.\n\tCurse Enemies with Enfeeble on Hit\n\tYou can apply an additional Curse",
+      "line": 1791
+    },
+    {
+      "configVar": "buffBloodShrineOfCrows",
+      "flag": "BloodShrineOfCrows",
+      "label": "Have Blood Shrine of Crows?",
+      "gate": "Condition:CanHaveBloodShrines",
+      "tooltip": "This will enable the Blood Shrine of Crows buff.\n\t+50% to Chaos Resistance\n\t10% of Elemental Damage taken as Chaos Damage\n\t10% of Physical Damage taken as Chaos Damage",
+      "line": 1788
+    },
+    {
+      "configVar": "buffBloodShrineOfLocusts",
+      "flag": "BloodShrineOfLocusts",
+      "label": "Have Blood Shrine of Locusts?",
+      "gate": "Condition:CanHaveBloodShrines",
+      "tooltip": "This will enable the Blood Shrine of Locusts buff.\n\t+30% to Damage over Time Multiplier",
+      "line": 1782
+    },
+    {
+      "configVar": "buffBloodShrineOfRats",
+      "flag": "BloodShrineOfRats",
+      "label": "Have Blood Shrine of Rats?",
+      "gate": "Condition:CanHaveBloodShrines",
+      "tooltip": "This will enable the Blood Shrine of Rats buff.\n\tGain 30% of Elemental Damage as Extra Chaos Damage",
+      "line": 1779
+    },
+    {
+      "configVar": "buffBloodShrineOfToads",
+      "flag": "BloodShrineOfToads",
+      "label": "Have Blood Shrine of Toads?",
+      "gate": "Condition:CanHaveBloodShrines",
+      "tooltip": "This will enable the Blood Shrine of Toads buff.\n\tExplosive Toad has an additional 25% chance to Trigger when you kill an Enemy",
+      "line": 1785
+    },
+    {
+      "configVar": "buffBrutalShrine",
+      "flag": "BrutalShrine",
+      "label": "Have Brutal Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Brutal Shrine buff.\n\t50% increased Damage\n\tKnocks Enemies Back on Hit\n\t30% increased Stun Duration on Enemies",
+      "line": 1722
+    },
+    {
+      "configVar": "buffDiamondShrine",
+      "flag": "DiamondShrine",
+      "label": "Have Diamond Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Diamond Shrine buff.\n\tAll hits are Critical Strikes",
+      "line": 1725
+    },
+    {
+      "configVar": "buffDivineShrine",
+      "flag": "DivineShrine",
+      "label": "Have Divine Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Divine Shrine buff.\n\tCannot be Damaged",
+      "line": 1728
+    },
+    {
+      "configVar": "buffEchoingShrine",
+      "flag": "EchoingShrine",
+      "label": "Have Echoing Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Echoing Shrine buff.\n\t100% more Attack Speed\n\t100% more Cast Speed\n\tSkills Repeat an additional Time",
+      "line": 1731
+    },
+    {
+      "configVar": "buffGloomShrine",
+      "flag": "GloomShrine",
+      "label": "Have Gloom Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Gloom Shrine buff.\n\tGain 10% of Non-^xD02090Chaos ^7Damage as extra ^xD02090Chaos ^7Damage\n\tEnemies you Kill have a 40% chance to Explode, dealing a quarter of their maximum ^xE05030Life ^7as ^xD02090Chaos ^7Damage",
+      "line": 1734
+    },
+    {
+      "configVar": "buffGreaterFreezingShrine",
+      "flag": "GreaterFreezingShrine",
+      "label": "Have Greater Freezing Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Greater Freezing Shrine buff.\n\tGain 30% of Physical Damage as Extra ^x3F6DB3Cold ^7Damage\n\tIce Novas happen around you",
+      "line": 1737
+    },
+    {
+      "configVar": "buffGreaterShockingShrine",
+      "flag": "GreaterShockingShrine",
+      "label": "Have Greater Shocking Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Greater Shocking Shrine buff.\n\tGain 30% of Physical Damage as Extra ^xADAA47Lightning ^7Damage\n\tShock Novas happen around you",
+      "line": 1740
+    },
+    {
+      "configVar": "buffGreaterSkeletalShrine",
+      "flag": "GreaterSkeletalShrine",
+      "label": "Have Greater Skeletal Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Greater Skeletal Shrine buff.\n\tGain 30% of Physical Damage as Extra ^xD02090Chaos ^7Damage\n\tSkeletons are summoned to you",
+      "line": 1743
+    },
+    {
+      "configVar": "buffImpenetrableShrine",
+      "flag": "ImpenetrableShrine",
+      "label": "Have Impenetrable Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Impenetrable Shrine buff.\n\t100% increased Armour\n\t100% increased ^x33FF77Evasion Rating^7\n\t100% increased maximum ^x88FFFFEnergy Shield",
+      "line": 1746
+    },
+    {
+      "configVar": "buffLesserAccelerationShrine",
+      "flag": "LesserAccelerationShrine",
+      "label": "Have Lesser Acceleration Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Acceleration Shrine buff.\n\t10% increased Action Speed\n\t30% increased Projectile Speed",
+      "line": 1761
+    },
+    {
+      "configVar": "buffLesserBrutalShrine",
+      "flag": "LesserBrutalShrine",
+      "label": "Have Lesser Brutal Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Brutal Shrine buff.\n\t20% increased Damage\n\tKnocks Enemies Back on Hit\n\t20% increased Stun Duration on Enemies",
+      "line": 1764
+    },
+    {
+      "configVar": "buffLesserImpenetrableShrine",
+      "flag": "LesserImpenetrableShrine",
+      "label": "Have Lesser Impenetrable Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Impenetrable Shrine buff.\n\t50% increased Armour\n\t50% increased ^x33FF77Evasion Rating^7\n\t50% increased maximum ^x88FFFFEnergy Shield",
+      "line": 1767
+    },
+    {
+      "configVar": "buffLesserMassiveShrine",
+      "flag": "LesserMassiveShrine",
+      "label": "Have Lesser Massive Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Massive Shrine buff.\n\t10% increased Character Size\n\t20% increased Area of Effect\n\t20% increased maximum ^xE05030Life",
+      "line": 1770
+    },
+    {
+      "configVar": "buffLesserReplenishingShrine",
+      "flag": "LesserReplenishingShrine",
+      "label": "Have Lesser Replenishing Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Replenishing Shrine buff.\n\t100% increased ^x7070FFMana ^7Regeneration Rate\n\t3.3% of ^xE05030Life ^7Regenerated per second",
+      "line": 1773
+    },
+    {
+      "configVar": "buffLesserResistanceShrine",
+      "flag": "LesserResistanceShrine",
+      "label": "Have Lesser Resistance Shrine?",
+      "gate": "Condition:CanHaveLesserShrines",
+      "tooltip": "This will enable the Lesser Resistance Shrine buff.\n\t+25% to all Elemental Resistances\n\t+2% to all maximum Resistances",
+      "line": 1776
+    },
+    {
+      "configVar": "buffMassiveShrine",
+      "flag": "MassiveShrine",
+      "label": "Have Massive Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Massive Shrine buff.\n\t30% increased Character Size\n\t40% increased Area of Effect\n\t40% increased maximum ^xE05030Life",
+      "line": 1749
+    },
+    {
+      "configVar": "buffReplenishingShrine",
+      "flag": "ReplenishingShrine",
+      "label": "Have Replenishing Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Replenishing Shrine buff.\n\t200% increased ^x7070FFMana ^7Regeneration Rate\n\t6.7% of ^xE05030Life ^7Regenerated per second",
+      "line": 1752
+    },
+    {
+      "configVar": "buffResistanceShrine",
+      "flag": "ResistanceShrine",
+      "label": "Have Resistance Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Resistance Shrine buff.\n\t+50% to all Elemental Resistances\n\t+10% to all maximum Resistances",
+      "line": 1755
+    },
+    {
+      "configVar": "buffResonatingShrine",
+      "flag": "ResonatingShrine",
+      "label": "Have Resonating Shrine?",
+      "gate": "Condition:CanHaveRegularShrines",
+      "tooltip": "This will enable the Resonating Shrine buff.\n\t20% chance to gain a Power, Frenzy or Endurance Charge on Hit\n\t60% chance to gain a Power, Frenzy or Endurance Charge on Kill\n\t+1 to Maximum Power Charges\n\t+1 to Maximum Frenzy Charges\n\t+1 to Maximum Endurance Charges",
+      "line": 1758
+    }
+  ],
+  "sources": {
+    "uniques": [
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/body.lua",
+        "name": "Blunderbore",
+        "base": "Astral Plate",
+        "shrineLines": [
+          "(50-75)% increased Effect of Shrine Buffs on you",
+          "You have Lesser Brutal Shrine Buff",
+          "You have Lesser Massive Shrine Buff"
+        ]
+      },
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/belt.lua",
+        "name": "Screams of the Desiccated",
+        "base": "Leather Belt",
+        "shrineLines": [
+          "{variant:1}Players have Acceleration Shrine Buff while affected by no Flasks",
+          "{variant:2}Players have Brutal Shrine Buff while affected by no Flasks",
+          "{variant:6}Players have Greater Freezing Shrine Buff while affected by no Flasks",
+          "{variant:6}(15-20)% increased Effect of Shrine Buffs on you",
+          "{variant:3}Players have Diamond Shrine Buff while affected by no Flasks",
+          "{variant:4}Players have Echoing Shrine Buff while affected by no Flasks",
+          "{variant:5}Players have Gloom Shrine Buff while affected by no Flasks",
+          "{variant:9}Players have Impenetrable Shrine Buff while affected by no Flasks",
+          "{variant:10}Players have Massive Shrine Buff while affected by no Flasks",
+          "{variant:11}Players have Replenishing Shrine Buff while affected by no Flasks",
+          "{variant:12}Players have Resistance Shrine Buff while affected by no Flasks",
+          "{variant:13}Players have Resonating Shrine Buff while affected by no Flasks",
+          "{variant:7}Players have Greater Shocking Shrine Buff while affected by no Flasks",
+          "{variant:7}(15-20)% increased Effect of Shrine Buffs on you",
+          "{variant:8}Players have Greater Skeletal Shrine Buff while affected by no Flasks",
+          "{variant:8}(15-20)% increased Effect of Shrine Buffs on you"
+        ]
+      },
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/claw.lua",
+        "name": "The Covetous Dark",
+        "base": "Eye Gouger",
+        "shrineLines": [
+          "{variant:15}Gain a random Shrine Buff for 15 seconds when you Blind a"
+        ]
+      },
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/sword.lua",
+        "name": "The Golden Charlatan",
+        "base": "Lion Sword",
+        "shrineLines": [
+          "Gain a random Shrine Buff for 30 seconds when you Kill a Rare or Unique Enemy"
+        ]
+      },
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/helmet.lua",
+        "name": "The Gull",
+        "base": "Raven Mask",
+        "shrineLines": [
+          "{variant:2,3,4}Trigger Level 1 Create Lesser Shrine when you Kill an Enemy",
+          "{variant:1,2,3}75% increased Effect of Shrine Buffs on you",
+          "{variant:4}(25-50)% increased Effect of Shrine Buffs on you",
+          "{variant:1,2,3}50% increased Duration of Shrine Effects on you",
+          "{variant:4}(25-50)% increased Duration of Shrine Effects on you"
+        ]
+      },
+      {
+        "kind": "Unique",
+        "file": "Data/Uniques/body.lua",
+        "name": "Waxen Soul",
+        "base": "Saint's Hauberk",
+        "shrineLines": [
+          "Gain a random Blood Shrine buff every 10 seconds",
+          "2% increased Effect of Shrine Buffs on you for each 5% of Life Reserved"
+        ]
+      }
+    ],
+    "viscera": [
+      {
+        "kind": "Viscera",
+        "file": "Data/Viscera.lua",
+        "name": "Greater Incarnation of Dread's Head",
+        "base": "Incarnation of Dread's Head",
+        "shrineLines": [
+          "Gain a random Shrine Buff for (1-4) seconds when you Kill a Rare or Unique Enemy"
+        ]
+      }
+    ],
+    "modIds": {
+      "SoulcordDiamondShrineUnique_1": [
+        "Players have Diamond Shrine Buff while affected by no Flasks",
+        "SoulcordDiamondShrine",
+        "Players have Diamond Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordGloomShrineUnique__1": [
+        "Players have Gloom Shrine Buff while affected by no Flasks",
+        "SoulcordGloomShrine",
+        "",
+        "Players have Gloom Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordAccelerationShrineUnique__1": [
+        "Players have Acceleration Shrine Buff while affected by no Flasks",
+        "SoulcordAccelerationShrine",
+        "",
+        "Players have Acceleration Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordEchoingShrineUnique__1": [
+        "Players have Echoing Shrine Buff while affected by no Flasks",
+        "SoulcordEchoingShrine",
+        "Players have Echoing Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordMassiveShrineUnique_1": [
+        "Players have Massive Shrine Buff while affected by no Flasks",
+        "SoulcordMassiveShrine",
+        "",
+        "Players have Massive Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordResonatingShrineUnique_1": [
+        "Players have Resonating Shrine Buff while affected by no Flasks",
+        "SoulcordResonatingShrine",
+        "",
+        "Players have Resonating Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordBrutalShrineUnique_1": [
+        "Players have Brutal Shrine Buff while affected by no Flasks",
+        "SoulcordBrutalShrine",
+        "Players have Brutal Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordReplenishingShrineUnique_1": [
+        "Players have Replenishing Shrine Buff while affected by no Flasks",
+        "SoulcordReplenishingShrine",
+        "Players have Replenishing Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordImpenetrableShrineUnique_1": [
+        "Players have Impenetrable Shrine Buff while affected by no Flasks",
+        "SoulcordImpenetrableShrine",
+        "Players have Impenetrable Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordResistanceShrineUnique_1": [
+        "Players have Resistance Shrine Buff while affected by no Flasks",
+        "SoulcordResistanceShrine",
+        "Players have Resistance Shrine Buff while affected by no Flasks",
+        ""
+      ],
+      "SoulcordShockingShrineUnique_1": [
+        "Players have Greater Shocking Shrine Buff while affected by no Flasks",
+        "(15-20)% increased Effect of Shrine Buffs on you",
+        "SoulcordShockingShrine",
+        "(15-20)% increased Effect of Shrine Buffs on you",
+        "Players have Greater Shocking Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordSkeletonShrineUnique_1": [
+        "Players have Greater Skeletal Shrine Buff while affected by no Flasks",
+        "(15-20)% increased Effect of Shrine Buffs on you",
+        "SoulcordSkeletonShrine",
+        "(15-20)% increased Effect of Shrine Buffs on you",
+        "Players have Greater Skeletal Shrine Buff while affected by no Flasks"
+      ],
+      "SoulcordChillingShrineUnique_1": [
+        "Players have Greater Freezing Shrine Buff while affected by no Flasks",
+        "(15-20)% increased Effect of Shrine Buffs on you",
+        "SoulcordChillingShrine",
+        "Players have Greater Freezing Shrine Buff while affected by no Flasks",
+        "(15-20)% increased Effect of Shrine Buffs on you"
+      ],
+      "ShrineBuffEffectUniqueHelmetDexInt3": [
+        "(25-50)% increased Effect of Shrine Buffs on you",
+        "ShrineBuffEffect",
+        "(25-50)% increased Effect of Shrine Buffs on you"
+      ],
+      "ShrineBuffEffectUnique__1": [
+        "(50-75)% increased Effect of Shrine Buffs on you",
+        "ShrineBuffEffect",
+        "(50-75)% increased Effect of Shrine Buffs on you"
+      ],
+      "ShrineEffectDurationUniqueHelmetDexInt3": [
+        "(25-50)% increased Duration of Shrine Effects on you",
+        "ShrineEffectDuration",
+        "(25-50)% increased Duration of Shrine Effects on you"
+      ],
+      "GainShrineOnRareOrUniqueKillUnique_1": [
+        "Gain a random Shrine Buff for 30 seconds when you Kill a Rare or Unique Enemy",
+        "GainShrineOnRareOrUniqueKill",
+        "Gain a random Shrine Buff for 30 seconds when you Kill a Rare or Unique Enemy"
+      ],
+      "TriggeredSummonLesserShrineUnique__1": [
+        "Trigger Level 1 Create Lesser Shrine when you Kill an Enemy",
+        "TriggeredSummonLesserShrine",
+        "skill",
+        "Trigger Level 1 Create Lesser Shrine when you Kill an Enemy"
+      ],
+      "CastLevel1SummonLesserShrineOnKillUnique": [
+        "(1-100)% chance to Trigger Level 1 Create Lesser Shrine when you Kill an Enemy",
+        "CastLevel1SummonLesserShrineOnKill",
+        "skill",
+        "(1-100)% chance to Trigger Level 1 Create Lesser Shrine when you Kill an Enemy"
+      ],
+      "HasMassiveShrineBuffUnique__1": [
+        "You have Lesser Massive Shrine Buff",
+        "HasMassiveShrineBuff",
+        "You have Lesser Massive Shrine Buff"
+      ],
+      "HasBrutalShrineBuffUnique__1": [
+        "You have Lesser Brutal Shrine Buff",
+        "HasBrutalShrineBuff",
+        "You have Lesser Brutal Shrine Buff"
+      ],
+      "VillageAlternatingShrineBuff": [
+        "Gain a random shrine buff every 10 seconds",
+        "AlternatingShrineBuff",
+        "village_runesmithing_enchant",
+        "Gain a random shrine buff every 10 seconds"
+      ],
+      "ShrineBuffEffectPerLifeReservationUnique__1": [
+        "2% increased Effect of Shrine Buffs on you for each 5% of Life Reserved",
+        "ShrineBuffEffectPerLifeReservation",
+        "resource",
+        "life",
+        "2% increased Effect of Shrine Buffs on you for each 5% of Life Reserved"
+      ],
+      "GainBloodShrineBuffUnique__1": [
+        "Gain a random Blood Shrine buff every 10 seconds",
+        "GainBloodShrineBuff",
+        "Gain a random Blood Shrine buff every 10 seconds"
+      ],
+      "EyethiefModBenevolenceBossUnique__1": [
+        "Gain a random Shrine Buff for 15 seconds when you Blind a",
+        "non-Blinded Rare or Unique Enemy",
+        "EyethiefModBenevolenceBoss",
+        "Gain a random Shrine Buff for 15 seconds when you Blind a",
+        "non-Blinded Rare or Unique Enemy"
+      ],
+      "DivergentShrineBuffEffectUniqueHelmetDexInt3": [
+        "50% increased Effect of Shrine Buffs on you",
+        "ShrineBuffEffect",
+        "divergentunique",
+        "50% increased Effect of Shrine Buffs on you"
+      ],
+      "DivergentHasMassiveShrineBuffUnique__1": [
+        "You have Lesser Massive Shrine Buff",
+        "HasMassiveShrineBuff",
+        "divergentunique",
+        "You have Lesser Massive Shrine Buff"
+      ],
+      "DivergentHasBrutalShrineBuffUnique__1": [
+        "You have Lesser Brutal Shrine Buff",
+        "HasBrutalShrineBuff",
+        "divergentunique",
+        "You have Lesser Brutal Shrine Buff"
+      ],
+      "VisceraModIncarnationofDreadUber": [
+        "Gain a random Shrine Buff for (1-4) seconds when you Kill a Rare or Unique Enemy",
+        "VisceraModIncarnationofDreadUber",
+        "Gain a random Shrine Buff for (1-4) seconds when you Kill a Rare or Unique Enemy"
+      ]
+    },
+    "tree": {
+      "treeVersion": "3_30",
+      "harmonyStat": "Gain a random Shrine buff every 10 seconds",
+      "harmonyNode": 61372,
+      "smallStat": "10% increased Effect of Shrine Buffs on you",
+      "smallNode": 46952,
+      "reminder": "(Random Shrine buffs have a base duration of 20 seconds)",
+      "hasHarmony": true,
+      "hasSmall": true,
+      "hasReminder": true,
+      "shrineLineCount": 4
+    },
+    "skills": {
+      "createLesserShrine": {
+        "name": "Create Lesser Shrine",
+        "durationMs": 10000,
+        "chanceOnKill": 100,
+        "levels": {
+          "1": {
+            "cooldown": 20,
+            "storedUses": 1
+          },
+          "20": {
+            "cooldown": 10,
+            "storedUses": 1
+          }
+        }
+      },
+      "explosiveToad": {
+        "name": "Explosive Toad",
+        "radius": 15,
+        "levels": {
+          "1": {
+            "cooldown": 0.15,
+            "storedUses": 3
+          }
+        },
+        "cannotBeSupported": true,
+        "fromItem": true
+      }
+    },
+    "crucible": {
+      "found": true,
+      "line": "[\"WeaponTreeSkillSummonRagingSpiritSummonPhantasmSupport\"] = { type = \"Spawn\", tier = 1, \"Maximum number of Summoned Raging Spirits is 3\", \"Maximum number of Summoned Phantasms is 3\", \"Summoned Raging Spirits have Diamond Shrine and Massive Shrine Buffs\", \"Summoned Phantasms have Diamond Shrine and Massive Shrine Buffs\", statOrder = { 9363, 9365, 10160, 10171 }, level = 1, group = \"WeaponTreeSkillSummonRagingSpiritSummonPhantasmSupport\", nodeType = \"Notable\", nodeLocation = { 5 }, weightKey = { \"minion_unique_weapon\", \"weapon_can_roll_minion_modifiers\", \"focus_can_roll_minion_modifiers\", \"default\", }, weightVal = { 1000, 1000, 1000, 0 }, modTags = {  }, },",
+      "lineNumber": 2369,
+      "count": 2
+    },
+    "vestigial": {
+      "DivergentShrineBuffEffectUniqueHelmetDexInt3": "The Gull",
+      "DivergentHasBrutalShrineBuffUnique__1": "Blunderbore",
+      "DivergentHasMassiveShrineBuffUnique__1": "Blunderbore",
+      "baseTypes": [
+        "Helmet",
+        " ",
+        "Gloves",
+        "Boots",
+        "Shield"
+      ]
+    }
+  },
+  "bugMarkers": {
+    "covetousLine": "c[\"Gain a random Shrine Buff for 15 seconds when you Blind a non-Blinded Rare or Unique Enemy\"]={{[1]={flags=0,keywordFlags=0,name=\"Condition:Blinded\",type=\"FLAG\",value=true}},\"a random Shrine Buff  when you Blind a non- Rare or Unique Enemy \"}",
+    "covetousHasBlindedFlag": true,
+    "covetousHasRegularGate": false,
+    "gullDurationLine": "c[\"50% increased Duration of Shrine Effects on you\"]={{[1]={flags=0,keywordFlags=0,name=\"Duration\",type=\"INC\",value=50}},\"  of Shrine Effects on you \"}",
+    "waxenPerLifeLine": "c[\"2% increased Effect of Shrine Buffs on you for each 5% of Life Reserved\"]={{[1]={[1]={div=5,stat=\"LifeReservedPercent\",type=\"PerStat\"},flags=0,keywordFlags=0,name=\"ShrineBuffEffect\",type=\"INC\",value=2}},nil}",
+    "visceraLine": "c[\"Gain a random Shrine Buff for 4 seconds when you Kill a Rare or Unique Enemy\"]={{[1]={flags=0,keywordFlags=0,name=\"Condition:CanHaveRegularShrines\",type=\"FLAG\",value=true}},nil}",
+    "toadTriggerLine": "c[\"10% chance to Trigger Explosive Toad when you kill an Enemy\"]={{[1]={flags=0,keywordFlags=0,name=\"ExtraSkill\",type=\"LIST\",value={level=1,skillId=\"BloodShrineUniqueTriggeredExplodingToad\",triggerChance=10,triggered=true}}},nil}"
+  },
+  "sourceHashes": {
+    "GameVersions.lua": "a75d2a13cfea0b10a646902cf6fccfae5fc5713f36b1285d0648b81435357f04",
+    "Modules/CalcPerform.lua": "766a566c936d3c17f99bd66b19cba7d91f2bc6ae9d862f726854ddf89d918888",
+    "Modules/CalcSetup.lua": "2144203c1d54599be5d7fd82fb6e2778e6786698e41506e9d480dd2aab8be7cb",
+    "Modules/ConfigOptions.lua": "761ad476508e3dd2b336d5e996162105feff340a73204aeddbdb18a2d6b1dda3",
+    "Modules/Data.lua": "286f9ffd10b6e2e803801d65fa33122c6670f7af30d21d203dabf0361e67538f",
+    "Modules/ModParser.lua": "d178a38b8aa4b365aa3c99ab31bc3ba16f301e09387ace511eefa470ef48f1f8",
+    "Data/ModCache.lua": "74894d93d3042db33f7fe48676d9a906ea6e045d96b55e99ac49890ab70a8f34",
+    "Data/ModItemExclusive.lua": "b9a5b4615a90ca35431b7f5c3fef45426644b71da1863bc574b55b93f1d607ca",
+    "Data/Vestigial.lua": "d4ec0db9628b32ded3e5f1345708a161a362211a1ec4373a1046b280e2a4bef9",
+    "Data/Viscera.lua": "5da9d379d61cde8430d0501c6c049e053e291d7cc20a6817af89d5cbf5ba0186",
+    "Data/Crucible.lua": "880e1af5e82c494f54c7ed5031bc5dbc79bb2531c0eae11174e5c9ef19ee09a4",
+    "Data/Skills/other.lua": "9f4618975b47a338d3f560567dc0c332fbcfc20d2e04e2b4f89a1b0b042da810",
+    "Data/Uniques/helmet.lua": "67b74fc97cd72dd6daaf3e954566c76aa3a07c95e71b18a1d6b40963d1c8e950",
+    "Data/Uniques/body.lua": "d585946764c08c77abc29f39dfea375079e031a918098572c6166ba9b901c423",
+    "Data/Uniques/belt.lua": "852283c9651fdf2b793f36c64d97268a2dd44a1197ce8af97d59e3702b43b7b9",
+    "Data/Uniques/sword.lua": "12e32b4279a74722fed75cd63bab3bf0b7fd49f7ea32fb98d9109123d89d50b0",
+    "Data/Uniques/claw.lua": "b8cd7db32dba32eb3cd32ccfbf3eeda1f9407cc49d51583911218f800b0a7fe3",
+    "TreeData/3_30/tree.lua": "a6c770cedd4a486f209ce9ad1b952d413ad95802d9ca033c68fe210d88f5a499"
+  }
+}

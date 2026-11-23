@@ -1,0 +1,192 @@
+row,id,name,lifeMultiplier,damageMultiplier,attackMs,typeId,resFire,resCold,resLightning,resChaos,areaId,areaName,areaLevel,hp,genericHitMin,genericHitMax,dps60,dps30,dps15,oneHit
+156,Metadata/Monsters/Brute/BossBrute,"Brutus, Lord Incarcerator,720,350,1650,Brute,40,40,40,25,1_1_7_2,The Upper Prison,9,4022,60,81,67,134,268,4022
+159,Metadata/Monsters/Brute/BossBruteGAUNTLET,"Brutus, Lord Incarcerator,720,350,1650,Brute,40,40,40,25,,,,,,,,,,
+165,Metadata/Monsters/IncaShadowBoss/BossIncaShadow,Vaal Oversoul,1408,1595,4005,IncaShadowMonster,40,40,40,25,1_2_14_3,The Ancient Pyramid,23,30000,1743,2614,500,1000,2000,30000
+167,Metadata/Monsters/IncaShadowBoss/BossIncaShadowGauntlet__,Vaal Oversoul,1408,1595,4005,IncaShadowMonster,40,40,40,25,,,,,,,,,,
+169,Metadata/Monsters/seawitchillusion/BossMerveil,"Merveil, the Siren,650,240,1455,IllusionBoss,40,40,40,25,1_1_11_2,The Cavern of Anger,13,5550,41,76,93,185,370,5550
+170,Metadata/Monsters/seawitchillusion/BossMerveilGauntlet,"Merveil, the Siren,650,240,1455,IllusionBoss,40,40,40,25,,,,,,,,,,
+171,Metadata/Monsters/Seawitch/BossMerveil2,"Merveil, the Twisted,560,314,1005,SeaWitchBoss,40,40,40,25,,,,,,,,,,
+172,Metadata/Monsters/Seawitch/BossMerveil2Gauntlet,"Merveil, the Twisted,560,314,1005,SeaWitchBoss,40,40,40,25,,,,,,,,,,
+1004,Metadata/Monsters/Spiders/SpiderBossWeaver,The Weaver,700,446,945,WeaverBoss,40,40,40,25,1_2_10,The Weaver's Chambers,18,9664,87,130,161,322,644,9664
+1009,Metadata/Monsters/Spiders/SpiderBossWeaverGauntlet,The Weaver,700,446,945,WeaverBoss,40,40,40,25,,,,,,,,,,
+1188,Metadata/Monsters/ZombieBoss/ZombieBossHillockGauntlet,Hillock,188,125,1650,ZombieBoss,0,0,0,0,,,,,,,,,,
+1189,Metadata/Monsters/ZombieBoss/ZombieBossHillockSpecialEvent_,Hillock,4688,563,1650,ZombieBossSpecialEvent,0,0,0,0,,,,,,,,,,
+1190,Metadata/Monsters/ZombieBoss/ZombieBossHillockSpecialEventGauntlet,Hillock,4688,563,1650,ZombieBossSpecialEvent,0,0,0,0,,,,,,,,,,
+1193,Metadata/Monsters/ZombieBoss/ZombieBossHillockNormal,Hillock,180,101,1650,ZombieBossNormal,0,0,0,0,1_1_1,The Twilight Strand,1,316,7,12,5,11,21,316
+1455,Metadata/Monsters/Axis/PietyBoss,Piety,1200,240,1305,PietyBoss,40,40,40,25,1_3_14_2,The Lunaris Temple Level 2,30,44720,133,200,745,1491,2981,44720
+1457,Metadata/Monsters/Axis/PietyBossGauntlet,Piety,1200,240,1305,PietyBoss,40,40,40,25,,,,,,,,,,
+1459,Metadata/Monsters/Axis/PietyBeastBoss,"Piety, the Abomination,1600,320,1800,PietyBeastBoss,40,40,40,25,1_4_6_2,The Belly of the Beast Level 2,39,115550,418,627,1926,3852,7703,115550
+1462,Metadata/Monsters/Axis/PietyBeastBossGauntlet,"Piety, the Abomination,1600,320,1800,PietyBeastBoss,40,40,40,25,,,,,,,,,,
+1493,Metadata/Monsters/Brute/BossBrute2Gauntlet,Kole,400,350,1500,BruteKole,40,40,40,25,,,,,,,,,,
+1645,Metadata/Monsters/InsectSpawner/InsectSpawnerParasiteBoss,"Ryslatha, the Puppet Mistress,1600,130,1500,Ryslatha,40,40,40,25,2_6_11,The Wetlands,48,215141,234,350,3586,7171,14343,215141
+1716,Metadata/Monsters/Pope/Pope,"Dominus, High Templar,1104,199,3750,Pope,40,40,40,25,Map2Tier6_5Unique,Blackguard Salute,73,4361231,3253,5308,72687,145374,290749,4361231
+1717,Metadata/Monsters/Pope/PopeGauntlet,"Dominus, High Templar,1104,199,3750,Pope,40,40,40,25,,,,,,,,,,
+1726,Metadata/Monsters/Dominusdemon/Dominusdemon,"Dominus, Ascendant,1400,230,1245,DominusDemon,40,40,40,25,,,,,,,,,,
+1728,Metadata/Monsters/Dominusdemon/DominusdemonGAUNTLET_,"Dominus, Ascendant,1400,230,1245,DominusDemon,40,40,40,25,,,,,,,,,,
+3514,Metadata/Monsters/DemonBosses/DemonBoss1/DemonBoss1,Q'ura,833,125,1500,DemonBoss1,40,40,40,25,MapAtziri2,The Alluring Abyss,80,11712936,1295,1942,195216,390431,780862,11712936
+3515,Metadata/Monsters/DemonBosses/DemonBoss2/DemonBoss2,Y'ara'az,833,100,1350,DemonBoss2,40,40,40,25,MapAtziri2,The Alluring Abyss,80,11712936,932,1399,195216,390431,780862,11712936
+3516,Metadata/Monsters/DemonBosses/DemonBoss3/DemonBoss3,A'alai,833,125,1650,DemonBoss3,40,40,40,25,MapAtziri2,The Alluring Abyss,80,11712936,1424,2137,195216,390431,780862,11712936
+3537,Metadata/Monsters/IncaShadowBoss/BossIncaShadowAtziri,Vessel of the Vaal,1665,1000,4005,IncaShadowMonsterAtziri,40,40,40,25,MapAtziri2,The Alluring Abyss,80,23411811,27661,41491,390197,780394,1560787,23411811
+3538,Metadata/Monsters/IncaShadowBoss/BossIncaShadowAtziriStandalone,Vessel of the Vaal,1665,1000,4005,IncaShadowMonsterAtziri,40,40,40,25,,,,,,,,,,
+3548,Metadata/Monsters/Atziri/Atziri,"Atziri, Queen of the Vaal,2200,250,1500,Atziri,40,40,40,25,Incursion_Temple10,The Temple of Atzoatl,78,22015393,2307,3460,366923,733846,1467693,22015393
+3701,Metadata/Monsters/Atziri/Atziri2,"Atziri, Queen of the Vaal,2200,250,1500,Atziri,40,40,40,25,MapAtziri2,The Alluring Abyss,80,30934525,2590,3885,515575,1031151,2062302,30934525
+3703,Metadata/Monsters/Atziri/Atziri2Gauntlet,"Atziri, Queen of the Vaal,2200,250,1500,Atziri,40,40,40,25,,,,,,,,,,
+4376,Metadata/Monsters/Kaom/KaomBoss,King Kaom,1350,220,2250,KaomBoss,40,40,40,25,1_4_4_3,Kaom's Stronghold,38,90816,297,551,1514,3027,6054,90816
+4377,Metadata/Monsters/Kaom/KaomBossGauntlet,King Kaom,1350,220,2250,KaomBoss,40,40,40,25,,,,,,,,,,
+4440,Metadata/Monsters/Daresso/DaressoBoss,"Daresso, King of Swords,1120,200,1305,DaressoBoss,40,40,40,25,1_4_5_2,The Grand Arena,38,75344,156,290,1256,2511,5023,75344
+4450,Metadata/Monsters/Daresso/DaressoBossGauntlet,"Daresso, King of Swords,1120,200,1305,DaressoBoss,40,40,40,25,,,,,,,,,,
+4513,Metadata/Monsters/Malachai/MalachaiBoss,"Malachai, The Nightmare,2210,198,1995,Malachai,40,40,40,25,1_4_6_3,The Harvest,40,171420,265,493,2857,5714,11428,171420
+4514,Metadata/Monsters/Malachai/MalachaiBossGauntlet,"Malachai, The Nightmare,2210,198,1995,Malachai,40,40,40,25,,,,,,,,,,
+4515,Metadata/Monsters/Malachai/MalachaiBoss2,"Malachai, The Nightmare,2210,198,1995,Malachai,40,40,40,25,1_4_6_3,The Harvest,40,171420,265,493,2857,5714,11428,171420
+4516,Metadata/Monsters/Malachai/MalachaiBoss2Gauntlet,"Malachai, The Nightmare,2210,198,1995,Malachai,40,40,40,25,,,,,,,,,,
+4909,Metadata/Monsters/Labyrinth/LabyrinthBossMaul,Izaro,3400,180,2250,LabyrinthBoss1,40,40,40,25,EndGame_Labyrinth_boss_1,Aspirant's Trial,75,2560176,1954,2931,42670,85339,170678,2560176
+4910,Metadata/Monsters/Labyrinth/LabyrinthBossOneHandAndShield,Izaro,3400,180,2250,LabyrinthBoss1,40,40,40,25,EndGame_Labyrinth_boss_1,Aspirant's Trial,75,2560176,1954,2931,42670,85339,170678,2560176
+4911,Metadata/Monsters/Labyrinth/LabyrinthBossDualWield,Izaro,3400,180,2250,LabyrinthBoss1,40,40,40,25,EndGame_Labyrinth_boss_1,Aspirant's Trial,75,2560176,1954,2931,42670,85339,170678,2560176
+5385,Metadata/Monsters/AtlasBosses/TheShaperBoss,The Shaper,2560,200,1755,TheShaperBoss,50,50,50,30,MapAtlasShapersRealm,The Shaper's Realm,84,75193704,3049,4573,1253228,2506457,5012914,75193704
+5388,Metadata/Monsters/AtlasBosses/TheShaperBossGauntlet,The Shaper,2560,200,1755,TheShaperBoss,50,50,50,30,,,,,,,,,,
+5390,Metadata/Monsters/AtlasBosses/TheShaperBossUberElder,The Shaper,1648,200,1755,TheShaperBossUberElder,50,50,50,30,MapWorldsElderArenaUber,The Shaper's Realm,84,48405947,3049,4573,806766,1613532,3227063,48405947
+5543,Metadata/Monsters/BreachBosses/BreachBossFireMap,"Xoph, Dark Embers,1200,200,1245,BreachBossFireMap,40,40,40,25,BreachBossFire5,Xoph's Domain,84,35247049,2163,3244,587451,1174902,2349803,35247049
+5546,Metadata/Monsters/BreachBosses/BreachBossColdMap,"Tul, Creeping Avalanche,1200,200,795,BreachBossColdMap,40,40,40,25,BreachBossCold5,Tul's Domain,84,35247049,1381,2072,587451,1174902,2349803,35247049
+5549,Metadata/Monsters/BreachBosses/BreachBossLightningMap,"Esh, Forked Thought,1200,200,1500,BreachBossLightningMap,40,40,40,25,BreachBossLightning5,Esh's Domain,84,35247049,2606,3909,587451,1174902,2349803,35247049
+5552,Metadata/Monsters/BreachBosses/BreachBossPhysicalMap,"Uul-Netol, Unburdened Flesh,1200,160,1245,BreachBossPhysicalMap,40,40,40,25,BreachBossPhysical5,Uul-Netol's Domain,84,35247049,1730,2595,587451,1174902,2349803,35247049
+5555,Metadata/Monsters/BreachBosses/BreachBossChaosMap,"Chayula, Who Dreamt,1200,200,1155,BreachBossChaosMap,40,40,40,25,BreachBossChaos5,Chayula's Domain,84,35247049,2006,3010,587451,1174902,2349803,35247049
+5578,Metadata/Monsters/AvariusCasticus/AvariusCasticus,High Templar Avarius,1000,220,1995,AvariusCasticus,40,40,40,25,1_5_5,The Chamber of Innocence,43,95600,399,599,1593,3187,6373,95600
+5581,Metadata/Monsters/AvariusCasticus/AvariusCasticusWickerman,"Avarius, Reassembled,4160,166,1995,AvariusCasticusWickerman,40,40,40,25,2_10_4,The Desecrated Chambers,65,1685734,968,1453,28096,56191,112382,1685734
+5583,Metadata/Monsters/AvariusCasticus/AvariusCasticusWickermanGauntlet,"Avarius, Reassembled,4160,166,1995,AvariusCasticusWickermanGauntlet,40,40,40,25,,,,,,,,,,
+5587,Metadata/Monsters/AvariusCasticus/AvariusCasticusDivine,"Innocence, God-Emperor of Eternity,1760,220,1995,AvariusCasticusDivine,40,40,40,25,,,,,,,,,,
+5595,Metadata/Monsters/Brute/BruteTower,Reassembled Brutus,1200,220,1200,BruteTower,40,40,40,25,2_6_7_2,Shavronne's Tower,47,150822,299,449,2514,5027,10055,150822
+5601,Metadata/Monsters/Shavronne/ShavronneTower,Shavronne the Returned,1200,200,1500,ShavronneTower,40,40,40,25,2_6_7_2,Shavronne's Tower,47,150822,340,510,2514,5027,10055,150822
+5606,Metadata/Monsters/BrineKing/BrineKing,"Tsoagoth, The Brine King,2700,159,1500,BrineKing,40,40,40,25,2_6_15,The Brine King's Reef,50,415191,318,478,6920,13840,27679,415191
+5607,Metadata/Monsters/BrineKing/BrineKingGauntlet,"Tsoagoth, The Brine King,2700,159,1500,BrineKing,40,40,40,25,,,,,,,,,,
+5654,Metadata/Monsters/Doedre/DoedreSewers,Doedre the Vile,1500,200,1755,DoedreSewers,40,40,40,25,2_8_2_2,Doedre's Cesspool,56,342103,645,967,5702,11403,22807,342103
+5765,Metadata/Monsters/LunarisSolaris/Lunaris,"Lunaris, Eternal Moon,1700,160,1755,Lunaris,40,40,40,25,2_8_13,The Harbour Bridge,60,501671,635,953,8361,16722,33445,501671
+5790,Metadata/Monsters/LunarisSolaris/Solaris,"Solaris, Eternal Sun,1700,200,1500,Solaris,40,40,40,25,2_8_13,The Harbour Bridge,60,501671,679,1018,8361,16722,33445,501671
+5817,Metadata/Monsters/Maligaro/Maligaro2,"Maligaro, the Artist,1400,200,1500,Maligaro2,40,40,40,25,2_7_5_map,Maligaro's Sanctum,52,245784,446,669,4096,8193,16386,245784
+5822,Metadata/Monsters/Maligaro/Maligaro2Gauntlet,"Maligaro, the Artist,1400,200,1500,Maligaro2,40,40,40,25,,,,,,,,,,
+5849,Metadata/Monsters/Ralakesh/Greust/Greust,"Greust, Lord of the Forest,1300,200,1455,RalakeshGreust,40,40,40,25,2_7_7,The Ashen Fields,53,243789,456,684,4063,8126,16253,243789
+5865,Metadata/Monsters/VaalSpiderGod/Arakaali,"Arakaali, Spinner of Shadows,2700,201,2400,Arakaali,40,40,40,25,2_7_12_2,The Temple of Decay Level 2,55,577002,841,1261,9617,19233,38467,577002
+5867,Metadata/Monsters/VaalSpiderGod/ArakaaliGauntlet_,"Arakaali, Spinner of Shadows,2700,201,2400,Arakaali,40,40,40,25,,,,,,,,,,
+5873,Metadata/Monsters/KitavaBoss/Kitava1,"Kitava, the Insatiable,7200,201,6000,Kitava,40,40,40,25,1_5_8,The Cathedral Rooftop,45,790020,1455,1609,13167,26334,52668,790020
+5874,Metadata/Monsters/KitavaBoss/Kitava1Gauntlet,"Kitava, the Insatiable,7200,201,6000,Kitava,40,40,40,25,,,,,,,,,,
+5877,Metadata/Monsters/KitavaBoss/Kitava2,"Kitava, the Insatiable,7200,201,6000,Kitava,40,40,40,25,,,,,,,,,,
+5878,Metadata/Monsters/KitavaBoss/Kitava2Gauntlet,"Kitava, the Insatiable,7200,201,6000,Kitava,40,40,40,25,,,,,,,,,,
+5882,Metadata/Monsters/KitavaBoss/KitavaFinal,"Kitava, the Insatiable,5500,200,6000,KitavaFinal,40,40,40,25,2_10_6,The Feeding Trough,67,2526308,4612,5097,42105,84210,168421,2526308
+5883,Metadata/Monsters/KitavaBoss/KitavaFinalGauntlet___,"Kitava, the Insatiable,5500,200,6000,KitavaFinal,40,40,40,25,,,,,,,,,,
+5910,Metadata/Monsters/Tukohama/Tukohama,"Tukohama, Karui God of War,1520,160,1755,Tukohama,40,40,40,25,2_6_5,The Karui Fortress,46,178548,302,452,2976,5952,11903,178548
+6137,Metadata/Monsters/Abberath/Abberath,"Abberath, the Cloven One,1400,180,1995,Abberath,40,40,40,25,2_6_8,Prisoner's Gate,47,175959,407,611,2933,5865,11731,175959
+6138,Metadata/Monsters/Abberath/AbberathGauntlet,"Abberath, the Cloven One,1400,180,1995,Abberath,40,40,40,25,,,,,,,,,,
+6141,Metadata/Monsters/Abberath/Abberath2,"Abberath, the Cloven One,1400,180,1995,Abberath,40,40,40,25,2_6_8,Prisoner's Gate,47,175959,407,611,2933,5865,11731,175959
+6142,Metadata/Monsters/Abberath/Abberath2Gauntlet,"Abberath, the Cloven One,1400,180,1995,Abberath,40,40,40,25,,,,,,,,,,
+6176,Metadata/Monsters/DespairBear/DespairBear,"Gruthkul, Mother of Despair,1800,200,1095,DespairBear,40,40,40,25,2_7_9,The Dread Thicket,53,337554,343,515,5626,11252,22504,337554
+6177,Metadata/Monsters/DespairBear/DespairBearGauntlet_,"Gruthkul, Mother of Despair,1800,200,1095,DespairBear,40,40,40,25,,,,,,,,,,
+6190,Metadata/Monsters/Frog/FrogGod/SilverFrog,"Yugul, Reflection of Terror,1700,250,1200,SilverFrog,40,40,40,25,2_8_4,The High Gardens,58,441302,612,918,7355,14710,29420,441302
+6235,Metadata/Monsters/Garukhan/Garukhan,"Garukhan, Queen of the Winds,2500,140,1245,Garukhan,40,40,40,25,2_9_8,The Quarry,63,892962,460,690,14883,29765,59531,892962
+6292,Metadata/Monsters/Doedre/DoedreSoul,"Doedre, Darksoul,1875,200,1500,DoedreSoul,40,40,40,25,2_9_10_2,The Rotting Core,64,713412,834,1251,11890,23780,47561,713412
+6297,Metadata/Monsters/Doedre/DoedreSoul2,"Doedre, Darksoul,1875,200,1500,DoedreSoul,40,40,40,25,,,,,,,,,,
+6302,Metadata/Monsters/Shavronne/ShavronneSoul,"Shavronne, Unbound,1875,200,2250,ShavronneSoul,40,40,40,25,2_9_10_2,The Rotting Core,64,713412,1251,1876,11890,23780,47561,713412
+6308,Metadata/Monsters/Maligaro/MaligaroSoul,"Maligaro, The Broken,1875,140,1500,MaligaroSoul,40,40,40,25,2_9_10_2,The Rotting Core,64,713412,584,875,11890,23780,47561,713412
+6325,Metadata/Monsters/UnholyTrio/UnholyTrio,The Depraved Trinity,4800,160,1800,UnholyTrio,40,40,40,25,2_9_10_2,The Rotting Core,64,1826335,800,1201,30439,60878,121756,1826335
+6327,Metadata/Monsters/UnholyTrio/UnholyTrioGauntlet,The Depraved Trinity,4800,160,1800,UnholyTrio,40,40,40,25,,,,,,,,,,
+6347,Metadata/Monsters/GeneralAdus/GeneralAdus,General Adus,2400,140,1500,GeneralAdus,40,40,40,25,2_9_9,The Refinery,63,857244,555,832,14287,28575,57150,857244
+6411,Metadata/Monsters/Shakari/Shakari,"Shakari, Queen of the Sands,2200,180,1695,Shakari,40,40,40,25,2_9_4,The Oasis,61,692058,727,1091,11534,23069,46137,692058
+6414,Metadata/Monsters/Shakari/Shakari2,"Shakari, Queen of the Sands,2200,180,1695,Shakari,40,40,40,25,2_9_4,The Oasis,61,692058,727,1091,11534,23069,46137,692058
+6498,Metadata/Monsters/ReligiousTemplar/AbyssLichBoss1,"Ulaman, Sovereign of the Well,2100,144,1500,AbyssLichBoss,40,40,40,25,AbyssLeagueBoss,Abyssal Depths,78,1898346,1208,1812,31639,63278,126556,1898346
+6500,Metadata/Monsters/ReligiousTemplar/AbyssLichBoss2,"Amanamu, Liege of the Lightless,2100,135,1500,AbyssLichBoss2,40,40,40,25,AbyssLeagueBoss2,Abyssal Depths,78,1898346,1132,1699,31639,63278,126556,1898346
+6502,Metadata/Monsters/ReligiousTemplar/AbyssLichBoss3,"Kurgal, the Blackblooded,2100,144,1500,AbyssLichBoss3,40,40,40,25,DelveBossLich,Abyssal Sanctum,5,7038,15,22,117,235,469,7038
+6517,Metadata/Monsters/AtlasBosses/TheElder/TheElder,The Elder,1860,200,1875,TheElder,50,50,50,30,MapWorldsElderArena,Absence of Value and Meaning,83,47135222,3077,4615,785587,1571174,3142348,47135222
+6520,Metadata/Monsters/AtlasBosses/TheElder/TheElderGauntlet,The Elder,1860,200,1875,TheElder,50,50,50,30,,,,,,,,,,
+6523,Metadata/Monsters/AtlasBosses/TheElder/TheElderUber,The Elder,1648,200,1875,TheElderUber,50,50,50,30,MapWorldsElderArenaUber,The Shaper's Realm,84,48405947,3257,4886,806766,1613532,3227063,48405947
+6524,Metadata/Monsters/AtlasBosses/TheElder/TheElderUberGauntlet,The Elder,1648,200,1875,TheElderUber,50,50,50,30,,,,,,,,,,
+6649,Metadata/Monsters/LeagueBestiary/MarakethBirdSpiritBoss,"Saqawal, First of the Sky,3125,175,1200,MarakethBirdBestiarySpiritBoss,40,40,40,25,BestiaryLeague_BirdBoss,Saqawal's Roost,70,5294324,806,1209,88239,176477,352955,5294324
+6696,Metadata/Monsters/LeagueBestiary/TigerBestiarySpiritBoss,"Farrul, First of the Plains,3250,175,1200,TigerBestiarySpiritBoss,40,40,40,25,BestiaryLeague_TigerBoss,Farrul's Den,80,45698730,1450,2176,761646,1523291,3046582,45698730
+6704,Metadata/Monsters/LeagueBestiary/NessaCrabBestiarySpiritBoss,"Craiceann, First of the Deep,3500,200,1500,NessaCrabSpiritBoss,40,40,40,25,BestiaryLeague_CrabBoss,Craiceann's Cove,74,15692493,1460,2191,261542,523083,1046166,15692493
+6730,Metadata/Monsters/LeagueBestiary/SpiderPlatedBestiarySpiritBoss,"Fenumus, First of the Night,3125,125,1950,SpiderPlatedBestiarySpiritBoss,40,40,40,25,BestiaryLeague_ScorpBoss,Fenumus' Lair,77,19577553,1415,2122,326293,652585,1305170,19577553
+6731,Metadata/Monsters/LeagueBestiary/SpiderPlatedBestiarySpiritBossMine,"Fenumus, First of the Night,3125,125,1950,SpiderPlatedBestiarySpiritBoss,40,40,40,25,BestiaryLeague_ScorpBoss,Fenumus' Lair,77,19577553,1415,2122,326293,652585,1305170,19577553
+6825,Metadata/Monsters/Vilenta/Vilenta,Vilenta,3000,132,1545,Vilenta,40,40,40,25,2_10_7,The Control Blocks,66,1294436,627,941,21574,43148,86296,1294436
+6853,Metadata/Monsters/LeagueIncursion/VaalSaucerBoss,The Vaal Omnitect,795,300,1605,VaalSaucerBoss,40,40,40,25,,,,,,,,,,
+7211,Metadata/Monsters/LeagueDelve/VaalCityBoss,"Ahuatotli, the Blind,2100,135,1545,VaalCityBoss,40,40,40,25,DelveBossVaal,Vaal Nexus,5,7038,14,21,117,235,469,7038
+7212,Metadata/Monsters/LeagueDelve/ProtoVaalCityBoss,"Aul, the Crystal King,2100,300,1995,ProtoVaalCityBoss,50,50,50,30,DelveBossProtoVaal,Primeval Citadel,5,7038,41,61,117,235,469,7038
+7493,Metadata/Monsters/LeagueBetrayal/BetrayalCatarina1,"Catarina, Master of Undeath,938,168,1335,BetrayalCatarina,50,50,50,30,BetrayalMastermindFight,Mastermind's Lair,83,23770343,1840,2760,396172,792345,1584690,23770343
+7494,Metadata/Monsters/LeagueBetrayal/BetrayalCatarina2,"Catarina, Master of Undeath,1425,168,1335,BetrayalCatarinaFinal,50,50,50,30,BetrayalMastermindFight,Mastermind's Lair,83,36111662,1840,2760,601861,1203722,2407444,36111662
+7716,Metadata/Monsters/LeagueSynthesis/SynthesisGolemBoss,Fractal Gargantuan,666,134,1995,SynthesisGolemBoss,50,50,50,30,,,,,,,,,,
+7717,Metadata/Monsters/LeagueSynthesis/SynthesisGolemBossGauntlet_,Fractal Gargantuan,666,134,1995,SynthesisGolemBoss,50,50,50,30,,,,,,,,,,
+7718,Metadata/Monsters/LeagueSynthesis/SynthesisGolemBoss2,Fractal Titan,666,134,1995,SynthesisGolemBoss,50,50,50,30,,,,,,,,,,
+7719,Metadata/Monsters/LeagueSynthesis/SynthesisGolemBoss2Gauntlet,Fractal Titan,666,134,1995,SynthesisGolemBoss,50,50,50,30,,,,,,,,,,
+7725,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerGuardian1Cortex,Altered Synthete,680,150,1305,SynthesisSoulstealerGuardian1Cortex,50,50,50,30,,,,,,,,,,
+7729,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerGuardian2Cortex,Augmented Synthete,680,150,1305,SynthesisSoulstealerGuardian2Cortex,50,50,50,30,,,,,,,,,,
+7733,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerGuardian3Cortex,Twisted Synthete,680,150,1305,SynthesisSoulstealerGuardian3Cortex,50,50,50,30,,,,,,,,,,
+7737,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerGuardian4Cortex_,Rewritten Synthete,840,150,1995,SynthesisSoulstealerGuardian4Cortex,50,50,50,30,,,,,,,,,,
+7738,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerBoss,Synthete Masterpiece,810,201,1305,SynthesisSoulstealerBoss,50,50,50,30,,,,,,,,,,
+7739,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerBossGauntlet,Synthete Masterpiece,810,201,1305,SynthesisSoulstealerBoss,50,50,50,30,,,,,,,,,,
+7740,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerBoss2,Synthete Nightmare,810,201,1305,SynthesisSoulstealerBoss,50,50,50,30,,,,,,,,,,
+7741,Metadata/Monsters/LeagueSynthesis/SynthesisSoulstealerBoss2Gauntlet,Synthete Nightmare,810,201,1305,SynthesisSoulstealerBoss,50,50,50,30,,,,,,,,,,
+8051,Metadata/Monsters/LeagueBlight/BlightParasiticMiniboss,Effulgent Blightworm,1800,225,1500,BlightParasiticMiniboss,40,40,40,25,,,,,,,,,,
+8519,Metadata/Monsters/AtlasExiles/AtlasExile5,"Sirus, Awakener of Worlds,2400,150,1500,AtlasExiles5,50,50,50,30,AtlasExilesBoss5,Eye of the Storm,84,70494097,1954,2931,1174902,2349803,4699606,70494097
+8527,Metadata/Monsters/AtlasExiles/AtlasExile5Gauntlet,"Sirus, Awakener of Worlds,2400,150,1500,AtlasExiles5,50,50,50,30,,,,,,,,,,
+8587,Metadata/Monsters/LeagueAffliction/AfflictionDemonBossPhysical,"Omniphobia, Fear Manifest,1200,150,1995,AfflictionMonsterBossPhys,40,40,40,25,,,,,,,,,,
+8589,Metadata/Monsters/LeagueAffliction/AfflictionDemonBossFinal,"Kosis, The Revelation,1500,163,2430,AfflictionMonsterBoss,40,40,40,25,,,,,,,,,,
+8849,Metadata/Monsters/LeagueHarvest/Oshabi/OshabiBoss,"Oshabi, Avatar of the Grove,3600,300,1995,HarvestOshabiBoss,50,50,50,30,,,,,,,,,,
+8971,Metadata/Monsters/LeagueHeist/Boss/UnbreakableMk1,The Unbreakable,1950,135,3330,HeistBossUnbreakableMk1,50,50,50,30,HeistBoss_TheUnbreakable,Combat Capacity Test Chamber,80,1989785,2772,4158,33163,66326,132652,1989785
+8976,Metadata/Monsters/LeagueHeist/Boss/Danai,"Nashta, The Usurper,1950,135,1995,HeistBossDanai,50,50,50,30,HeistBoss_Nashta,Pillaged Camp,81,2113495,1744,2616,35225,70450,140900,2113495
+8978,Metadata/Monsters/LeagueHeist/Boss/Freidrich,"Friedrich Tarollo, Slave Merchant,1950,135,1995,HeistBossFreidrich,50,50,50,30,HeistBoss_FreidrichTarollo,The Body Pit,80,1989785,1661,2491,33163,66326,132652,1989785
+8982,Metadata/Monsters/LeagueHeist/Boss/Jamanra_,"Jamanra, The Great,1950,135,1995,HeistBossJamanra,50,50,50,30,HeistBoss_Jamanra,Tomb of the Banished,80,1989785,1661,2491,33163,66326,132652,1989785
+8983,Metadata/Monsters/LeagueHeist/Boss/AdmiralDarnaw,Admiral Darnaw,1950,135,1560,HeistBossAdmiralDarnaw,50,50,50,30,HeistBoss_AdmiralDarnaw,Darnaw's Landing,82,2244674,1431,2147,37411,74822,149645,2244674
+8988,Metadata/Monsters/LeagueHeist/Boss/VicVox,Vic Vox,1950,135,1335,HeistBossTwinsVic,50,50,50,30,HeistBoss_Twins,The Den,83,2383790,1286,1929,39730,79460,158919,2383790
+8989,Metadata/Monsters/LeagueHeist/Boss/VinnyVox,Vinny Vox,1950,135,1335,HeistBossTwinsVin,50,50,50,30,HeistBoss_Twins,The Den,83,2383790,1286,1929,39730,79460,158919,2383790
+9219,Metadata/Monsters/MavenBoss/TheMaven,The Maven,1755,150,1500,TheMaven,50,50,50,30,MavenBoss,Absence of Mercy and Empathy,84,51548809,1954,2931,859147,1718294,3436587,51548809
+9220,Metadata/Monsters/MavenBoss/TheMavenEnraged_,The Maven,3240,150,1500,TheMavenEnraged,50,50,50,30,,,,,,,,,,
+9221,Metadata/Monsters/MavenBoss/TheMavenEnragedGauntlet,The Maven,3240,150,1500,TheMavenEnraged,50,50,50,30,,,,,,,,,,
+9256,Metadata/Monsters/LeagueUltimatum/TrialMaster/TrialMasterBoss,The Trialmaster,1500,300,1500,TrialMasterBoss,50,50,50,30,MapWorldsUltimatumBossArena,The Tower of Ordeals,83,38012276,3692,5538,633538,1267076,2534152,38012276
+9258,Metadata/Monsters/LeagueUltimatum/TrialMaster/TrialMasterBossStandalone,The Trialmaster,1500,300,1500,TrialMasterBossStandalone,50,50,50,30,,,,,,,,,,
+9259,Metadata/Monsters/LeagueUltimatum/TrialMaster/TrialMasterBossSlamApparition_,The Trialmaster,1500,300,1500,TrialMasterBossStandalone,50,50,50,30,,,,,,,,,,
+9260,Metadata/Monsters/LeagueUltimatum/TrialMaster/TrialMasterBossProjectileApparition,The Trialmaster,1500,300,1500,TrialMasterBossStandalone,50,50,50,30,,,,,,,,,,
+9443,Metadata/Monsters/LeagueExpedition/ApparitionBoss/ApparitionExpedition,"Uhtred, Covetous Traitor,2600,280,1500,ExpeditionApparition,50,50,50,30,ExpeditionArenaUhtred,Precursor Shrine,83,3178386,1998,2996,52973,105946,211892,3178386
+9446,Metadata/Monsters/LeagueExpedition/ReaperBoss/ReaperBoss_,"Vorana, Last to Fall,1600,260,1455,ExpeditionReaperBoss,50,50,50,30,,,,,,,,,,
+9514,Metadata/Monsters/LeagueExpedition/Medved/MedvedBoss,"Medved, Feller of Heroes,1600,400,1500,ExpeditionMedvedBoss,50,50,50,30,,,,,,,,,,
+9520,Metadata/Monsters/LeagueExpedition/Olroth/Olroth,"Olroth, Origin of the Fall,1545,240,1320,ExpeditionOlroth,50,50,50,30,ExpeditionArenaOlroth,Runic Stronghold,83,1888695,1712,2568,31478,62957,125913,1888695
+9584,Metadata/Monsters/LeagueHellscape/DemonFaction/HellscapeDemonBossFinal,"K'Tash, Hateful in Death,1300,160,1500,HellscapeDemonBoss,50,50,50,30,BeyondRealmKtash,The Swarmforge,1,3423,7,11,57,114,228,3423
+9607,Metadata/Monsters/LeagueHellscape/FleshFaction/HellscapeFleshBossFinal,"Ghorr, Ravenous in Death,1300,340,1500,HellscapeFleshBoss,50,50,50,30,BeyondRealmGhorr,The Fetid Fleshpit,1,3423,15,23,57,114,228,3423
+9624,Metadata/Monsters/LeagueHellscape/PaleFaction/HellscapePaleBossFinal,"Beidat, Resplendent in Death,1300,160,1500,HellscapePaleBoss,50,50,50,30,BeyondRealmBeidat,The Pale,1,3423,7,11,57,114,228,3423
+9796,Metadata/Monsters/AtlasInvaders/BlackStarMonsters/BlackStarBoss,The Black Star,1400,160,1500,AtlasInvadersBlackStarBoss,50,50,50,30,MapWorldsPrimordialBoss2,Polaric Void,83,35478124,1969,2954,591302,1182604,2365208,35478124
+9799,Metadata/Monsters/AtlasInvaders/CleansingMonsters/CleansingBoss,The Searing Exarch,1430,260,1500,AtlasInvadersCleansingBoss,50,50,50,30,MapWorldsPrimordialBoss3,Absence of Patience and Wisdom,84,42002733,3387,5081,700046,1400091,2800182,42002733
+9800,Metadata/Monsters/AtlasInvaders/CleansingMonsters/CleansingBossGauntlet,The Searing Exarch,1430,260,1500,AtlasInvadersCleansingBoss,50,50,50,30,,,,,,,,,,
+9801,Metadata/Monsters/AtlasInvaders/ConsumeMonsters/ConsumeBoss,The Eater of Worlds,1400,300,1500,AtlasInvadersConsumeBoss,50,50,50,30,MapWorldsPrimordialBoss4,Absence of Symmetry and Harmony,84,41121557,3909,5863,685359,1370719,2741437,41121557
+9802,Metadata/Monsters/AtlasInvaders/ConsumeMonsters/ConsumeBossGauntlet,The Eater of Worlds,1400,300,1500,AtlasInvadersConsumeBoss,50,50,50,30,,,,,,,,,,
+9809,Metadata/Monsters/AtlasInvaders/DoomMonsters/DoomBoss_,The Infinite Hunger,1800,280,1500,AtlasInvadersDoomBoss,50,50,50,30,MapWorldsPrimordialBoss1,Seething Chyme,83,45614731,3446,5169,760246,1520491,3040982,45614731
+9987,Metadata/Monsters/LeagueSanctum/Boss/GargoyleBoss,"Varakath, the Waxen,1680,105,1500,SanctumGargoyleBoss,40,40,40,25,,,,,,,,,,
+9988,Metadata/Monsters/LeagueSanctum/Boss/SentinelMaceBoss,"Braom, the First Experiment,960,100,2250,SanctumSentinelMaceBoss,50,50,50,30,,,,,,,,,,
+9989,Metadata/Monsters/LeagueSanctum/Boss/SentinelUnarmedBoss_,"Uzar, the Second Experiment,960,100,1500,SanctumSentinelUnarmedBoss,50,50,50,30,,,,,,,,,,
+9990,Metadata/Monsters/LeagueSanctum/Boss/TemplarReaperBoss_,"Xenathar, Templar Reaper,1500,105,1455,SanctumTemplarReaperBoss,50,50,50,30,,,,,,,,,,
+9994,Metadata/Monsters/LeagueSanctum/Boss/LyciaBoss,"Lycia, Unholy Heretic,1500,105,1665,SanctumLyciaBoss,50,50,50,30,,,,,,,,,,
+9995,Metadata/Monsters/LeagueSanctum/Boss/Lycia2Boss,"Lycia, Herald of the Scourge,2700,225,1500,SanctumLycia2Boss,50,50,50,30,,,,,,,,,,
+10369,Metadata/Monsters/LeagueAzmeri/VoodooKingBoss/VoodooKingBoss2,The King in the Mists,1800,210,1500,VoodooKingBoss2,50,50,50,30,AzmeriLeagueBoss,Crux of Nothingness,83,45614731,1723,2584,760246,1520491,3040982,45614731
+10371,Metadata/Monsters/LeagueAzmeri/VoodooKingBoss/VoodooKingBoss3,The King in the Mists,1050,255,1005,VoodooKingBoss3,50,50,50,30,,,,,,,,,,
+10560,Metadata/Monsters/LeagueKalguur/BanditArcher/BanditArcherBoss,"Sasan, the Bandit Lord,3000,240,1500,KalguurBanditArcherBoss,50,50,50,30,SettlersBossAlleyway,Abandoned Port,83,76024551,2954,4430,1267076,2534152,5068303,76024551
+10561,Metadata/Monsters/LeagueKalguur/VerisiumGuardBoss/VerisiumGuardBoss,The Black Knight,3345,300,1995,KalguurVerisiumGuardBoss,50,50,50,30,SettlersBossFallenStar,Starfall Crater,83,84767374,4910,7365,1412790,2825579,5651158,84767374
+10562,Metadata/Monsters/LeagueKalguur/DarnawPirateRaider/PirateCoveBoss,Admiral Valerius,3000,225,1560,KalguurPirateCoveBoss,50,50,50,30,SettlersBossPirateCove,Sailor's Folly,83,76024551,2880,4320,1267076,2534152,5068303,76024551
+10602,Metadata/Monsters/AtlasMemory/FragmentOfBenevolence,The Deceitful God,1120,200,1995,FragmentOfBenevolence,50,50,50,30,MapWorldsTheatreOfLies,Theatre of Lies,80,15748486,1381,2072,262475,524950,1049899,15748486
+10605,Metadata/Monsters/AtlasMemory/BenevolenceBoss,Incarnation of Dread,2000,320,1500,BenevolenceZanaBoss,50,50,50,30,MapWorldsMemoryBoss3,Moment of Reverence,83,50683034,2625,3938,844717,1689434,3378869,50683034
+10606,Metadata/Monsters/AtlasMemory/BenevolenceBossUBER,Incarnation of Dread,1440,320,1500,BenevolenceZanaBossUBER,50,50,50,30,MapWorldsMemoryBoss3_Uber,Moment of Reverence,85,45063462,2942,4413,751058,1502115,3004231,45063462
+10607,Metadata/Monsters/AtlasMemory/BenevolenceBossGAUNTLET,Incarnation of Dread,1600,320,1500,BenevolenceZanaBossGAUNTLET,50,50,50,30,,,,,,,,,,
+10608,Metadata/Monsters/AtlasMemory/BenevolenceBossGAUNTLETUBER,Incarnation of Dread,1440,320,1500,BenevolenceZanaBossUBER,50,50,50,30,,,,,,,,,,
+10615,Metadata/Monsters/AtlasMemory/FragmentOfAnger,The Cardinal of Fear,1120,200,2325,FragmentOfAnger,50,50,50,30,MapWorldsChambersOfImpurity,Chambers of Impurity,80,15748486,1381,2072,262475,524950,1049899,15748486
+10618,Metadata/Monsters/AtlasMemory/AngerBoss,Incarnation of Fear,2000,400,1500,AngerZanaBoss,50,50,50,30,MapWorldsMemoryBoss1,Moment of Trauma,83,50683034,3282,4923,844717,1689434,3378869,50683034
+10619,Metadata/Monsters/AtlasMemory/AngerBossUBER,Incarnation of Fear,1440,380,1500,AngerZanaBossUBER,50,50,50,30,MapWorldsMemoryBoss1_Uber,Moment of Trauma,85,45063462,3494,5240,751058,1502115,3004231,45063462
+10621,Metadata/Monsters/AtlasMemory/AngerBossGAUNTLET,Incarnation of Fear,1300,400,1500,AngerZanaBossGAUNTLET,50,50,50,30,,,,,,,,,,
+10622,Metadata/Monsters/AtlasMemory/AngerBossUBERGAUNTLET_,Incarnation of Fear,1440,380,1500,AngerZanaBossUBER,50,50,50,30,,,,,,,,,,
+10627,Metadata/Monsters/AtlasMemory/IgnoranceBoss/IgnoranceBoss,Incarnation of Neglect,2000,300,1500,Ignorance,50,50,50,30,MapWorldsMemoryBoss2,Moment of Loneliness,83,50683034,2461,3692,844717,1689434,3378869,50683034
+10628,Metadata/Monsters/AtlasMemory/IgnoranceBoss/IgnoranceBossUBER,Incarnation of Neglect,1440,300,1500,IgnoranceUber,50,50,50,30,MapWorldsMemoryBoss2_Uber,Moment of Loneliness,85,45063462,2758,4137,751058,1502115,3004231,45063462
+10630,Metadata/Monsters/AtlasMemory/IgnoranceBoss/IgnoranceBossGAUNTLET_,Incarnation of Neglect,1300,300,1500,IgnoranceGAUNTLET,50,50,50,30,,,,,,,,,,
+10631,Metadata/Monsters/AtlasMemory/IgnoranceBoss/IgnoranceBossUBERGAUNTLET,Incarnation of Neglect,1440,300,1500,IgnoranceUber,50,50,50,30,,,,,,,,,,
+10635,Metadata/Monsters/AtlasMemory/FragmentOfIgnorance/FragmentOfIgnorance__,The Neglected Flame,1120,200,1500,FragmentOfIgnorance,50,50,50,30,MapWorldsCourtyardOfWasting,Courtyard of Wasting,80,15748486,1381,2072,262475,524950,1049899,15748486
+10708,Metadata/Monsters/BreachBossHandMage/HandMage,It That Was Esh,4650,270,1500,BreachBossHandMage,50,50,50,30,ChayulaLeagueTowerBoss,Hive Colony,83,117838054,2215,3323,1963968,3927935,7855870,117838054
+10711,Metadata/Monsters/BreachBossFallenKnight/FallenKnight,It That Was Tul,4650,270,1500,BreachBossFallenKnight,50,50,50,30,ChayulaLeagueTowerBoss,Hive Colony,83,117838054,2215,3323,1963968,3927935,7855870,117838054
+10712,Metadata/Monsters/Breach/WildBreachBoss,"Vruun, Marshal of Xesht,660,300,1500,WildBreachBoss,40,40,40,25,,,,,,,,,,
+10762,Metadata/Monsters/FaridunLeague/FaridunSareshBoss/Saresh_,"Saresh, of the Weeping Black,8400,375,1995,FaridunSareshBoss,50,50,50,30,FaridunLeagueBoss,The Black Barya,84,246729341,3257,4886,4112156,8224311,16448623,246729341
+10808,Metadata/Monsters/DeepwaterLeague/EelBoss,"Cressie, Tamed Behemoth,5850,300,1500,DeepwaterEelBoss,50,50,50,30,,,,,,,,,,
+10809,Metadata/Monsters/DeepwaterLeague/EelBossRider,"Velka, the Tide Witch,5850,300,1500,DeepwaterEelBossRider,50,50,50,30,,,,,,,,,,
+10810,Metadata/Monsters/DeepwaterLeague/EelBossRiderFake,"Velka, the Tide Witch,5250,300,1500,DeepwaterEelBossRiderFake,50,50,50,30,,,,,,,,,,
+10871,Metadata/Monsters/AbyssTwoLeague/AbyssPinnacleBoss,"Zorath, Vile Assembled,7350,300,1500,AbyssTwoPinnacleBoss,50,50,50,30,AbyssLeagueBoss3,The Lightless Hollow,84,215888173,2606,3909,3598136,7196272,14392545,215888173
+10896,Metadata/Monsters/AbyssTwoLeague/MonolithicSlug,Consort of the Depths,875,300,1500,AbyssTwoMonolithicSlug,40,40,40,25,,,,,,,,,,
+10897,Metadata/Monsters/AbyssTwoLeague/MonolithicSlugDepths,Consort of the Depths,875,300,1500,AbyssTwoMonolithicSlug,40,40,40,25,,,,,,,,,,
+10932,Metadata/Monsters/Augury/CroneBoss,The Coven Queen,5250,300,1500,AuguryCroneBoss,50,50,50,30,AuguryLeagueBoss,Tenebria,83,133042964,2461,3692,2217383,4434765,8869531,133042964

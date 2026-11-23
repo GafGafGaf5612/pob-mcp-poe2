@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-22T10:02:47.001Z",
+  "clientBuild": "3.30.0d",
+  "source": "D:\\SteamLibrary\\steamapps\\common\\Path of Exile\\Bundles2\\_.index.bin",
+  "files": [
+    {
+      "name": "monstervarieties",
+      "bytes": 14909420,
+      "sha256": "17c1b9a31b4b0f4c775567d30be6b73643efa21cf453b1c1783d0fe9f17485bc"
+    },
+    {
+      "name": "monstertypes",
+      "bytes": 336274,
+      "sha256": "7c065cfaf0a8bd14966dd5361adc61481f6d0eb46bcbc5b6d657250925c5cb1b"
+    },
+    {
+      "name": "defaultmonsterstats",
+      "bytes": 7996,
+      "sha256": "62b2287c2539ce232c503b3249d6515ce4a4fc2ab61feba1f2b5a64f8fb36e0d"
+    },
+    {
+      "name": "monstermapbossdifficulty",
+      "bytes": 9372,
+      "sha256": "98bf030875439babe4a1b771c3495f0f6f699cb492c500d1f72abe290463bd2c"
+    },
+    {
+      "name": "monstermapdifficulty",
+      "bytes": 2112,
+      "sha256": "1c5b84b119409b99c70409c8515f27c0bd0f32fb94ad94c6bc207ba9de940ee0"
+    },
+    {
+      "name": "monsterresistances",
+      "bytes": 4072,
+      "sha256": "b689a62047872c4b5def671f80f560452165a7060545b34604404d5e914c464e"
+    },
+    {
+      "name": "worldareas",
+      "bytes": 1719248,
+      "sha256": "d5839cede1dd92554bbf8d4eb90df661855027b3a3414b2a3cc929d576064642"
+    }
+  ],
+  "formula": {
+    "life": "baseLife(level, MonsterTypes) * LifeMultiplier/100 * 7.98 * (1 + (BossLife% + MapLife%)/100 if IsMapArea)",
+    "genericHit": "DefaultMonsterStats.Damage * DamageMultiplier/100 * AttackDuration(s) * 1.139 * (1 + (BossDamage% + MapDamage%)/100 if IsMapArea)",
+    "uniqueLife": 7.98,
+    "uniqueHit": 1.139,
+    "dpsNote": "dps60/30/15 = hp / 60/30/15 for ONE health bar; phases, immunity windows and multi-bar encounters are NOT modelled in bosses_all. Use pinnacle.json for the phase-aware numbers.",
+    "genericHitNote": "genericHit is an auto-attack lower bound, not a boss skill and not an EHP target."
+  }
+}

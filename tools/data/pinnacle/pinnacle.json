@@ -1,0 +1,1906 @@
+{
+  "meta": {
+    "version": "3.30.0d",
+    "created": "2026-11-22",
+    "notes": [
+      "Base levels are taken from 3.30 WorldAreas; uber levels are 85 per the wiki boss pages and PoB ConfigOptions.lua:2102/2206.",
+      "Uber arenas apply 'Monsters take 70% less Damage'. Effective HP = raw HP / 0.3 = raw HP * 3.3333.",
+      "The 10 Uber*Vault areas are reward vaults (Cosmic Reliquary has no monsters); they are NOT the boss arenas. See wiki:Cosmic_Reliquary:8-12.",
+      "Any phase percentage that the wiki does not state is marked unverified and is NOT used in the headline DPS."
+    ]
+  },
+  "encounters": [
+    {
+      "id": "shaper",
+      "name": "The Shaper",
+      "tier": "pinnacle",
+      "area": "The Shaper's Realm",
+      "areaLevel": 84,
+      "phaseModel": "shaper",
+      "phaseNote": "Phase 1: 100->50; heals to 60; 50->50; intermission. Phase 2: heals to 60-100; ->25; intermission. Phase 3: heals to 50-100; ->0. Min 145%, max 275% of one bar. Intermission bosses The Uncreated/The Unshaped are NOT included.",
+      "oneShotNote": "HP-gated first phase at 50%. A single hit must deal >=100% of the bar to kill before the phase; sustained DPS cannot skip an HP threshold. Whole-fight one-shot is possible only with one hit >=145-275% of the bar.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 109030871,
+        "hpRawMax": 206782686,
+        "damageRequired": 109030871,
+        "damageRequiredMax": 206782686,
+        "dps": {
+          "t60": 1817181,
+          "t30": 3634362,
+          "t15": 7268725
+        },
+        "dpsMax": {
+          "t60": 3446378,
+          "t30": 6892756,
+          "t15": 13785512
+        },
+        "dpsPobPinnacle": {
+          "t60": 1817181,
+          "t30": 3634362,
+          "t15": 7268725
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 75193704,
+        "firstPhaseThresholdRaw": 37596852,
+        "firstPhaseThresholdDamageRequired": 37596852,
+        "firstPhaseDamageRequired": 75193704,
+        "oneHitBeforeFirstPhase": 75193704,
+        "oneHitBeforeFirstPhaseRawPob": 75193704,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 206782686,
+        "wholeFightOneHitRawPob": 206782686,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 5385,
+            "label": "The Shaper",
+            "pct": 145,
+            "count": 1,
+            "raw": 109030871
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Shaper Ball",
+          "composition": {
+            "cold": 1
+          },
+          "flags": [
+            "projectile"
+          ],
+          "source": "PoB BossSkills.lua:24-37"
+        },
+        {
+          "preset": "Shaper Slam",
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "Cannot be Evaded",
+            "Uber: Cannot be Blocked/Dodged/Evaded/Suppressed",
+            "Uber speed 1755"
+          ],
+          "source": "PoB BossSkills.lua:38-56"
+        },
+        {
+          "preset": "Shaper Beam",
+          "composition": {
+            "fire": 1,
+            "cold": 1,
+            "lightning": 1
+          },
+          "flags": [
+            "DamageOverTime",
+            "per second"
+          ],
+          "source": "PoB BossSkills.lua:57-67"
+        }
+      ],
+      "sources": [
+        "wiki:The_Shaper:155-196",
+        "poedb:The_Shaper",
+        "client:MonsterVarieties/5385",
+        "PoB:BossSkills.lua"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 116163592,
+        "hpRawMax": 220310261,
+        "damageRequired": 387211973,
+        "damageRequiredMax": 734367537,
+        "dps": {
+          "t60": 6453533,
+          "t30": 12907066,
+          "t15": 25814132
+        },
+        "dpsMax": {
+          "t60": 12239459,
+          "t30": 24478918,
+          "t15": 48957836
+        },
+        "dpsPobPinnacle": {
+          "t60": 6453533,
+          "t30": 12907066,
+          "t15": 25814132
+        },
+        "dpsPobUber": {
+          "t60": 1936060,
+          "t30": 3872120,
+          "t15": 7744239
+        },
+        "firstPhaseHpRaw": 80112822,
+        "firstPhaseThresholdRaw": 40056411,
+        "firstPhaseThresholdDamageRequired": 133521370,
+        "firstPhaseDamageRequired": 267042740,
+        "oneHitBeforeFirstPhase": 267042740,
+        "oneHitBeforeFirstPhaseRawPob": 267042740,
+        "oneHitBeforeFirstPhasePobUber": 80112822,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 734367537,
+        "wholeFightOneHitRawPob": 734367537,
+        "wholeFightOneHitPobUber": 220310261,
+        "detail": [
+          {
+            "row": 5385,
+            "label": "The Shaper",
+            "pct": 145,
+            "count": 1,
+            "raw": 116163592
+          }
+        ]
+      }
+    },
+    {
+      "id": "elder",
+      "name": "The Elder",
+      "tier": "pinnacle",
+      "area": "Absence of Value and Meaning",
+      "areaLevel": 83,
+      "phaseModel": "elder",
+      "phaseNote": "Phase 1: 100->25; Shaper captures the Elder (invulnerable, protect Shaper). Phase 3: Elder heals to full; 100->0. Total 175% of one bar.",
+      "oneShotNote": "HP-gated first phase at 25%. Single hit must deal >=100% of the bar to kill before the capture; sustained DPS cannot skip the threshold.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 82486639,
+        "hpRawMax": 82486639,
+        "damageRequired": 82486639,
+        "damageRequiredMax": 82486639,
+        "dps": {
+          "t60": 1374777,
+          "t30": 2749555,
+          "t15": 5499109
+        },
+        "dpsMax": {
+          "t60": 1374777,
+          "t30": 2749555,
+          "t15": 5499109
+        },
+        "dpsPobPinnacle": {
+          "t60": 1374777,
+          "t30": 2749555,
+          "t15": 5499109
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 47135222,
+        "firstPhaseThresholdRaw": 35351417,
+        "firstPhaseThresholdDamageRequired": 35351417,
+        "firstPhaseDamageRequired": 47135222,
+        "oneHitBeforeFirstPhase": 47135222,
+        "oneHitBeforeFirstPhaseRawPob": 47135222,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 82486639,
+        "wholeFightOneHitRawPob": 82486639,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 6517,
+            "label": "The Elder",
+            "pct": 175,
+            "count": 1,
+            "raw": 82486639
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "name": "Fed Upon",
+          "type": "dot",
+          "raw": {
+            "min": 1433,
+            "max": 1433,
+            "unit": "per second"
+          },
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "debuff"
+          ],
+          "source": "wiki:The_Elder:95"
+        },
+        {
+          "name": "Final blast",
+          "type": "hit",
+          "raw": null,
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "lethal",
+            "use Zana bubble"
+          ],
+          "source": "wiki:The_Elder:192"
+        }
+      ],
+      "sources": [
+        "wiki:The_Elder:172-194",
+        "poedb:The_Elder",
+        "client:MonsterVarieties/6517"
+      ]
+    },
+    {
+      "id": "uber_elder",
+      "name": "Uber Elder (The Shaper + The Elder)",
+      "tier": "pinnacle",
+      "area": "The Shaper's Realm (Uber Elder)",
+      "areaLevel": 84,
+      "phaseModel": "uber_elder",
+      "phaseNote": "No phases. One boss is invulnerable; vulnerability alternates every 25% of the vulnerable boss's health. Total 2 full bars. Intermission add spawns at 25/50/75%; no special invulnerability phases from either boss. Uptime penalty (one boss vulnerable at a time) is NOT modelled in HP/T.",
+      "oneShotNote": "First segment is 25% of one bar. One hit >=25% triggers the swap; to kill one boss before the first swap you need one hit >=100% of that boss's bar. Whole-fight one-shot is impossible: two bars, alternating invulnerability.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 96811894,
+        "hpRawMax": 96811894,
+        "damageRequired": 96811894,
+        "damageRequiredMax": 96811894,
+        "dps": {
+          "t60": 1613532,
+          "t30": 3227063,
+          "t15": 6454126
+        },
+        "dpsMax": {
+          "t60": 1613532,
+          "t30": 3227063,
+          "t15": 6454126
+        },
+        "dpsPobPinnacle": {
+          "t60": 1613532,
+          "t30": 3227063,
+          "t15": 6454126
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 48405947,
+        "firstPhaseThresholdRaw": 12101487,
+        "firstPhaseThresholdDamageRequired": 12101487,
+        "firstPhaseDamageRequired": 48405947,
+        "oneHitBeforeFirstPhase": 48405947,
+        "oneHitBeforeFirstPhaseRawPob": 48405947,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 5390,
+            "label": "The Shaper (Uber Elder)",
+            "pct": 100,
+            "count": 1,
+            "raw": 48405947
+          },
+          {
+            "row": 6523,
+            "label": "The Elder (Uber Elder)",
+            "pct": 100,
+            "count": 1,
+            "raw": 48405947
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Shaper Ball",
+          "composition": {
+            "cold": 1
+          },
+          "flags": [
+            "projectile"
+          ],
+          "source": "PoB BossSkills.lua:24-37"
+        },
+        {
+          "preset": "Shaper Slam",
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "Cannot be Evaded",
+            "Uber: Cannot be Blocked/Dodged/Evaded/Suppressed"
+          ],
+          "source": "PoB BossSkills.lua:38-56"
+        },
+        {
+          "preset": "Shaper Beam",
+          "composition": {
+            "fire": 1,
+            "cold": 1,
+            "lightning": 1
+          },
+          "flags": [
+            "DamageOverTime",
+            "per second"
+          ],
+          "source": "PoB BossSkills.lua:57-67"
+        }
+      ],
+      "sources": [
+        "wiki:The_Elder_(The_Shaper's_Realm):37-74",
+        "poedb:The_Shaper",
+        "poedb:The_Elder",
+        "client:MonsterVarieties/5390,6523"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 103145258,
+        "hpRawMax": 103145258,
+        "damageRequired": 343817527,
+        "damageRequiredMax": 343817527,
+        "dps": {
+          "t60": 5730292,
+          "t30": 11460584,
+          "t15": 22921168
+        },
+        "dpsMax": {
+          "t60": 5730292,
+          "t30": 11460584,
+          "t15": 22921168
+        },
+        "dpsPobPinnacle": {
+          "t60": 5730292,
+          "t30": 11460584,
+          "t15": 22921168
+        },
+        "dpsPobUber": {
+          "t60": 1719088,
+          "t30": 3438175,
+          "t15": 6876351
+        },
+        "firstPhaseHpRaw": 51572629,
+        "firstPhaseThresholdRaw": 12893157,
+        "firstPhaseThresholdDamageRequired": 42977190,
+        "firstPhaseDamageRequired": 171908763,
+        "oneHitBeforeFirstPhase": 171908763,
+        "oneHitBeforeFirstPhaseRawPob": 171908763,
+        "oneHitBeforeFirstPhasePobUber": 51572629,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 5390,
+            "label": "The Shaper",
+            "pct": 100,
+            "count": 1,
+            "raw": 51572629
+          },
+          {
+            "row": 6523,
+            "label": "The Elder",
+            "pct": 100,
+            "count": 1,
+            "raw": 51572629
+          }
+        ]
+      }
+    },
+    {
+      "id": "venarius",
+      "name": "Venarius / Cortex (4 unique constructs)",
+      "tier": "pinnacle",
+      "area": "Cortex",
+      "areaLevel": 79,
+      "phaseModel": "venarius",
+      "phaseNote": "Four unique construct phases plus Venarius. The wiki lists the four constructs and says ground effects reset each phase; it does NOT state that Venarius' own bar resets. Model = one bar per construct + one Venarius bar. Phase order is taken from the wiki list; exact order is unverified.",
+      "oneShotNote": "First construct is one full bar. One hit >= that bar skips the first phase; the fight continues with three more constructs and Venarius.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 38634059,
+        "hpRawMax": 38634059,
+        "damageRequired": 38634059,
+        "damageRequiredMax": 38634059,
+        "dps": {
+          "t60": 643901,
+          "t30": 1287802,
+          "t15": 2575604
+        },
+        "dpsMax": {
+          "t60": 643901,
+          "t30": 1287802,
+          "t15": 2575604
+        },
+        "dpsPobPinnacle": {
+          "t60": 643901,
+          "t30": 1287802,
+          "t15": 2575604
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 7676099,
+        "firstPhaseThresholdRaw": 7676099,
+        "firstPhaseThresholdDamageRequired": 7676099,
+        "firstPhaseDamageRequired": 7676099,
+        "oneHitBeforeFirstPhase": 7676099,
+        "oneHitBeforeFirstPhaseRawPob": 7676099,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 7716,
+            "label": "Fractal Gargantuan",
+            "pct": 100,
+            "count": 1,
+            "raw": 7676099
+          },
+          {
+            "row": 7738,
+            "label": "Synthete Masterpiece",
+            "pct": 100,
+            "count": 1,
+            "raw": 9335796
+          },
+          {
+            "row": 7718,
+            "label": "Fractal Titan",
+            "pct": 100,
+            "count": 1,
+            "raw": 7676099
+          },
+          {
+            "row": 7740,
+            "label": "Synthete Nightmare",
+            "pct": 100,
+            "count": 1,
+            "raw": 9335796
+          },
+          {
+            "row": 7743,
+            "label": "Venarius",
+            "pct": 100,
+            "count": 1,
+            "raw": 4610269
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Cortex Ground Degen",
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "DamageOverTime",
+            "per second"
+          ],
+          "source": "PoB BossSkills.lua:89-97"
+        }
+      ],
+      "sources": [
+        "wiki:Venarius:35-71",
+        "wiki:Pinnacle_boss:20",
+        "poedb:Venarius",
+        "client:MonsterVarieties/7716,7718,7738,7740,7743"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 195024650,
+        "hpRawMax": 195024650,
+        "damageRequired": 650082167,
+        "damageRequiredMax": 650082167,
+        "dps": {
+          "t60": 10834703,
+          "t30": 21669406,
+          "t15": 43338811
+        },
+        "dpsMax": {
+          "t60": 10834703,
+          "t30": 21669406,
+          "t15": 43338811
+        },
+        "dpsPobPinnacle": {
+          "t60": 10834703,
+          "t30": 21669406,
+          "t15": 43338811
+        },
+        "dpsPobUber": {
+          "t60": 3250411,
+          "t30": 6500822,
+          "t15": 13001643
+        },
+        "firstPhaseHpRaw": 20841851,
+        "firstPhaseThresholdRaw": 20841851,
+        "firstPhaseThresholdDamageRequired": 69472837,
+        "firstPhaseDamageRequired": 69472837,
+        "oneHitBeforeFirstPhase": 69472837,
+        "oneHitBeforeFirstPhaseRawPob": 69472837,
+        "oneHitBeforeFirstPhasePobUber": 20841851,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 7716,
+            "label": "Fractal Gargantuan",
+            "pct": 100,
+            "count": 1,
+            "raw": 20841851
+          },
+          {
+            "row": 7738,
+            "label": "Synthete Masterpiece",
+            "pct": 100,
+            "count": 1,
+            "raw": 25348198
+          },
+          {
+            "row": 7718,
+            "label": "Fractal Titan",
+            "pct": 100,
+            "count": 1,
+            "raw": 20841851
+          },
+          {
+            "row": 7740,
+            "label": "Synthete Nightmare",
+            "pct": 100,
+            "count": 1,
+            "raw": 25348198
+          },
+          {
+            "row": 7743,
+            "label": "Venarius",
+            "pct": 100,
+            "count": 1,
+            "raw": 12517628
+          },
+          {
+            "row": 7725,
+            "label": "Uber extra: Altered Synthete",
+            "pct": 100,
+            "count": 1,
+            "raw": 21279968
+          },
+          {
+            "row": 7729,
+            "label": "Uber extra: Augmented Synthete",
+            "pct": 100,
+            "count": 1,
+            "raw": 21279968
+          },
+          {
+            "row": 7733,
+            "label": "Uber extra: Twisted Synthete",
+            "pct": 100,
+            "count": 1,
+            "raw": 21279968
+          },
+          {
+            "row": 7737,
+            "label": "Uber extra: Rewritten Synthete",
+            "pct": 100,
+            "count": 1,
+            "raw": 26287020
+          }
+        ]
+      }
+    },
+    {
+      "id": "sirus",
+      "name": "Sirus, Awakener of Worlds",
+      "tier": "pinnacle",
+      "area": "Eye of the Storm",
+      "areaLevel": 84,
+      "phaseModel": "sirus",
+      "phaseNote": "Storms at 75/50/25%. Final phase starts at 25% and heals Sirus to 75%; then 75->0. Total 25+25+25+75 = 150% of one bar.",
+      "oneShotNote": "HP-gated first phase at 75%. One hit must deal >=100% of the bar to kill before the first storm; sustained DPS cannot skip the threshold.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 105741146,
+        "hpRawMax": 105741146,
+        "damageRequired": 105741146,
+        "damageRequiredMax": 105741146,
+        "dps": {
+          "t60": 1762352,
+          "t30": 3524705,
+          "t15": 7049410
+        },
+        "dpsMax": {
+          "t60": 1762352,
+          "t30": 3524705,
+          "t15": 7049410
+        },
+        "dpsPobPinnacle": {
+          "t60": 1762352,
+          "t30": 3524705,
+          "t15": 7049410
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 70494097,
+        "firstPhaseThresholdRaw": 17623524,
+        "firstPhaseThresholdDamageRequired": 17623524,
+        "firstPhaseDamageRequired": 70494097,
+        "oneHitBeforeFirstPhase": 70494097,
+        "oneHitBeforeFirstPhaseRawPob": 70494097,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 105741146,
+        "wholeFightOneHitRawPob": 105741146,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 8519,
+            "label": "Sirus, Awakener of Worlds",
+            "pct": 150,
+            "count": 1,
+            "raw": 105741146
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Sirus Meteor",
+          "composition": {
+            "physical": 0.25,
+            "fire": 0.25,
+            "lightning": 0.25,
+            "chaos": 0.25
+          },
+          "flags": [
+            "Uber x1.52",
+            "conversion 25/25/25"
+          ],
+          "source": "PoB BossSkills.lua:68-88"
+        },
+        {
+          "name": "Die Beam (physical)",
+          "type": "hit",
+          "raw": {
+            "min": 1526,
+            "max": 2289
+          },
+          "composition": {
+            "physical": 1
+          },
+          "flags": [
+            "always applies Corrupted Blood"
+          ],
+          "source": "wiki:Sirus:81-85"
+        },
+        {
+          "name": "Die Beam (fire)",
+          "type": "hit",
+          "raw": {
+            "min": 2278,
+            "max": 3416
+          },
+          "composition": {
+            "physical": 0.25,
+            "fire": 0.75
+          },
+          "flags": [
+            "always ignites",
+            "200% more ignite damage"
+          ],
+          "source": "wiki:Sirus:86-90"
+        },
+        {
+          "name": "Die Beam (cold)",
+          "type": "hit",
+          "raw": {
+            "min": 2278,
+            "max": 3416
+          },
+          "composition": {
+            "physical": 0.25,
+            "cold": 0.75
+          },
+          "flags": [
+            "always freezes"
+          ],
+          "source": "wiki:Sirus:91-93"
+        },
+        {
+          "name": "Die Beam (lightning)",
+          "type": "hit",
+          "raw": {
+            "min": 2278,
+            "max": 3416
+          },
+          "composition": {
+            "physical": 0.25,
+            "lightning": 0.75
+          },
+          "flags": [
+            "always shocks"
+          ],
+          "source": "wiki:Sirus:94-97"
+        },
+        {
+          "name": "Meteor Maze (2 rings)",
+          "type": "hit",
+          "raw": {
+            "min": 16344,
+            "max": 24517
+          },
+          "composition": {
+            "physical": 0.25,
+            "fire": 0.25,
+            "lightning": 0.25,
+            "chaos": 0.25
+          },
+          "flags": [
+            "avoid by exiting maze"
+          ],
+          "source": "wiki:Sirus:120-122"
+        },
+        {
+          "name": "Meteor Maze (3+ rings)",
+          "type": "hit",
+          "raw": {
+            "min": 21793,
+            "max": 32689
+          },
+          "composition": {
+            "physical": 0.25,
+            "fire": 0.25,
+            "lightning": 0.25,
+            "chaos": 0.25
+          },
+          "flags": [
+            "avoid by exiting maze"
+          ],
+          "source": "wiki:Sirus:120-122"
+        }
+      ],
+      "sources": [
+        "wiki:Sirus:40-131",
+        "poedb:Sirus,_Awakener_of_Worlds",
+        "client:MonsterVarieties/8519",
+        "PoB:BossSkills.lua"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 112658657,
+        "hpRawMax": 112658657,
+        "damageRequired": 375528857,
+        "damageRequiredMax": 375528857,
+        "dps": {
+          "t60": 6258814,
+          "t30": 12517629,
+          "t15": 25035257
+        },
+        "dpsMax": {
+          "t60": 6258814,
+          "t30": 12517629,
+          "t15": 25035257
+        },
+        "dpsPobPinnacle": {
+          "t60": 6258814,
+          "t30": 12517629,
+          "t15": 25035257
+        },
+        "dpsPobUber": {
+          "t60": 1877644,
+          "t30": 3755289,
+          "t15": 7510577
+        },
+        "firstPhaseHpRaw": 75105771,
+        "firstPhaseThresholdRaw": 18776443,
+        "firstPhaseThresholdDamageRequired": 62588143,
+        "firstPhaseDamageRequired": 250352570,
+        "oneHitBeforeFirstPhase": 250352570,
+        "oneHitBeforeFirstPhaseRawPob": 250352570,
+        "oneHitBeforeFirstPhasePobUber": 75105771,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 375528857,
+        "wholeFightOneHitRawPob": 375528857,
+        "wholeFightOneHitPobUber": 112658657,
+        "detail": [
+          {
+            "row": 8519,
+            "label": "Sirus, Awakener of Worlds",
+            "pct": 150,
+            "count": 1,
+            "raw": 112658657
+          }
+        ]
+      }
+    },
+    {
+      "id": "maven",
+      "name": "The Maven",
+      "tier": "pinnacle",
+      "area": "Absence of Mercy and Empathy",
+      "areaLevel": 84,
+      "phaseModel": "maven",
+      "phaseNote": "Maven Phase occurs three times; her health is fully recovered each phase. Brain Phase lasts until 33% of the Nucleus' health; then Maven Phase repeats. Final Phase: Nucleus inactive, Maven 'significantly tankier'. Model uses 3 Maven bars + 3x33% Nucleus + one TheMavenEnraged_ bar (3240% life). The exact number of Brain phases and the final-phase row are inferred from the wiki text + row names; marked unverified.",
+      "oneShotNote": "First phase is one full Maven bar. One hit >=51.5M (base) skips only the first bar; the fight continues with two more bars, three Brain phases and the final bar. Whole-fight one-shot is impossible: multi-bar encounter.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 354497193,
+        "hpRawMax": 354497193,
+        "damageRequired": 354497193,
+        "damageRequiredMax": 354497193,
+        "dps": {
+          "t60": 5908287,
+          "t30": 11816573,
+          "t15": 23633146
+        },
+        "dpsMax": {
+          "t60": 5908287,
+          "t30": 11816573,
+          "t15": 23633146
+        },
+        "dpsPobPinnacle": {
+          "t60": 5908287,
+          "t30": 11816573,
+          "t15": 23633146
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 51548809,
+        "firstPhaseThresholdRaw": 51548809,
+        "firstPhaseThresholdDamageRequired": 51548809,
+        "firstPhaseDamageRequired": 51548809,
+        "oneHitBeforeFirstPhase": 51548809,
+        "oneHitBeforeFirstPhaseRawPob": 51548809,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9219,
+            "label": "The Maven (3 phases, full bar each)",
+            "pct": 100,
+            "count": 3,
+            "raw": 154646427
+          },
+          {
+            "row": 9222,
+            "label": "Nucleus of the Maven (3 Brain phases, 33% each)",
+            "pct": 33,
+            "count": 3,
+            "raw": 104683734
+          },
+          {
+            "row": 9220,
+            "label": "The Maven final phase (enraged row)",
+            "pct": 100,
+            "count": 1,
+            "raw": 95167032
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Maven Fireball",
+          "composition": {
+            "fire": 1
+          },
+          "flags": [
+            "Uber x2.0273",
+            "Uber 30% fire pen"
+          ],
+          "source": "PoB BossSkills.lua:127-141"
+        },
+        {
+          "preset": "Maven Memory Game",
+          "composition": {
+            "physical": 1,
+            "converted": "cold/fire/lightning"
+          },
+          "hits": 3,
+          "flags": [
+            "3 separate hits",
+            "large DoT not included",
+            "Cannot be Blocked/Dodged/Suppressed"
+          ],
+          "source": "PoB BossSkills.lua:142-168"
+        }
+      ],
+      "sources": [
+        "wiki:The_Maven:58-108",
+        "poedb:The_Maven",
+        "poedb:Nucleus_of_the_Maven",
+        "client:MonsterVarieties/9219,9220,9222"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 377688144,
+        "hpRawMax": 377688144,
+        "damageRequired": 1258960480,
+        "damageRequiredMax": 1258960480,
+        "dps": {
+          "t60": 20982675,
+          "t30": 41965349,
+          "t15": 83930699
+        },
+        "dpsMax": {
+          "t60": 20982675,
+          "t30": 41965349,
+          "t15": 83930699
+        },
+        "dpsPobPinnacle": {
+          "t60": 20982675,
+          "t30": 41965349,
+          "t15": 83930699
+        },
+        "dpsPobUber": {
+          "t60": 6294802,
+          "t30": 12589605,
+          "t15": 25179210
+        },
+        "firstPhaseHpRaw": 54921095,
+        "firstPhaseThresholdRaw": 54921095,
+        "firstPhaseThresholdDamageRequired": 183070317,
+        "firstPhaseDamageRequired": 183070317,
+        "oneHitBeforeFirstPhase": 183070317,
+        "oneHitBeforeFirstPhaseRawPob": 183070317,
+        "oneHitBeforeFirstPhasePobUber": 54921095,
+        "oneHitBeforeFirstPhaseNote": "One full first bar/entity only; the encounter continues.",
+        "wholeFightOneHit": null,
+        "wholeFightOneHitRawPob": null,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9219,
+            "label": "The Maven",
+            "pct": 100,
+            "count": 3,
+            "raw": 164763285
+          },
+          {
+            "row": 9222,
+            "label": "Nucleus of the Maven",
+            "pct": 33,
+            "count": 3,
+            "raw": 111532068
+          },
+          {
+            "row": 9220,
+            "label": "The Maven",
+            "pct": 100,
+            "count": 1,
+            "raw": 101392791
+          }
+        ]
+      }
+    },
+    {
+      "id": "exarch",
+      "name": "The Searing Exarch",
+      "tier": "pinnacle",
+      "area": "Absence of Patience and Wisdom",
+      "areaLevel": 84,
+      "phaseModel": "single",
+      "phaseNote": "Single health bar. Rolling Meteor phases make the boss invulnerable, but the wiki does not state their HP thresholds or frequency; not modelled. Actual fight time is longer than HP/T.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot. If the first Rolling Meteor phase is time-gated, DPS before it is not derivable from the wiki (unverified).",
+      "base": {
+        "variant": "base",
+        "hpRaw": 42002733,
+        "hpRawMax": 42002733,
+        "damageRequired": 42002733,
+        "damageRequiredMax": 42002733,
+        "dps": {
+          "t60": 700046,
+          "t30": 1400091,
+          "t15": 2800182
+        },
+        "dpsMax": {
+          "t60": 700046,
+          "t30": 1400091,
+          "t15": 2800182
+        },
+        "dpsPobPinnacle": {
+          "t60": 700046,
+          "t30": 1400091,
+          "t15": 2800182
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 42002733,
+        "firstPhaseThresholdRaw": 42002733,
+        "firstPhaseThresholdDamageRequired": 42002733,
+        "firstPhaseDamageRequired": 42002733,
+        "oneHitBeforeFirstPhase": 42002733,
+        "oneHitBeforeFirstPhaseRawPob": 42002733,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 42002733,
+        "wholeFightOneHitRawPob": 42002733,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9799,
+            "label": "The Searing Exarch",
+            "pct": 100,
+            "count": 1,
+            "raw": 42002733
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Exarch Ball",
+          "composition": {
+            "fire": 1
+          },
+          "flags": [
+            "Cannot be Blocked/Dodged/Suppressed",
+            "8-18 waves"
+          ],
+          "source": "PoB BossSkills.lua:98-118"
+        },
+        {
+          "name": "Rolling Meteors",
+          "type": "hit",
+          "raw": null,
+          "composition": {
+            "fire": 1
+          },
+          "flags": [
+            "always ignites",
+            "bypasses Block/Dodge/Suppression",
+            "no exact number in wiki"
+          ],
+          "source": "wiki:The_Searing_Exarch:42"
+        }
+      ],
+      "sources": [
+        "wiki:The_Searing_Exarch:35-62",
+        "poedb:The_Searing_Exarch",
+        "client:MonsterVarieties/9799"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 44750522,
+        "hpRawMax": 44750522,
+        "damageRequired": 149168407,
+        "damageRequiredMax": 149168407,
+        "dps": {
+          "t60": 2486140,
+          "t30": 4972280,
+          "t15": 9944560
+        },
+        "dpsMax": {
+          "t60": 2486140,
+          "t30": 4972280,
+          "t15": 9944560
+        },
+        "dpsPobPinnacle": {
+          "t60": 2486140,
+          "t30": 4972280,
+          "t15": 9944560
+        },
+        "dpsPobUber": {
+          "t60": 745842,
+          "t30": 1491684,
+          "t15": 2983368
+        },
+        "firstPhaseHpRaw": 44750522,
+        "firstPhaseThresholdRaw": 44750522,
+        "firstPhaseThresholdDamageRequired": 149168407,
+        "firstPhaseDamageRequired": 149168407,
+        "oneHitBeforeFirstPhase": 149168407,
+        "oneHitBeforeFirstPhaseRawPob": 149168407,
+        "oneHitBeforeFirstPhasePobUber": 44750522,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 149168407,
+        "wholeFightOneHitRawPob": 149168407,
+        "wholeFightOneHitPobUber": 44750522,
+        "detail": [
+          {
+            "row": 9799,
+            "label": "The Searing Exarch",
+            "pct": 100,
+            "count": 1,
+            "raw": 44750522
+          }
+        ]
+      }
+    },
+    {
+      "id": "eater",
+      "name": "The Eater of Worlds",
+      "tier": "pinnacle",
+      "area": "Absence of Symmetry and Harmony",
+      "areaLevel": 84,
+      "phaseModel": "single",
+      "phaseNote": "Single health bar. Doom Phases make the boss invulnerable while spheres are activated; the wiki does not state HP thresholds or frequency; not modelled.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot. First Doom Phase timing is not stated in the wiki (unverified).",
+      "base": {
+        "variant": "base",
+        "hpRaw": 41121557,
+        "hpRawMax": 41121557,
+        "damageRequired": 41121557,
+        "damageRequiredMax": 41121557,
+        "dps": {
+          "t60": 685359,
+          "t30": 1370719,
+          "t15": 2741437
+        },
+        "dpsMax": {
+          "t60": 685359,
+          "t30": 1370719,
+          "t15": 2741437
+        },
+        "dpsPobPinnacle": {
+          "t60": 685359,
+          "t30": 1370719,
+          "t15": 2741437
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 41121557,
+        "firstPhaseThresholdRaw": 41121557,
+        "firstPhaseThresholdDamageRequired": 41121557,
+        "firstPhaseDamageRequired": 41121557,
+        "oneHitBeforeFirstPhase": 41121557,
+        "oneHitBeforeFirstPhaseRawPob": 41121557,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 41121557,
+        "wholeFightOneHitRawPob": 41121557,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9801,
+            "label": "The Eater of Worlds",
+            "pct": 100,
+            "count": 1,
+            "raw": 41121557
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Eater Beam",
+          "composition": {
+            "lightning": 1
+          },
+          "flags": [
+            "shock"
+          ],
+          "source": "PoB BossSkills.lua:119-126"
+        },
+        {
+          "name": "Doom Phase Ultimate Slam",
+          "type": "hit",
+          "raw": null,
+          "composition": {
+            "lightning": 1,
+            "cold": 1
+          },
+          "flags": [
+            "lethal if spheres not activated",
+            "no exact number in wiki"
+          ],
+          "source": "wiki:The_Eater_of_Worlds:45-46"
+        }
+      ],
+      "sources": [
+        "wiki:The_Eater_of_Worlds:38-67",
+        "poedb:The_Eater_of_Worlds",
+        "client:MonsterVarieties/9801"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 43811700,
+        "hpRawMax": 43811700,
+        "damageRequired": 146039000,
+        "damageRequiredMax": 146039000,
+        "dps": {
+          "t60": 2433983,
+          "t30": 4867967,
+          "t15": 9735933
+        },
+        "dpsMax": {
+          "t60": 2433983,
+          "t30": 4867967,
+          "t15": 9735933
+        },
+        "dpsPobPinnacle": {
+          "t60": 2433983,
+          "t30": 4867967,
+          "t15": 9735933
+        },
+        "dpsPobUber": {
+          "t60": 730195,
+          "t30": 1460390,
+          "t15": 2920780
+        },
+        "firstPhaseHpRaw": 43811700,
+        "firstPhaseThresholdRaw": 43811700,
+        "firstPhaseThresholdDamageRequired": 146039000,
+        "firstPhaseDamageRequired": 146039000,
+        "oneHitBeforeFirstPhase": 146039000,
+        "oneHitBeforeFirstPhaseRawPob": 146039000,
+        "oneHitBeforeFirstPhasePobUber": 43811700,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 146039000,
+        "wholeFightOneHitRawPob": 146039000,
+        "wholeFightOneHitPobUber": 43811700,
+        "detail": [
+          {
+            "row": 9801,
+            "label": "The Eater of Worlds",
+            "pct": 100,
+            "count": 1,
+            "raw": 43811700
+          }
+        ]
+      }
+    },
+    {
+      "id": "incarnation_neglect",
+      "name": "Incarnation of Neglect",
+      "tier": "pinnacle",
+      "area": "Moment of Loneliness",
+      "areaLevel": 83,
+      "phaseModel": "single",
+      "phaseNote": "The wiki does not describe HP-threshold phases for Neglect; model = single bar. Uber version uses row 10628 at level 85.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot. Uber: required raw damage is x3.333.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 50683034,
+        "hpRawMax": 50683034,
+        "damageRequired": 50683034,
+        "damageRequiredMax": 50683034,
+        "dps": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsMax": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobPinnacle": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 50683034,
+        "firstPhaseThresholdRaw": 50683034,
+        "firstPhaseThresholdDamageRequired": 50683034,
+        "firstPhaseDamageRequired": 50683034,
+        "oneHitBeforeFirstPhase": 50683034,
+        "oneHitBeforeFirstPhaseRawPob": 50683034,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 50683034,
+        "wholeFightOneHitRawPob": 50683034,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 10627,
+            "label": "Incarnation of Neglect",
+            "pct": 100,
+            "count": 1,
+            "raw": 50683034
+          }
+        ]
+      },
+      "attacks": [],
+      "sources": [
+        "wiki:Incarnation_of_Neglect:27-44",
+        "poedb:Incarnation_of_Neglect",
+        "client:MonsterVarieties/10627,10628"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 45063462,
+        "hpRawMax": 45063462,
+        "damageRequired": 150211540,
+        "damageRequiredMax": 150211540,
+        "dps": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsMax": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobPinnacle": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobUber": {
+          "t60": 751058,
+          "t30": 1502115,
+          "t15": 3004231
+        },
+        "firstPhaseHpRaw": 45063462,
+        "firstPhaseThresholdRaw": 45063462,
+        "firstPhaseThresholdDamageRequired": 150211540,
+        "firstPhaseDamageRequired": 150211540,
+        "oneHitBeforeFirstPhase": 150211540,
+        "oneHitBeforeFirstPhaseRawPob": 150211540,
+        "oneHitBeforeFirstPhasePobUber": 45063462,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 150211540,
+        "wholeFightOneHitRawPob": 150211540,
+        "wholeFightOneHitPobUber": 45063462,
+        "detail": [
+          {
+            "row": 10628,
+            "label": "Incarnation of Neglect",
+            "pct": 100,
+            "count": 1,
+            "raw": 45063462
+          }
+        ]
+      }
+    },
+    {
+      "id": "incarnation_fear",
+      "name": "Incarnation of Fear",
+      "tier": "pinnacle",
+      "area": "Moment of Trauma",
+      "areaLevel": 83,
+      "phaseModel": "single",
+      "phaseNote": "The wiki does not describe HP-threshold phases for Fear; model = single bar. Uber version uses row 10619 at level 85.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot. Uber: required raw damage is x3.333.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 50683034,
+        "hpRawMax": 50683034,
+        "damageRequired": 50683034,
+        "damageRequiredMax": 50683034,
+        "dps": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsMax": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobPinnacle": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 50683034,
+        "firstPhaseThresholdRaw": 50683034,
+        "firstPhaseThresholdDamageRequired": 50683034,
+        "firstPhaseDamageRequired": 50683034,
+        "oneHitBeforeFirstPhase": 50683034,
+        "oneHitBeforeFirstPhaseRawPob": 50683034,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 50683034,
+        "wholeFightOneHitRawPob": 50683034,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 10618,
+            "label": "Incarnation of Fear",
+            "pct": 100,
+            "count": 1,
+            "raw": 50683034
+          }
+        ]
+      },
+      "attacks": [],
+      "sources": [
+        "wiki:Incarnation_of_Fear:25-39",
+        "poedb:Incarnation_of_Fear",
+        "client:MonsterVarieties/10618,10619"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 45063462,
+        "hpRawMax": 45063462,
+        "damageRequired": 150211540,
+        "damageRequiredMax": 150211540,
+        "dps": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsMax": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobPinnacle": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobUber": {
+          "t60": 751058,
+          "t30": 1502115,
+          "t15": 3004231
+        },
+        "firstPhaseHpRaw": 45063462,
+        "firstPhaseThresholdRaw": 45063462,
+        "firstPhaseThresholdDamageRequired": 150211540,
+        "firstPhaseDamageRequired": 150211540,
+        "oneHitBeforeFirstPhase": 150211540,
+        "oneHitBeforeFirstPhaseRawPob": 150211540,
+        "oneHitBeforeFirstPhasePobUber": 45063462,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 150211540,
+        "wholeFightOneHitRawPob": 150211540,
+        "wholeFightOneHitPobUber": 45063462,
+        "detail": [
+          {
+            "row": 10619,
+            "label": "Incarnation of Fear",
+            "pct": 100,
+            "count": 1,
+            "raw": 45063462
+          }
+        ]
+      }
+    },
+    {
+      "id": "incarnation_dread",
+      "name": "Incarnation of Dread",
+      "tier": "pinnacle",
+      "area": "Moment of Reverence",
+      "areaLevel": 83,
+      "phaseModel": "incarnation",
+      "phaseNote": "Rose Phases become immune at 75/50/25% life (base). Phase 4 is identical to Phase 2. Total damage is still one bar. Uber: row 10606, Rose Phases at 90/60/30%; weaker Neglect/Fear adds during each Rose Phase are NOT included.",
+      "oneShotNote": "HP-gated first Rose Phase at 75% (base) / 90% (uber). To kill before it, one hit must deal >=100% of the bar; sustained DPS cannot skip an HP threshold.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 50683034,
+        "hpRawMax": 50683034,
+        "damageRequired": 50683034,
+        "damageRequiredMax": 50683034,
+        "dps": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsMax": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobPinnacle": {
+          "t60": 844717,
+          "t30": 1689434,
+          "t15": 3378869
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 50683034,
+        "firstPhaseThresholdRaw": 12670759,
+        "firstPhaseThresholdDamageRequired": 12670759,
+        "firstPhaseDamageRequired": 50683034,
+        "oneHitBeforeFirstPhase": 50683034,
+        "oneHitBeforeFirstPhaseRawPob": 50683034,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 50683034,
+        "wholeFightOneHitRawPob": 50683034,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 10605,
+            "label": "Incarnation of Dread",
+            "pct": 100,
+            "count": 1,
+            "raw": 50683034
+          }
+        ]
+      },
+      "attacks": [],
+      "sources": [
+        "wiki:Incarnation_of_Dread:41-69",
+        "poedb:Incarnation_of_Dread",
+        "client:MonsterVarieties/10605,10606"
+      ],
+      "uber": {
+        "variant": "uber",
+        "areaLevel": 85,
+        "damageTakenLess": 70,
+        "hpRaw": 45063462,
+        "hpRawMax": 45063462,
+        "damageRequired": 150211540,
+        "damageRequiredMax": 150211540,
+        "dps": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsMax": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobPinnacle": {
+          "t60": 2503526,
+          "t30": 5007051,
+          "t15": 10014103
+        },
+        "dpsPobUber": {
+          "t60": 751058,
+          "t30": 1502115,
+          "t15": 3004231
+        },
+        "firstPhaseHpRaw": 45063462,
+        "firstPhaseThresholdRaw": 4506346,
+        "firstPhaseThresholdDamageRequired": 15021153,
+        "firstPhaseDamageRequired": 150211540,
+        "oneHitBeforeFirstPhase": 150211540,
+        "oneHitBeforeFirstPhaseRawPob": 150211540,
+        "oneHitBeforeFirstPhasePobUber": 45063462,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 150211540,
+        "wholeFightOneHitRawPob": 150211540,
+        "wholeFightOneHitPobUber": 45063462,
+        "detail": [
+          {
+            "row": 10606,
+            "label": "Incarnation of Dread",
+            "pct": 100,
+            "count": 1,
+            "raw": 45063462
+          }
+        ]
+      }
+    },
+    {
+      "id": "atziri_normal",
+      "name": "Atziri, Queen of the Vaal (Apex of Sacrifice)",
+      "tier": "extra",
+      "area": "The Apex of Sacrifice",
+      "areaLevel": 70,
+      "phaseModel": "atziri",
+      "phaseNote": "Split phases at 75/50/25%; minion phase shields and can heal energy shield. Model = one bar; clone/minion healing not included.",
+      "oneShotNote": "HP-gated split at 75%. One hit must deal >=100% of the bar to kill before it; sustained DPS cannot skip the threshold.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 4006758,
+        "hpRawMax": 4006758,
+        "damageRequired": 4006758,
+        "damageRequiredMax": 4006758,
+        "dps": {
+          "t60": 66779,
+          "t30": 133559,
+          "t15": 267117
+        },
+        "dpsMax": {
+          "t60": 66779,
+          "t30": 133559,
+          "t15": 267117
+        },
+        "dpsPobPinnacle": {
+          "t60": 66779,
+          "t30": 133559,
+          "t15": 267117
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 4006758,
+        "firstPhaseThresholdRaw": 1001690,
+        "firstPhaseThresholdDamageRequired": 1001690,
+        "firstPhaseDamageRequired": 4006758,
+        "oneHitBeforeFirstPhase": 4006758,
+        "oneHitBeforeFirstPhaseRawPob": 4006758,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 4006758,
+        "wholeFightOneHitRawPob": 4006758,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 3548,
+            "label": "Atziri, Queen of the Vaal",
+            "pct": 100,
+            "count": 1,
+            "raw": 4006758
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Atziri Flameblast",
+          "composition": {
+            "fire": 1
+          },
+          "flags": [
+            "8% fire pen base",
+            "10% on Uber"
+          ],
+          "source": "PoB BossSkills.lua:9-23"
+        }
+      ],
+      "sources": [
+        "wiki:Atziri:71-97",
+        "poedb:Atziri",
+        "client:MonsterVarieties/3548"
+      ]
+    },
+    {
+      "id": "atziri_uber",
+      "name": "Atziri, Queen of the Vaal (The Alluring Abyss)",
+      "tier": "extra",
+      "area": "The Alluring Abyss",
+      "areaLevel": 80,
+      "phaseModel": "atziri",
+      "phaseNote": "Same mechanics as normal Atziri at area level 80; split phases at 75/50/25%. This is Uber Atziri, but it is NOT one of poedb's 10 Uber Pinnacle encounters and does NOT have the 70% less damage arena modifier.",
+      "oneShotNote": "HP-gated split at 75%. One hit must deal >=100% of the bar to kill before it.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 30934525,
+        "hpRawMax": 30934525,
+        "damageRequired": 30934525,
+        "damageRequiredMax": 30934525,
+        "dps": {
+          "t60": 515575,
+          "t30": 1031151,
+          "t15": 2062302
+        },
+        "dpsMax": {
+          "t60": 515575,
+          "t30": 1031151,
+          "t15": 2062302
+        },
+        "dpsPobPinnacle": {
+          "t60": 515575,
+          "t30": 1031151,
+          "t15": 2062302
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 30934525,
+        "firstPhaseThresholdRaw": 7733631,
+        "firstPhaseThresholdDamageRequired": 7733631,
+        "firstPhaseDamageRequired": 30934525,
+        "oneHitBeforeFirstPhase": 30934525,
+        "oneHitBeforeFirstPhaseRawPob": 30934525,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 30934525,
+        "wholeFightOneHitRawPob": 30934525,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 3701,
+            "label": "Atziri, Queen of the Vaal",
+            "pct": 100,
+            "count": 1,
+            "raw": 30934525
+          }
+        ]
+      },
+      "attacks": [
+        {
+          "preset": "Atziri Flameblast",
+          "composition": {
+            "fire": 1
+          },
+          "flags": [
+            "10% fire pen (Uber variant)"
+          ],
+          "source": "PoB BossSkills.lua:9-23"
+        }
+      ],
+      "sources": [
+        "wiki:Atziri:71-97",
+        "poedb:Atziri",
+        "client:MonsterVarieties/3701"
+      ]
+    },
+    {
+      "id": "black_star",
+      "name": "The Black Star",
+      "tier": "extra",
+      "area": "Polaric Void",
+      "areaLevel": 83,
+      "phaseModel": "single",
+      "phaseNote": "Not a pinnacle boss per wiki:Pinnacle_boss:33. Model = single bar; no phase data researched.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 35478124,
+        "hpRawMax": 35478124,
+        "damageRequired": 35478124,
+        "damageRequiredMax": 35478124,
+        "dps": {
+          "t60": 591302,
+          "t30": 1182604,
+          "t15": 2365208
+        },
+        "dpsMax": {
+          "t60": 591302,
+          "t30": 1182604,
+          "t15": 2365208
+        },
+        "dpsPobPinnacle": {
+          "t60": 591302,
+          "t30": 1182604,
+          "t15": 2365208
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 35478124,
+        "firstPhaseThresholdRaw": 35478124,
+        "firstPhaseThresholdDamageRequired": 35478124,
+        "firstPhaseDamageRequired": 35478124,
+        "oneHitBeforeFirstPhase": 35478124,
+        "oneHitBeforeFirstPhaseRawPob": 35478124,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 35478124,
+        "wholeFightOneHitRawPob": 35478124,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9796,
+            "label": "The Black Star",
+            "pct": 100,
+            "count": 1,
+            "raw": 35478124
+          }
+        ]
+      },
+      "attacks": [],
+      "sources": [
+        "wiki:Pinnacle_boss:33",
+        "client:MonsterVarieties/9796"
+      ]
+    },
+    {
+      "id": "infinite_hunger",
+      "name": "The Infinite Hunger",
+      "tier": "extra",
+      "area": "Seething Chyme",
+      "areaLevel": 83,
+      "phaseModel": "single",
+      "phaseNote": "Not a pinnacle boss per wiki:Pinnacle_boss:33. Model = single bar; no phase data researched.",
+      "oneShotNote": "Single bar; one hit >= the full bar is a literal one-shot.",
+      "base": {
+        "variant": "base",
+        "hpRaw": 45614731,
+        "hpRawMax": 45614731,
+        "damageRequired": 45614731,
+        "damageRequiredMax": 45614731,
+        "dps": {
+          "t60": 760246,
+          "t30": 1520491,
+          "t15": 3040982
+        },
+        "dpsMax": {
+          "t60": 760246,
+          "t30": 1520491,
+          "t15": 3040982
+        },
+        "dpsPobPinnacle": {
+          "t60": 760246,
+          "t30": 1520491,
+          "t15": 3040982
+        },
+        "dpsPobUber": {
+          "t60": null,
+          "t30": null,
+          "t15": null
+        },
+        "firstPhaseHpRaw": 45614731,
+        "firstPhaseThresholdRaw": 45614731,
+        "firstPhaseThresholdDamageRequired": 45614731,
+        "firstPhaseDamageRequired": 45614731,
+        "oneHitBeforeFirstPhase": 45614731,
+        "oneHitBeforeFirstPhaseRawPob": 45614731,
+        "oneHitBeforeFirstPhasePobUber": null,
+        "oneHitBeforeFirstPhaseNote": "One hit >= one full bar kills this single-entity boss before the first HP-gated phase.",
+        "wholeFightOneHit": 45614731,
+        "wholeFightOneHitRawPob": 45614731,
+        "wholeFightOneHitPobUber": null,
+        "detail": [
+          {
+            "row": 9809,
+            "label": "The Infinite Hunger",
+            "pct": 100,
+            "count": 1,
+            "raw": 45614731
+          }
+        ]
+      },
+      "attacks": [],
+      "sources": [
+        "wiki:Pinnacle_boss:33",
+        "client:MonsterVarieties/9809"
+      ]
+    }
+  ]
+}

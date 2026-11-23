@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "gameVersion": "3.30.0d",
+  "dataBuiltAt": "2026-11-22T10:02:47.001Z",
+  "syncedAt": "2026-11-22T10:18:48.407Z",
+  "sourceTask": "builds/2026-11-22_pinnacle-boss-db",
+  "sourceReport": "builds/2026-11-22_pinnacle-boss-db/REPORT.md",
+  "counts": {
+    "encounters": 15,
+    "variants": 25,
+    "attacks": 55,
+    "attackSummaries": 25,
+    "validation": 17,
+    "validationExact": 17,
+    "bossesAll": 470,
+    "bossbars": 191,
+    "bossbarsWithHp": 107
+  },
+  "validation": {
+    "rows": 17,
+    "exact": 17
+  },
+  "pob": {
+    "root": "E:\\pob-mcp\\PathOfBuilding\\src",
+    "bossSkillsSha256": "1027c5109714cb2f03095456ba9be6f0c456041c04b4dacfddd27990cf9c8a85",
+    "configOptionsSha256": "761ad476508e3dd2b336d5e996162105feff340a73204aeddbdb18a2d6b1dda3"
+  },
+  "client": {
+    "source": "D:\\SteamLibrary\\steamapps\\common\\Path of Exile\\Bundles2\\_.index.bin",
+    "index": {
+      "path": "D:\\SteamLibrary\\steamapps\\common\\Path of Exile\\Bundles2\\_.index.bin",
+      "bytes": 75397277,
+      "mtime": "2026-11-19T22:11:23.861Z"
+    },
+    "files": [
+      {
+        "name": "monstervarieties",
+        "bytes": 14909420,
+        "sha256": "17c1b9a31b4b0f4c775567d30be6b73643efa21cf453b1c1783d0fe9f17485bc"
+      },
+      {
+        "name": "monstertypes",
+        "bytes": 336274,
+        "sha256": "7c065cfaf0a8bd14966dd5361adc61481f6d0eb46bcbc5b6d657250925c5cb1b"
+      },
+      {
+        "name": "defaultmonsterstats",
+        "bytes": 7996,
+        "sha256": "62b2287c2539ce232c503b3249d6515ce4a4fc2ab61feba1f2b5a64f8fb36e0d"
+      },
+      {
+        "name": "monstermapbossdifficulty",
+        "bytes": 9372,
+        "sha256": "98bf030875439babe4a1b771c3495f0f6f699cb492c500d1f72abe290463bd2c"
+      },
+      {
+        "name": "monstermapdifficulty",
+        "bytes": 2112,
+        "sha256": "1c5b84b119409b99c70409c8515f27c0bd0f32fb94ad94c6bc207ba9de940ee0"
+      },
+      {
+        "name": "monsterresistances",
+        "bytes": 4072,
+        "sha256": "b689a62047872c4b5def671f80f560452165a7060545b34604404d5e914c464e"
+      },
+      {
+        "name": "worldareas",
+        "bytes": 1719248,
+        "sha256": "d5839cede1dd92554bbf8d4eb90df661855027b3a3414b2a3cc929d576064642"
+      }
+    ],
+    "formula": {
+      "life": "baseLife(level, MonsterTypes) * LifeMultiplier/100 * 7.98 * (1 + (BossLife% + MapLife%)/100 if IsMapArea)",
+      "genericHit": "DefaultMonsterStats.Damage * DamageMultiplier/100 * AttackDuration(s) * 1.139 * (1 + (BossDamage% + MapDamage%)/100 if IsMapArea)",
+      "uniqueLife": 7.98,
+      "uniqueHit": 1.139,
+      "dpsNote": "dps60/30/15 = hp / 60/30/15 for ONE health bar; phases, immunity windows and multi-bar encounters are NOT modelled in bosses_all. Use pinnacle.json for the phase-aware numbers.",
+      "genericHitNote": "genericHit is an auto-attack lower bound, not a boss skill and not an EHP target."
+    }
+  },
+  "files": {
+    "pinnacle.json": {
+      "sha256": "876aea1342bc0fe9f0c0eb6fe6e502c2cd070973a3d804c131bec35f62f12201",
+      "bytes": 57758
+    },
+    "burst.json": {
+      "sha256": "fc5a9c85e5bc4339b5ad9e0c59cf7b482823b2e3087aa3bd6b120946f246d782",
+      "bytes": 20704
+    },
+    "summary.json": {
+      "sha256": "2a2a542564e9f555b6867bbfc2456ac8eb2ecdc01ecf1acd27b787f60b4d1206",
+      "bytes": 22717
+    },
+    "attack_table.json": {
+      "sha256": "13b56111db4832458544cf9e8e48868371b9688bccbd9ead0c4245e7bd15b45b",
+      "bytes": 40736
+    },
+    "pob_preset_damage.json": {
+      "sha256": "3fdd1a0cef211523a0000945d35a22ca88e6e23b7a2e9bf5aab457718ec51b0b",
+      "bytes": 13109
+    },
+    "pinnacle_model.json": {
+      "sha256": "ba9931eaa9758a089076da44711dd2f7bb2dde4683bf63175b66747575e053fe",
+      "bytes": 26596
+    },
+    "validation.csv": {
+      "sha256": "85b008d7edf43478f099a473653bbe690c41cc0c12acc17e4b6867fcafe19f70",
+      "bytes": 1178
+    },
+    "client_manifest.json": {
+      "sha256": "5d45a3ffd2e0f19e443c53f690f6998eaee4108442237bcbcb042830c6428cdd",
+      "bytes": 1895
+    },
+    "bosses_all.json": {
+      "sha256": "216a3dfe6226db738c0c20d19c1e86e96fbcf515a0533ae899e2505fe99ebe69",
+      "bytes": 2709345
+    },
+    "bossbar_only.csv": {
+      "sha256": "8baf23aef31fbbb31243ebb939cf0a6d930b972df00a97be667e9f8f2cd3d57d",
+      "bytes": 32355
+    },
+    "pob_boss_skills.json": {
+      "sha256": "f1375c658a6c711e2d0685844c130a89bf61eded2dac1f440a5f2d3816d7256f",
+      "bytes": 3310
+    },
+    "COLUMNS.md": {
+      "sha256": "cc8b6cf2059bcff9a9dba136cb0f9c7d3603b70b3fd3c0903bdcc66c74771210",
+      "bytes": 6444
+    }
+  }
+}

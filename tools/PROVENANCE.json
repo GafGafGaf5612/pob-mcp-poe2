@@ -1,0 +1,770 @@
+[
+ {
+  "category": "lib",
+  "script": "pobmcp.mjs",
+  "from": "2026-11-19_leveling/pobmcp.mjs",
+  "notes": []
+ },
+ {
+  "category": "lib",
+  "script": "ail_lib.mjs",
+  "from": "2026-11-19_leveling/ail_lib.mjs",
+  "notes": []
+ },
+ {
+  "category": "lib",
+  "script": "geo_clear.mjs",
+  "from": "2026-11-19_leveling/geo_clear.mjs",
+  "notes": []
+ },
+ {
+  "category": "lib",
+  "script": "flaskmana.mjs",
+  "from": "2026-11-19_leveling/flaskmana.mjs",
+  "notes": []
+ },
+ {
+  "category": "lib",
+  "script": "gemlab.mjs",
+  "from": "2026-11-19_leveling/gemlab.mjs",
+  "notes": []
+ },
+ {
+  "category": "lib",
+  "script": "trade_pob.mjs",
+  "from": "2026-11-19_leveling/trade_pob.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "audit.mjs",
+  "from": "2026-11-19_leveling/audit.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "mastery_audit.mjs",
+  "from": "2026-11-19_leveling/mastery_audit.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "key_check.mjs",
+  "from": "2026-11-19_leveling/key_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "cfg_check.mjs",
+  "from": "2026-11-19_leveling/cfg_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "wording_check.mjs",
+  "from": "2026-11-19_leveling/wording_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "attr_check.mjs",
+  "from": "2026-11-19_leveling/attr_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "stub_attr_check.mjs",
+  "from": "2026-11-19_duelist-20m/attr_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "ail_probe.mjs",
+  "from": "2026-11-19_leveling/ail_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "sockets_check.mjs",
+  "from": "2026-11-19_duelist-20m/sockets_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "res_check.mjs",
+  "from": "2026-11-18_ascendancy-check/res_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "final_validate.mjs",
+  "from": "2026-11-18_trauma-selfdamage/final_validate.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "cost_check.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/cost_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "survive.mjs",
+  "from": "2026-11-18_trauma-selfdamage/survive.mjs",
+  "notes": [
+   "folder names left: 2026-11-18_ultrabudget-mechanics"
+  ]
+ },
+ {
+  "category": "audit",
+  "script": "checklist.mjs",
+  "from": "2026-11-19_duelist-20m/checklist.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "gem_req.py",
+  "from": "2026-11-19_leveling/gem_req.py",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "show_flasks.py",
+  "from": "2026-11-19_leveling/show_flasks.py",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "show_groups.py",
+  "from": "2026-11-19_leveling/show_groups.py",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "res_need.mjs",
+  "from": "2026-11-19_duelist-20m/res_need.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "ring_deficit.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/ring_deficit.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "stats_dump.mjs",
+  "from": "2026-11-19_duelist-20m/stats_dump.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "defstats.mjs",
+  "from": "2026-11-19_duelist-20m/defstats.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "inspect.mjs",
+  "from": "2026-11-19_duelist-20m/inspect.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "weights.mjs",
+  "from": "2026-11-19_duelist-20m/weights.mjs",
+  "notes": []
+ },
+ {
+  "category": "audit",
+  "script": "overcap.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/overcap.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "map_run2.mjs",
+  "from": "2026-11-19_leveling/map_run2.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "campaign_sim2.mjs",
+  "from": "2026-11-19_leveling/campaign_sim2.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "zone_sim.mjs",
+  "from": "2026-11-19_leveling/zone_sim.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "volley2.mjs",
+  "from": "2026-11-19_leveling/volley2.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "reflect2.mjs",
+  "from": "2026-11-19_leveling/reflect2.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "clear_bench.mjs",
+  "from": "2026-11-19_leveling/clear_bench.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "clear360.mjs",
+  "from": "2026-11-19_leveling/clear360.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "final_clear.mjs",
+  "from": "2026-11-19_leveling/final_clear.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "final_probe.mjs",
+  "from": "2026-11-19_leveling/final_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "def_levers.mjs",
+  "from": "2026-11-19_leveling/def_levers.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_leveling"
+  ]
+ },
+ {
+  "category": "sim",
+  "script": "flask_real.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/flask_real.mjs",
+  "notes": [
+   "folder names left: 2026-11-18_ranger-unblinking-eye"
+  ]
+ },
+ {
+  "category": "sim",
+  "script": "flask_set.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/flask_set.mjs",
+  "notes": [
+   "folder names left: 2026-11-18_ranger-unblinking-eye"
+  ]
+ },
+ {
+  "category": "sim",
+  "script": "realism.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/realism.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim",
+  "script": "mk_real.mjs",
+  "from": "2026-11-19_duelist-20m/mk_real.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "sim",
+  "script": "mk_shock.mjs",
+  "from": "2026-11-19_duelist-20m/mk_shock.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim/legacy",
+  "script": "map_run.mjs",
+  "from": "2026-11-19_leveling/map_run.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim/legacy",
+  "script": "campaign_sim.mjs",
+  "from": "2026-11-19_leveling/campaign_sim.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim/legacy",
+  "script": "volley.mjs",
+  "from": "2026-11-19_leveling/volley.mjs",
+  "notes": []
+ },
+ {
+  "category": "sim/legacy",
+  "script": "reflect_probe.mjs",
+  "from": "2026-11-19_leveling/reflect_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "imm_tree.mjs",
+  "from": "2026-11-19_leveling/imm_tree.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "grow_final.mjs",
+  "from": "2026-11-19_leveling/grow_final.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "asc_pick.mjs",
+  "from": "2026-11-19_leveling/asc_pick.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "grow_tree.mjs",
+  "from": "2026-11-19_duelist-20m/grow_tree.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "trim_tree.mjs",
+  "from": "2026-11-19_duelist-20m/trim_tree.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "respec.mjs",
+  "from": "2026-11-19_duelist-20m/respec.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "add_path.mjs",
+  "from": "2026-11-19_duelist-20m/add_path.mjs",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "reach.py",
+  "from": "2026-11-19_leveling/reach.py",
+  "notes": []
+ },
+ {
+  "category": "tree",
+  "script": "asc_any.mjs",
+  "from": "2026-11-19_duelist-20m/asc_any.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "items",
+  "script": "imm_variant.py",
+  "from": "2026-11-19_leveling/imm_variant.py",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "fix_bases.py",
+  "from": "2026-11-19_leveling/fix_bases.py",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "fix_sockets.py",
+  "from": "2026-11-19_leveling/fix_sockets.py",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "fix_2h.py",
+  "from": "2026-11-19_leveling/fix_2h.py",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "gem_fit.py",
+  "from": "2026-11-19_leveling/gem_fit.py",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "kit.mjs",
+  "from": "2026-11-19_leveling/kit.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "sweep.mjs",
+  "from": "2026-11-19_leveling/sweep.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "unique_sweep.mjs",
+  "from": "2026-11-19_duelist-20m/unique_sweep.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "variant_probe.mjs",
+  "from": "2026-11-19_duelist-20m/variant_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "set_q.mjs",
+  "from": "2026-11-19_duelist-20m/set_q.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "gem_quality.mjs",
+  "from": "2026-11-19_duelist-20m/gem_quality.mjs",
+  "notes": []
+ },
+ {
+  "category": "items",
+  "script": "gem_levels.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/gem_levels.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "support_opt.mjs",
+  "from": "2026-11-19_duelist-20m/support_opt.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "search",
+  "script": "wand_bench.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/wand_bench.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "aura_bench.mjs",
+  "from": "2026-11-19_duelist-20m/aura_bench.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "search",
+  "script": "bench_real.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/bench_real.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "elem_bench.mjs",
+  "from": "2026-11-19_duelist-20m/elem_bench.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "dory_bench.mjs",
+  "from": "2026-11-19_duelist-20m/dory_bench.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "dory_links.mjs",
+  "from": "2026-11-19_duelist-20m/dory_links.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "search",
+  "script": "skill_bench.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/skill_bench.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "mine_skills.py",
+  "from": "2026-11-19_duelist-20m/mine_skills.py",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "lever_search.mjs",
+  "from": "2026-11-19_duelist-20m/lever_search.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "search",
+  "script": "curse_probe.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/curse_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "proto_init.mjs",
+  "from": "2026-11-19_duelist-20m/proto_init.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_duelist-20m"
+  ]
+ },
+ {
+  "category": "search",
+  "script": "proto.sh",
+  "from": "2026-11-19_duelist-20m/proto.sh",
+  "notes": []
+ },
+ {
+  "category": "search",
+  "script": "proto_totem.sh",
+  "from": "2026-11-19_duelist-20m/proto_totem.sh",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "trade_named.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/trade_named.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "price_named.mjs",
+  "from": "2026-11-19_leveling/price_named.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "band_check.mjs",
+  "from": "2026-11-19_duelist-20m/band_check.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "assemble_band.mjs",
+  "from": "2026-11-19_duelist-20m/assemble_band.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "gear_knapsack.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/gear_knapsack.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "pick_ref.mjs",
+  "from": "2026-11-18_trauma-selfdamage/pick_ref.mjs",
+  "notes": []
+ },
+ {
+  "category": "trade",
+  "script": "trade_meta.mjs",
+  "from": "2026-11-18_ranger-unblinking-eye/trade_meta.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "stage.mjs",
+  "from": "2026-11-19_leveling/stage.mjs",
+  "notes": [
+   "folder names left: 2026-11-19_leveling"
+  ]
+ },
+ {
+  "category": "leveling",
+  "script": "gem_opt.mjs",
+  "from": "2026-11-19_leveling/gem_opt.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "from_final.mjs",
+  "from": "2026-11-19_leveling/from_final.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "meas.mjs",
+  "from": "2026-11-19_leveling/meas.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "merge_guide.py",
+  "from": "2026-11-19_leveling/merge_guide.py",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "run_stage.sh",
+  "from": "2026-11-19_leveling/run_stage.sh",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "mkpool.py",
+  "from": "2026-11-19_leveling/mkpool.py",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "add_groups.mjs",
+  "from": "2026-11-19_leveling/add_groups.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "set_clear.mjs",
+  "from": "2026-11-19_leveling/set_clear.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "swap_clear.mjs",
+  "from": "2026-11-19_leveling/swap_clear.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "bandit_sim.mjs",
+  "from": "2026-11-19_leveling/bandit_sim.mjs",
+  "notes": []
+ },
+ {
+  "category": "leveling",
+  "script": "speed_probe.mjs",
+  "from": "2026-11-19_leveling/speed_probe.mjs",
+  "notes": []
+ },
+ {
+  "category": "data/gen",
+  "script": "dump_tree.lua",
+  "from": "2026-11-19_leveling/dump_tree.lua",
+  "notes": [
+   "2026-11-22: adjacency ids are emitted as strings, matching tree330.json (regeneration is now deep-equal)"
+  ]
+ },
+ {
+  "category": "data/gen",
+  "script": "dump_mast.lua",
+  "from": "2026-11-19_leveling/dump_mast.lua",
+  "notes": []
+ },
+ {
+  "category": "data/gen",
+  "script": "dump_tree_stats.lua",
+  "from": "2026-11-19_leveling/dump_tree_stats.lua",
+  "notes": []
+ },
+ {
+  "category": "data/gen",
+  "script": "node_stats.lua",
+  "from": "2026-11-18_ranger-unblinking-eye/node_stats.lua",
+  "notes": []
+ },
+ {
+  "category": "pinnacle",
+  "script": "pinnacle.mjs",
+  "from": "2026-11-22_pinnacle-boss-db",
+  "notes": [
+   "CLI over the packaged snapshot; does not read the task folder at runtime",
+   "run `pinnacle.mjs check` before using its numbers in a final build report"
+  ]
+ },
+ {
+  "category": "pinnacle",
+  "script": "sync.mjs",
+  "from": "2026-11-22_pinnacle-boss-db",
+  "notes": [
+   "copies the compact JSON/CSV into tools/data/pinnacle and writes meta.json",
+   "the task folder remains the evidence source (REPORT.md, SOURCES.md, client .datc64)"
+  ]
+ },
+ {
+  "category": "shrine",
+  "script": "shrine_check.mjs",
+  "from": "2026-11-22_shrines",
+  "notes": [
+   "extracts flags, config entries and modelled stats from the installed PoB source",
+   "compares live extraction with tools/data/shrines.json; `probe` checks parse_item behaviour",
+   "run `check --strict` after every PoB update before using shrine numbers"
+  ]
+ },
+ {
+  "category": "lib",
+  "script": "freshness.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "checks tools/data files against data/manifest.json, PoB source hashes and the tree version",
+   "called by data()/readData() in lib/paths.mjs; POB_DATA_ALLOW_STALE / POB_DATA_STRICT"
+  ]
+ },
+ {
+  "category": "lib",
+  "script": "freshness.py",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "the same gate for Python tools (gem_req.py, gem_fit.py, reach.py, mkpool.py)"
+  ]
+ },
+ {
+  "category": "data",
+  "script": "refresh.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "rebuilds tree/gemlevels/monster_dmg/skill_catalog/trade/rates and rewrites manifest.json",
+   "`--verify` proves a generator reproduces the committed file; `--stamp` re-dates external snapshots"
+  ]
+ },
+ {
+  "category": "data",
+  "script": "gen/gemlevels.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "Data/Gems.lua + Data/Skills/*.lua -> gem name -> gem level -> character level requirement",
+   "verified against the old gemlevels.json: 824/824 gems, every value equal"
+  ]
+ },
+ {
+  "category": "data",
+  "script": "gen/monster_dmg.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "Data/Misc.lua monsterDamageTable -> 100 values rounded to two decimals",
+   "verified against the old monster_dmg.json: 100/100 values equal"
+  ]
+ },
+ {
+  "category": "audit",
+  "script": "data_check.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "table of every shared data file; also runs pinnacle check and shrine check",
+   "exit 1 on FAIL; --strict turns warnings into failures"
+  ]
+ },
+ {
+  "category": "audit",
+  "script": "selfcheck.mjs",
+  "from": "2026-11-22_tools-data-freshness",
+  "notes": [
+   "one command after a PoB / league update: data_check + optional build checks",
+   "with --build runs checklist, points_check, sockets_check, cfg_check"
+  ]
+ },
+ {
+  "category": "client",
+  "script": "client_probe.mjs",
+  "from": "новый",
+  "notes": [
+   "3.30 client tables: freeze/pin, ailment threshold, boss action-speed caps",
+   "check validates MonsterVarieties/DefaultMonsterStats/MapBossDifficulty anchors and optional Mods/BuffDefinitions",
+   "used only in extreme cases; PoB remains the primary source"
+  ]
+ }
+]

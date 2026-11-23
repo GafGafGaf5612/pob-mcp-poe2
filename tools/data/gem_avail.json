@@ -1,0 +1,6390 @@
+{
+"Ranger": {
+"Galvanic Arrow": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Split Arrow": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Ice Shot": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Frost Blades": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Caustic Arrow": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Burning Arrow": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Cleave": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Cobra Lash": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Double Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Dual Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Explosive Trap": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Bolt": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Momentum Support": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Perforate": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Throw": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Splitting Steel": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Viper Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ancestral Call Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Chance to Bleed Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Chance to Poison Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Mirage Archer Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Pierce Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Swift Assembly Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Volley Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Sniper's Mark": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Puncture": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Bear Trap": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Shrapnel Ballista": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Blood and Sand": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Conversion Trap": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Decoy Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Detonate Dead": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Devouring Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Shield Charge": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Vigilant Strike": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"War Banner": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Dash": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Frostblink": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Void Manipulation Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Melee Splash Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Faster Attacks Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Multiple Projectiles Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Added Cold Damage Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Arrow Nova Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Manaforged Arrows Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Added Fire Damage Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Additional Accuracy Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Ballista Totem Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Blastchain Mine Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Blind Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Chance to Flee Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Increased Critical Strikes Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Locus Mine Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Maim Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Multiple Traps Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Trap Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Blink Arrow": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Whirling Blades": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Precision": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Smoke Mine": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Mirror Arrow": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Bodyswap": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Clarity": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Flicker Strike": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Leap Slam": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Unearth": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Vitality": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Withering Step": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Rain of Arrows": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Toxic Rain": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Lightning Arrow": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Reave": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Lightning Strike": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Siege Ballista": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Elemental Hit": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Poisonous Concoction": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Barrage": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Blade Trap": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Blade Vortex": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Fire Trap": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Infernal Blow": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Lacerate": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Trap": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Shattering Steel": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Helix": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Static Strike": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Venom Gyre": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Volatile Dead": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Herald of Ash": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Thunder": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Ice": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Arctic Armour": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Poacher's Mark": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Frenzy": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Blood Rage": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Agony": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Ensnaring Arrow": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Assassin's Mark": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Blade Blast": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Cold Snap": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Desecrate": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Glacial Shield Swipe": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Summon Skitterbots": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Warlord's Mark": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Trinity Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Elemental Damage with Attacks Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Close Combat Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Vicious Projectiles Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Bloodlust Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Culling Strike Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Deadly Ailments Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Faster Casting Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Increased Critical Damage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Iron Grip Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Melee Physical Damage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Nightblade Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Overcharge Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Physical to Lightning Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Point Blank Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Power Charge On Critical Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Rage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Sacred Wisps Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Sadism Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Trap and Mine Damage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Despair": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Hatred": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Grace": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Alchemist's Mark": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Anger": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Automation": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Dread Banner": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Frostbite": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Haste": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Plague Bearer": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Pride": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Elements": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Ice": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Temporal Chains": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Wrath": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Blast Rain": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Thunderstorm": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Charged Dash": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Scourge Arrow": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Conflagration": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Tornado Shot": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Wild Strike": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Blade Flurry": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Artillery Ballista": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Storm Rain": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Explosive Concoction": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Animate Guardian": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Bladefall": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Cremation": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Cyclone": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Discharge": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Explosive Arrow": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Ice Crash": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Lancing Steel": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Pestilent Strike": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Shield Throw": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Fortify Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Life Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Impale Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Hypothermia Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Windburst Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Fork Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Ice Bite Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Critical Strike Affliction Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Second Wind Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Focused Ballista Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Absolution": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Added Chaos Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Added Lightning Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Advanced Traps Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Ancestral Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Animate Weapon": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Arc": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Arcane Cloak": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Arcane Surge Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Archmage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Armageddon Brand": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Arrogance Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Autoexertion": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Ball Lightning": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Bane": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Battlemage's Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Bladestorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Blasphemy Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Blazing Salvo": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Blessed Call Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Blight": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Bloodthirst Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Bone Offering": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Boneshatter": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Brand Recall": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Burning Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Chain Hook": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Charged Mines Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Charged Traps Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Cold Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Cold to Fire Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Combustion Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Concentrated Effect Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Conductivity": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Consecrated Path": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Contagion": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Controlled Blaze Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Controlled Destruction Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Convocation": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": false,
+"kind": "vendor"
+},
+"Corrupting Cry Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Corrupting Fever": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Crackling Lance": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Creeping Frost": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Cruelty Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Crushing Fist": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Cursed Ground Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Damage on Full Life Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Dark Bargain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Defiance Banner": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Determination": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Detonate Mines": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": false,
+"kind": "vendor"
+},
+"Devour Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Discipline": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Divine Blast": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Divine Ire": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Divine Retribution": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Dominating Blow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Earthquake": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Earthshatter": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Efficacy Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Army Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Focus Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Proliferation Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Weakness": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Endurance Charge on Melee Stun Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Enduring Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Energy Blade": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Energy Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Enfeeble": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Essence Drain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ethereal Knives": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Eviscerate": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Excommunicate Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Exemplar Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Expert Retaliation Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Exsanguinate": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Eye of Winter": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Faster Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Feeding Frenzy Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Fire Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Fireball": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Firestorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Flame Dash": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Flame Surge": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Flame Wall": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Flameblast": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Flamethrower Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Flamewood Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Flammability": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Flesh and Stone": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Flesh Offering": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Focused Channelling Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Forbidden Rite": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Freezing Pulse": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Fresh Meat Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Frost Bomb": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Frost Wall": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Frostbolt": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"General's Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Generosity Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Glacial Cascade": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Glacial Hammer": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ground Slam": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Guardian's Blessing Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Hallow Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Heavy Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Herald of Purity": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Hexblast": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"High-Impact Mine Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Holy Flame Totem": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Holy Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Holy Sweep": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ice Nova": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ice Spear": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ice Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Icicle Mine": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Impending Doom Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Incinerate": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Infernal Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Infernal Legion Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Infused Channelling Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Innervate Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Inspiration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Intensify Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Intimidating Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Iron Will Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Item Rarity Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Kinetic Blast": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Fusillade": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Instability Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Kinetic Rain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Knockback Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Less Duration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Life Gain on Hit Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Lifetap Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Lightning Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Lightning Spire Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Tendrils": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Warp": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Living Lightning Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Malevolence": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Mana Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Mana-Infused Staff": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Manabond": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Meat Shield Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Minion Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Minion Life Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Minion Speed Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Molten Shell": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Molten Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"More Duration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Orb of Storms": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Penance Brand": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Petrified Blood": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Pinpoint Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Power Siphon": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Predator Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Prismatic Burst Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Pulverise Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Punishment": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purifying Flame": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Fire": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Lightning": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Pyroclast Mine": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Rage Vortex": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Raise Spectre": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Raise Zombie": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Rallying Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Reap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Rejuvenation Totem": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Righteous Fire": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Rolling Magma": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ruthless Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Sacrifice Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Scorching Ray": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Searing Bond": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Seismic Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Seismic Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Shield Crush": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Shield of Light": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Shock Nova": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Shockwave Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Shockwave Totem": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Siphoning Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Slower Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Smite": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Somatic Shell": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Soulrend": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Spark": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Spell Cascade Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Spell Totem Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Spellslinger": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Spirit Offering": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Steelskin": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Storm Brand": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Storm Burst": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Storm Call": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Stormbind": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Stormblast Mine": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Stun Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Summon Holy Relic": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Summon Phantasm Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Summon Raging Spirit": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Summon Reaper": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Summon Skeletons": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Sunder": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Swift Affliction Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Swiftbrand Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Swordstorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Tectonic Slam": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Tempest Shield": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Unbound Ailments Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Urgent Orders Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Vengeful Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Volatility Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Voltaxic Burst": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Vortex": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Vulnerability": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Wall of Force": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Wave of Conviction": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Winter Orb": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Wintertide Brand": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Wither": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Zealotry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Spell Echo Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Multistrike Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Greater Multiple Projectiles Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Chain Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Increased Area of Effect Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Greater Volley Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Barrage Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Withering Touch Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Returning Projectiles Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Rupture Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Cast On Critical Strike Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast on Death Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast on Melee Kill Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast when Damage Taken Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast when Stunned Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast while Channelling Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cluster Traps Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Hextouch Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Mark On Hit Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Multiple Totems Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Vile Toxins Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Summon Chaos Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Ice Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Flame Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Stone Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Lightning Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Tornado": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Snipe": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Ambush": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Intuitive Link": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Phase Run": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Summon Carrion Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Temporal Rift": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Vampiric Link": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Arcanist Brand": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": false,
+"kind": "vendor"
+},
+"Behead Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Berserk": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Bonechill Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Brutality Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Decay Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Destructive Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Eternal Blessing Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Fist of War Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Flame Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Frigid Bond Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Frost Shield": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Frozen Legion": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Hex Bloom Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Hydrosphere": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Ignite Proliferation Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Immolate Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Immortal Call": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Minefield Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Overexertion Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Protective Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Sigil of Power": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Soul Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Spellblade Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Trauma Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Unleash Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Void Sphere": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+}
+},
+"Templar": {
+"Rolling Magma": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Lightning Tendrils": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Smite": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Frostbolt": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Molten Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Purifying Flame": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Glacial Hammer": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "quest"
+},
+"Blight": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Fireball": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Freezing Pulse": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ground Slam": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Hallow Support": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Heavy Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Holy Strike": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Raise Zombie": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Shield Crush": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Spark": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Throw": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Stormblast Mine": {
+"act": 1,
+"quest": "Enemy at the Gate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ancestral Call Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Arcane Surge Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Chance to Bleed Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Proliferation Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Infused Channelling Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Prismatic Burst Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Ruthless Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Spell Cascade Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Summon Phantasm Support": {
+"act": 1,
+"quest": "Mercy Mission",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Frost Bomb": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Flame Wall": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Summon Holy Relic": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Holy Flame Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Vigilant Strike": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Contagion": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Crushing Fist": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Decoy Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Devouring Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Frost Wall": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Orb of Storms": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Rejuvenation Totem": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Shield Charge": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Summon Raging Spirit": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"War Banner": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Frostblink": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "quest"
+},
+"Dash": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Steelskin": {
+"act": 1,
+"quest": "Breaking Some Eggs",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Added Lightning Damage Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Combustion Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Added Fire Damage Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Melee Splash Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Lifetap Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "quest"
+},
+"Additional Accuracy Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Blastchain Mine Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Devour Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Efficacy Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Faster Attacks Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Flamewood Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Infernal Legion Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Knockback Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Life Gain on Hit Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Minion Damage Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Spell Totem Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Stun Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Unbound Ailments Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Void Manipulation Support": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Clarity": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Flame Dash": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Vitality": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Leap Slam": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "quest"
+},
+"Bodyswap": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Enduring Cry": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Intimidating Cry": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Warp": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Precision": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Summon Skeletons": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Unearth": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Wither": {
+"act": 1,
+"quest": "The Caged Brute",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Ice Nova": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Blazing Salvo": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Scorching Ray": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Manabond": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Static Strike": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Storm Call": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Searing Bond": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Storm Brand": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Storm Burst": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Wintertide Brand": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Absolution": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "quest"
+},
+"Arc": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Bone Offering": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Creeping Frost": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Earthshatter": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Essence Drain": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Exsanguinate": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Flame Surge": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Flesh Offering": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Holy Sweep": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ice Spear": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Icicle Mine": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Incinerate": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Infernal Blow": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Lacerate": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Strike": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Helix": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Spirit Offering": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Sunder": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Volatile Dead": {
+"act": 1,
+"quest": "The Siren's Cadence",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Herald of Ash": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Thunder": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Ice": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Arcane Cloak": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Herald of Purity": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Brand Recall": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Wave of Conviction": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Divine Retribution": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Shield of Light": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Mana-Infused Staff": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "quest"
+},
+"Ancestral Cry": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Arctic Armour": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Blade Blast": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Cold Snap": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Corrupting Fever": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Defiance Banner": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Desecrate": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Eviscerate": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Galvanic Field": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Molten Shell": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Righteous Fire": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Seismic Cry": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Tempest Shield": {
+"act": 2,
+"quest": "Intruders in Black",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Faster Casting Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Concentrated Effect Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Controlled Destruction Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Elemental Focus Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Cruelty Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Elemental Damage with Attacks Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Melee Physical Damage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Shockwave Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Exemplar Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "quest"
+},
+"Bloodlust Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Close Combat Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Cold to Fire Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Culling Strike Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Damage on Full Life Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Deadly Ailments Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Endurance Charge on Melee Stun Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Fresh Meat Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Iron Grip Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Iron Will Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Living Lightning Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Minion Life Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Minion Speed Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Overcharge Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Physical to Lightning Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Predator Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Rage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Sacred Wisps Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Sadism Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Trap and Mine Damage Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Trinity Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Volatility Support": {
+"act": 2,
+"quest": "Sharp and Cruel",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Flammability": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Conductivity": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Frostbite": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Elemental Weakness": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Enfeeble": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Zealotry": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Vulnerability": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Punishment": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Battlemage's Cry": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "quest"
+},
+"Anger": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Autoexertion": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Automation": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Bane": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Determination": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Discipline": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Dread Banner": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Energy Blade": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"General's Cry": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Infernal Cry": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Malevolence": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Petrified Blood": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Pride": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Elements": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Fire": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Lightning": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Rallying Cry": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Spellslinger": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Wrath": {
+"act": 3,
+"quest": "Lost in Love",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Flameblast": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Firestorm": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Stormbind": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Ice Crash": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Shock Nova": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Shockwave Totem": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Consecrated Path": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Holy Hammers": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Dominating Blow": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Armageddon Brand": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Divine Ire": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Penance Brand": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Divine Blast": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "quest"
+},
+"Animate Guardian": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Ball Lightning": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Boneshatter": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Charged Dash": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Crackling Lance": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Cremation": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Cyclone": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Discharge": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Earthquake": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Eye of Winter": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Glacial Cascade": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Hexblast": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Blast": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Rain": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Conduit": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Pyroclast Mine": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Rage Vortex": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Raise Spectre": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Reap": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Somatic Shell": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Soulrend": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Spectral Shield Throw": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Summon Reaper": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Tectonic Slam": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Vortex": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Winter Orb": {
+"act": 3,
+"quest": "Sever the Right Hand",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Fire Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Cold Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Lightning Penetration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Burning Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Blasphemy Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Energy Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Intensify Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Archmage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Fortify Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Pulverise Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Swiftbrand Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Arrogance Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Guardian's Blessing Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Blessed Call Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Excommunicate Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "quest"
+},
+"Added Chaos Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Added Cold Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Advanced Traps Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Animate Weapon": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Arrow Nova Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Artillery Ballista": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Assassin's Mark": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Ballista Totem Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Barrage": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Bear Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Blade Flurry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Blade Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Blade Vortex": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Bladefall": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Bladestorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Blast Rain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Blind Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Blink Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Blood and Sand": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Blood Rage": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Bloodthirst Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Burning Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Caustic Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Chain Hook": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Chance to Flee Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Chance to Poison Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"Charged Mines Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Charged Traps Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Cleave": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Cobra Lash": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Conflagration": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Controlled Blaze Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Conversion Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Convocation": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": false,
+"kind": "vendor"
+},
+"Corrupting Cry Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Critical Strike Affliction Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Cursed Ground Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Dark Bargain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Despair": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Detonate Dead": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Detonate Mines": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": false,
+"kind": "vendor"
+},
+"Double Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Dual Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Elemental Army Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Elemental Hit": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Ensnaring Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Ethereal Knives": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Expert Retaliation Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Explosive Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Explosive Concoction": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Explosive Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Faster Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Feeding Frenzy Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Fire Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Flamethrower Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Flesh and Stone": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Flicker Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Focused Ballista Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Focused Channelling Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Forbidden Rite": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Fork Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Frenzy": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Frost Blades": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Galvanic Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Generosity Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Glacial Shield Swipe": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Grace": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Haste": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Hatred": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Herald of Agony": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"High-Impact Mine Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Hypothermia Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Ice Bite Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Ice Shot": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Ice Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Impale Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Impending Doom Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Increased Critical Damage Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Increased Critical Strikes Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Innervate Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Inspiration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Item Rarity Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Kinetic Bolt": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Fusillade": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Kinetic Instability Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Lancing Steel": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Less Duration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Life Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Lightning Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Spire Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Lightning Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Locus Mine Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Maim Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Mana Leech Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Manaforged Arrows Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Meat Shield Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Mirage Archer Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Mirror Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Momentum Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": true,
+"kind": "vendor"
+},
+"More Duration Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Multiple Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Multiple Traps Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Nightblade Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Perforate": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Pestilent Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Pierce Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Pinpoint Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Plague Bearer": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Poacher's Mark": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Point Blank Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Poisonous Concoction": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Power Charge On Critical Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Power Siphon": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Puncture": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Purity of Ice": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Rain of Arrows": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Reave": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Sacrifice Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Scourge Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Second Wind Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Seismic Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Shattering Steel": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Shrapnel Ballista": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Siege Ballista": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Siphoning Trap": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Slower Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Smoke Mine": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Sniper's Mark": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": false,
+"kind": "vendor"
+},
+"Split Arrow": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Splitting Steel": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Storm Rain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Summon Skitterbots": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Swift Affliction Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Swift Assembly Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Swordstorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Temporal Chains": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Thunderstorm": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Tornado Shot": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Toxic Rain": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Trap Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 8,
+"support": true,
+"kind": "vendor"
+},
+"Urgent Orders Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Vengeful Cry": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 24,
+"support": false,
+"kind": "vendor"
+},
+"Venom Gyre": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Vicious Projectiles Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 18,
+"support": true,
+"kind": "vendor"
+},
+"Viper Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 1,
+"support": false,
+"kind": "vendor"
+},
+"Volley Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 4,
+"support": true,
+"kind": "vendor"
+},
+"Voltaxic Burst": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 12,
+"support": false,
+"kind": "vendor"
+},
+"Wall of Force": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Warlord's Mark": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 16,
+"support": false,
+"kind": "vendor"
+},
+"Whirling Blades": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Wild Strike": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 28,
+"support": false,
+"kind": "vendor"
+},
+"Windburst Support": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 31,
+"support": true,
+"kind": "vendor"
+},
+"Withering Step": {
+"act": 3,
+"quest": "A Fixture of Fate",
+"lvl": 10,
+"support": false,
+"kind": "vendor"
+},
+"Spell Echo Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Multistrike Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Greater Multiple Projectiles Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Chain Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Increased Area of Effect Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Unleash Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Ignite Proliferation Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Multiple Totems Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Arcanist Brand": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": false,
+"kind": "quest"
+},
+"Fist of War Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Frigid Bond Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Spellblade Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "quest"
+},
+"Barrage Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Behead Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Bonechill Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast On Critical Strike Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast on Death Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast on Melee Kill Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast when Damage Taken Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast when Stunned Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cast while Channelling Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Eternal Blessing Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Greater Volley Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Hextouch Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Immolate Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Mark On Hit Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Overexertion Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Returning Projectiles Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Rupture Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Trauma Support": {
+"act": 4,
+"quest": "The Eternal Nightmare",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Summon Chaos Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Ice Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Flame Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Stone Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Lightning Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Summon Carrion Golem": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Sigil of Power": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Void Sphere": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Frost Shield": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Hydrosphere": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Frozen Legion": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "quest"
+},
+"Berserk": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Flame Link": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Immortal Call": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Protective Link": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Soul Link": {
+"act": 4,
+"quest": "Breaking the Seal",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Ambush": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Brutality Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Cluster Traps Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Decay Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Destructive Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Hex Bloom Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Intuitive Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Minefield Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Phase Run": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Snipe": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Temporal Rift": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Tornado": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Vampiric Link": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 34,
+"support": false,
+"kind": "vendor"
+},
+"Vile Toxins Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+},
+"Withering Touch Support": {
+"act": 6,
+"quest": "Fallen from Grace",
+"lvl": 38,
+"support": true,
+"kind": "vendor"
+}
+}
+}

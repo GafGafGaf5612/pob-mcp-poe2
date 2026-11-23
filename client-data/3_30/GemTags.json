@@ -1,0 +1,488 @@
+[
+  {
+    "_index": 0,
+    "Id": "fire",
+    "Tag": "Fire",
+    "Stat1": 518,
+    "Stat2": 9163,
+    "Stat3": 10384,
+    "Stat4": 21282
+  },
+  {
+    "_index": 1,
+    "Id": "cold",
+    "Tag": "Cold",
+    "Stat1": 519,
+    "Stat2": 9164,
+    "Stat3": 10385,
+    "Stat4": 21283
+  },
+  {
+    "_index": 2,
+    "Id": "lightning",
+    "Tag": "Lightning",
+    "Stat1": 520,
+    "Stat2": 9165,
+    "Stat3": 10386,
+    "Stat4": 21284
+  },
+  {
+    "_index": 3,
+    "Id": "chaos",
+    "Tag": "Chaos",
+    "Stat1": 521,
+    "Stat2": 9166,
+    "Stat3": 10387,
+    "Stat4": 21281
+  },
+  {
+    "_index": 4,
+    "Id": "spell",
+    "Tag": "Spell",
+    "Stat1": 523,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 5,
+    "Id": "projectile",
+    "Tag": "Projectile",
+    "Stat1": 522,
+    "Stat2": 9174,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 6,
+    "Id": "bow",
+    "Tag": "Bow",
+    "Stat1": 525,
+    "Stat2": 9168,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 7,
+    "Id": "melee",
+    "Tag": "Melee",
+    "Stat1": 524,
+    "Stat2": 9167,
+    "Stat3": null,
+    "Stat4": 20687
+  },
+  {
+    "_index": 8,
+    "Id": "minion",
+    "Tag": "Minion",
+    "Stat1": 526,
+    "Stat2": 9162,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 9,
+    "Id": "strength",
+    "Tag": "",
+    "Stat1": 757,
+    "Stat2": 9170,
+    "Stat3": null,
+    "Stat4": 10849
+  },
+  {
+    "_index": 10,
+    "Id": "dexterity",
+    "Tag": "",
+    "Stat1": 758,
+    "Stat2": 9171,
+    "Stat3": null,
+    "Stat4": 10850
+  },
+  {
+    "_index": 11,
+    "Id": "intelligence",
+    "Tag": "",
+    "Stat1": 759,
+    "Stat2": 9172,
+    "Stat3": null,
+    "Stat4": 10851
+  },
+  {
+    "_index": 12,
+    "Id": "aura",
+    "Tag": "Aura",
+    "Stat1": 1063,
+    "Stat2": 9169,
+    "Stat3": null,
+    "Stat4": 22316
+  },
+  {
+    "_index": 13,
+    "Id": "attack",
+    "Tag": "Attack",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 14,
+    "Id": "area",
+    "Tag": "AoE",
+    "Stat1": 8044,
+    "Stat2": 9173,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 15,
+    "Id": "duration",
+    "Tag": "Duration",
+    "Stat1": 8043,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 16,
+    "Id": "support",
+    "Tag": "Support",
+    "Stat1": 2267,
+    "Stat2": 2484,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 17,
+    "Id": "curse",
+    "Tag": "Curse",
+    "Stat1": 2072,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 17361
+  },
+  {
+    "_index": 18,
+    "Id": "chaining",
+    "Tag": "Chaining",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 19,
+    "Id": "totem",
+    "Tag": "Totem",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 10853
+  },
+  {
+    "_index": 20,
+    "Id": "trap",
+    "Tag": "Trap",
+    "Stat1": 8135,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 21,
+    "Id": "mine",
+    "Tag": "Mine",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 22,
+    "Id": "movement",
+    "Tag": "Movement",
+    "Stat1": 1263,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 23185
+  },
+  {
+    "_index": 23,
+    "Id": "cast",
+    "Tag": "Cast",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 24,
+    "Id": "vaal",
+    "Tag": "Vaal",
+    "Stat1": 2188,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 10852
+  },
+  {
+    "_index": 25,
+    "Id": "grants_active_skill",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 26,
+    "Id": "trigger",
+    "Tag": "Trigger",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 27,
+    "Id": "warcry",
+    "Tag": "Warcry",
+    "Stat1": 3225,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 28,
+    "Id": "golem",
+    "Tag": "Golem",
+    "Stat1": 3229,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 29,
+    "Id": "low_max_level",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 30,
+    "Id": "channelling",
+    "Tag": "Channelling",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 31,
+    "Id": "herald",
+    "Tag": "Herald",
+    "Stat1": 6258,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 20888
+  },
+  {
+    "_index": 32,
+    "Id": "brand",
+    "Tag": "Brand",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 33,
+    "Id": "physical",
+    "Tag": "Physical",
+    "Stat1": 22799,
+    "Stat2": null,
+    "Stat3": 10388,
+    "Stat4": 21280
+  },
+  {
+    "_index": 34,
+    "Id": "guard",
+    "Tag": "Guard",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 35,
+    "Id": "travel",
+    "Tag": "Travel",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 36,
+    "Id": "strike",
+    "Tag": "Strike",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 37,
+    "Id": "blink",
+    "Tag": "Blink",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 38,
+    "Id": "nova",
+    "Tag": "Nova",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 39,
+    "Id": "banner",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 40,
+    "Id": "slam",
+    "Tag": "Slam",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 41,
+    "Id": "stance",
+    "Tag": "Stance",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 42,
+    "Id": "hex",
+    "Tag": "Hex",
+    "Stat1": 13254,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 43,
+    "Id": "mark",
+    "Tag": "Mark",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 44,
+    "Id": "orb",
+    "Tag": "Orb",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 45,
+    "Id": "random_element",
+    "Tag": "Prismatic",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 46,
+    "Id": "arcane",
+    "Tag": "Arcane",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 47,
+    "Id": "critical",
+    "Tag": "Critical",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 48,
+    "Id": "exceptional",
+    "Tag": "Exceptional",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 49,
+    "Id": "link",
+    "Tag": "Link",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": 17791
+  },
+  {
+    "_index": 50,
+    "Id": "blessing",
+    "Tag": "Blessing",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 51,
+    "Id": "awakened",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 52,
+    "Id": "retaliation",
+    "Tag": "Retaliation",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "_index": 53,
+    "Id": "pact",
+    "Tag": "Pact",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  }
+]

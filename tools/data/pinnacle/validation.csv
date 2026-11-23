@@ -1,0 +1,18 @@
+page,id,rowId,level,client,poedb,delta,deltaPct,status
+The Shaper,TheShaperBoss,5385,84,75193704,75193704,0,0,exact
+The Shaper,TheShaperBossUberElder,5390,84,48405947,48405947,0,0,exact
+The Elder,TheElder,6517,83,47135222,47135222,0,0,exact
+The Elder,TheElderUber,6523,84,48405947,48405947,0,0,exact
+Sirus,AtlasExile5,8519,84,70494097,70494097,0,0,exact
+The Maven,TheMaven,9219,84,51548809,51548809,0,0,exact
+Nucleus of the Maven,MavenBrainBoss,9222,84,105741146,105741146,0,0,exact
+The Searing Exarch,CleansingBoss,9799,84,42002733,42002733,0,0,exact
+The Eater of Worlds,ConsumeBoss,9801,84,41121557,41121557,0,0,exact
+Venarius,SynthesisVenariusBoss,7743,79,4610269,4610269,0,0,exact
+Incarnation of Neglect,IgnoranceBoss,10627,83,50683034,50683034,0,0,exact
+Incarnation of Fear,AngerBoss,10618,83,50683034,50683034,0,0,exact
+Incarnation of Dread,BenevolenceBoss,10605,83,50683034,50683034,0,0,exact
+Incarnation of Neglect,IgnoranceBossUBER,10628,85,45063462,45063462,0,0,exact
+Incarnation of Fear,AngerBossUBER,10619,85,45063462,45063462,0,0,exact
+Incarnation of Dread,BenevolenceBossUBER,10606,85,45063462,45063462,0,0,exact
+Atziri,Atziri2,3701,80,30934525,30934525,0,0,exact

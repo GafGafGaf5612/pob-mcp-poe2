@@ -1,0 +1,180 @@
+{
+ "schema": 1,
+ "updatedAt": "2026-11-22T11:47:10.582Z",
+ "pob": {
+  "version": "2.68.1",
+  "treeVersion": "3_30",
+  "src": "E:\\pob-mcp\\PathOfBuilding\\src"
+ },
+ "files": {
+  "gem_avail.json": {
+   "type": "external",
+   "generatedAt": "2026-11-20T10:12:30.000Z",
+   "maxAgeDays": 365,
+   "ageSeverity": "warn",
+   "generator": null,
+   "note": "external exile-leveling snapshot (quests / vendors / gems); update tools/data/exile-leveling, re-derive, then --stamp",
+   "sha256": "1b2cc3e0f67ffdc39f148fcb2d183eafd7a9e3522f2ba4d2df753568b12712c0"
+  },
+  "campaign_route.json": {
+   "type": "external",
+   "generatedAt": "2026-11-20T10:12:30.000Z",
+   "maxAgeDays": 365,
+   "ageSeverity": "warn",
+   "generator": null,
+   "note": "external exile-leveling snapshot (acts 1-10 route); update tools/data/exile-leveling, re-derive, then --stamp",
+   "sha256": "0d7f9d923d8136ce0e65776ddd38f6d76414468a8ec449737d756db9d34080ec"
+  },
+  "shrines.json": {
+   "type": "self-checked",
+   "checker": "node tools/shrine/shrine_check.mjs check"
+  },
+  "pinnacle": {
+   "type": "self-checked",
+   "checker": "node tools/pinnacle/pinnacle.mjs check"
+  },
+  "tree330.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:21.791Z",
+   "generator": "node tools/data/refresh.mjs tree",
+   "source": [
+    "TreeData/3_30/tree.lua"
+   ],
+   "sourceSha256": {
+    "TreeData/3_30/tree.lua": "a6c770cedd4a486f209ce9ad1b952d413ad95802d9ca033c68fe210d88f5a499"
+   },
+   "treeVersion": "3_30",
+   "sha256": "317781ed507457cc9b3c5a99da1c2ecffbd48190d69e381320accf6696142fd5"
+  },
+  "tree330_stats.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:22.121Z",
+   "generator": "node tools/data/refresh.mjs tree",
+   "source": [
+    "TreeData/3_30/tree.lua"
+   ],
+   "sourceSha256": {
+    "TreeData/3_30/tree.lua": "a6c770cedd4a486f209ce9ad1b952d413ad95802d9ca033c68fe210d88f5a499"
+   },
+   "treeVersion": "3_30",
+   "sha256": "9545b4c68b76ee323a9a4097f7e6211f6d7dac4ab0477c1a5f8401ef83df2243"
+  },
+  "mast330.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:22.305Z",
+   "generator": "node tools/data/refresh.mjs tree",
+   "source": [
+    "TreeData/3_30/tree.lua"
+   ],
+   "sourceSha256": {
+    "TreeData/3_30/tree.lua": "a6c770cedd4a486f209ce9ad1b952d413ad95802d9ca033c68fe210d88f5a499"
+   },
+   "treeVersion": "3_30",
+   "sha256": "d9f0c5ab8ed3f7296028b45348330a09ae4a110ce4db66f748535a91ec74d18d"
+  },
+  "gemlevels.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:22.667Z",
+   "generator": "node tools/data/refresh.mjs gemlevels",
+   "source": [
+    "Data/Gems.lua",
+    "Data/Skills/act_dex.lua",
+    "Data/Skills/act_int.lua",
+    "Data/Skills/act_str.lua",
+    "Data/Skills/glove.lua",
+    "Data/Skills/minion.lua",
+    "Data/Skills/other.lua",
+    "Data/Skills/spectre.lua",
+    "Data/Skills/sup_dex.lua",
+    "Data/Skills/sup_int.lua",
+    "Data/Skills/sup_str.lua"
+   ],
+   "sourceSha256": {
+    "Data/Gems.lua": "0de2ede0ec8621da5e19d97b997c9a15606a4588637946b1b0fd6dd81d41fe68",
+    "Data/Skills/act_dex.lua": "4597118ce4fb1a7de9a390312b4fdf7ceaaf74216a2f5f66235db848a8d96dc3",
+    "Data/Skills/act_int.lua": "a6a21ee5313b22973e3a9672f06196ad7b1a3cd94374917e9e64027a597e2b99",
+    "Data/Skills/act_str.lua": "2f6bffbb1734c9a59a6b8af5bdb10904b4cc02bdd54ad870b2116d0b2017cbd6",
+    "Data/Skills/glove.lua": "afa40268cc80b51753cb8b1de2cba79f44abb32cd802aadbe19040994197bab7",
+    "Data/Skills/minion.lua": "5cdac652ebc45ff79e2d1d56906f87ad739b6dd7e1579e74db40a16659bd8310",
+    "Data/Skills/other.lua": "9f4618975b47a338d3f560567dc0c332fbcfc20d2e04e2b4f89a1b0b042da810",
+    "Data/Skills/spectre.lua": "afa6f16ae523614cadf45195b7d90a0e09a4382176215293935a09b8ea9182e7",
+    "Data/Skills/sup_dex.lua": "b20ceb43c89001bc83703284bbca15c54233e3cfaba68fbdccf2d59b1bcabcb2",
+    "Data/Skills/sup_int.lua": "2ba1f6ecfd9e04cfa59cfd40c02ae5fe1fd40d3efd37f562b3b619e64cfd47d6",
+    "Data/Skills/sup_str.lua": "795c1a8138846da7eb6ad8e1852cd3f1dea2c57da4e12b44052d607cf56cf317"
+   },
+   "sha256": "d7c2538184d45473bdd2a5f4b2f811a171c95903376e3a860a42c920eff81218"
+  },
+  "monster_dmg.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:22.722Z",
+   "generator": "node tools/data/refresh.mjs monster",
+   "source": [
+    "Data/Misc.lua"
+   ],
+   "sourceSha256": {
+    "Data/Misc.lua": "4decfde5cd7050681925e18108172b88e3fa6ec5baebaa0d52d40c0f97d032fa"
+   },
+   "sha256": "68d4183580b42b1d8fbdec8f343bb2081b09b5f284f83840b5c92754e0583fe3"
+  },
+  "skill_catalog.json": {
+   "type": "pob",
+   "generatedAt": "2026-11-22T11:39:23.177Z",
+   "generator": "node tools/data/refresh.mjs catalog",
+   "source": [
+    "Data/Gems.lua",
+    "Data/Skills/act_dex.lua",
+    "Data/Skills/act_int.lua",
+    "Data/Skills/act_str.lua",
+    "Data/Skills/glove.lua",
+    "Data/Skills/minion.lua",
+    "Data/Skills/other.lua",
+    "Data/Skills/spectre.lua",
+    "Data/Skills/sup_dex.lua",
+    "Data/Skills/sup_int.lua",
+    "Data/Skills/sup_str.lua"
+   ],
+   "sourceSha256": {
+    "Data/Gems.lua": "0de2ede0ec8621da5e19d97b997c9a15606a4588637946b1b0fd6dd81d41fe68",
+    "Data/Skills/act_dex.lua": "4597118ce4fb1a7de9a390312b4fdf7ceaaf74216a2f5f66235db848a8d96dc3",
+    "Data/Skills/act_int.lua": "a6a21ee5313b22973e3a9672f06196ad7b1a3cd94374917e9e64027a597e2b99",
+    "Data/Skills/act_str.lua": "2f6bffbb1734c9a59a6b8af5bdb10904b4cc02bdd54ad870b2116d0b2017cbd6",
+    "Data/Skills/glove.lua": "afa40268cc80b51753cb8b1de2cba79f44abb32cd802aadbe19040994197bab7",
+    "Data/Skills/minion.lua": "5cdac652ebc45ff79e2d1d56906f87ad739b6dd7e1579e74db40a16659bd8310",
+    "Data/Skills/other.lua": "9f4618975b47a338d3f560567dc0c332fbcfc20d2e04e2b4f89a1b0b042da810",
+    "Data/Skills/spectre.lua": "afa6f16ae523614cadf45195b7d90a0e09a4382176215293935a09b8ea9182e7",
+    "Data/Skills/sup_dex.lua": "b20ceb43c89001bc83703284bbca15c54233e3cfaba68fbdccf2d59b1bcabcb2",
+    "Data/Skills/sup_int.lua": "2ba1f6ecfd9e04cfa59cfd40c02ae5fe1fd40d3efd37f562b3b619e64cfd47d6",
+    "Data/Skills/sup_str.lua": "795c1a8138846da7eb6ad8e1852cd3f1dea2c57da4e12b44052d607cf56cf317"
+   },
+   "sha256": "613c511add449b85f027e7bcf33d5bf424059b4307878528a40a4afef6e8633b"
+  },
+  "trade_stats.json": {
+   "type": "network",
+   "generatedAt": "2026-11-22T11:39:23.949Z",
+   "generator": "node tools/data/refresh.mjs trade",
+   "url": "https://www.pathofexile.com/api/trade/data/stats",
+   "maxAgeDays": 30,
+   "ageSeverity": "fail",
+   "sha256": "2e2bfdf6aa7543a9e8e0f5f65626d6245e69bda870367a92560765d7b7bd6153"
+  },
+  "trade_filters.json": {
+   "type": "network",
+   "generatedAt": "2026-11-22T11:39:24.049Z",
+   "generator": "node tools/data/refresh.mjs trade",
+   "url": "https://www.pathofexile.com/api/trade/data/filters",
+   "maxAgeDays": 30,
+   "ageSeverity": "fail",
+   "sha256": "82c13dd7f7e95483e47f45545f62d95b09b4e55410b4cdb7107b37e6e13e4049"
+  },
+  "rates.json": {
+   "type": "network",
+   "generatedAt": "2026-11-22T11:39:24.400Z",
+   "generator": "node tools/data/refresh.mjs rates",
+   "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Currency",
+   "maxAgeDays": 7,
+   "ageSeverity": "fail",
+   "league": "Covens",
+   "sha256": "a1c4ed079b58818b2dc7852e95af9233782a540f3e0a12ed0724e62acfa5bc17"
+  }
+ }
+}

@@ -1,0 +1,10 @@
+﻿import fs from "node:fs";
+const S = JSON.parse(fs.readFileSync("tools/data/trade_stats.json","utf8")).result;
+const show = (re) => { for (const g of S) for (const e of g.entries) if (re.test(e.text) && /^(explicit|pseudo|implicit)$/.test(g.id)) console.log(g.id, e.id, "|", e.text); };
+show(/increased Lightning Damage$/);
+console.log("--- cast speed");
+show(/increased Cast Speed$/);
+console.log("--- spell damage");
+show(/increased Spell Damage$/);
+console.log("--- all elemental res");
+show(/to all Elemental Resistances$/);

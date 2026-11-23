@@ -1,0 +1,31 @@
+{
+ "pobVersion": "2.68.1",
+ "treeVersion": "3_30",
+ "hashes": {
+  "Data/ModMaster.lua": "74c3ac79a04c045f527f3418e018f7782a895eae87bd10f7168e59145fb1fcae",
+  "Data/ModExplicit.lua": "02baf447f851b13de705107429c790d37f166325a75a853f1595c789c594ebbf",
+  "Data/Bases/amulet.lua": "bf8c86c3cb99540ce85100b66b4b32486740c11d1e4182b904221fd1f36b7f51",
+  "Data/Bases/axe.lua": "4f5f4364ce28f20625cc38a19b94abeb0584d5720386201dac1a8949047d3c2e",
+  "Data/Bases/belt.lua": "0e8ab0ded4057f66c0a116be548644d5f815ff257f92ffdaf2008b592a37db4e",
+  "Data/Bases/body.lua": "7d4fd63952f0cc33385e3e2974378ee08b36b90ebe3e97d25ba60ecd45953afa",
+  "Data/Bases/boots.lua": "b55f9556eb97c877596df1d8d62168b6919e6e4ad07f9855dac69395c8005903",
+  "Data/Bases/bow.lua": "7199ade3db4469a1fd61f082b59cab94e472080bcc40eb330fe8a89d31236014",
+  "Data/Bases/claw.lua": "2f7c9a6802e3ef3c7bc2974f876cb64ba2f17f9a9c763ec903a4aa5fb7170cbe",
+  "Data/Bases/dagger.lua": "fe4224b0bf0c8d1146a2264fc80c4c96763a9b5697b2870ffc031297b86ff7dd",
+  "Data/Bases/fishing.lua": "ce9f30061cd7c14b28fa4b58dc61b73be831cbd8c6d7932e8c02d901b03bece3",
+  "Data/Bases/flask.lua": "903a2aaa598bc74b5c0118ea5af7b29f24fca7342b880db00af3a8783c8322f3",
+  "Data/Bases/gloves.lua": "5d9afe5c074f8af48a959a7d4d71bddbcde9c878f85ec5e215a5579bfd9712f7",
+  "Data/Bases/graft.lua": "f8c3074d3d8b7932d0df81e1cb2df063d6e6384c092f7901c20f2b3330bfc856",
+  "Data/Bases/helmet.lua": "d31a3543a80f6d44fbe3ababe708a3e42ff3dac324681ab83b7d92a98cabc4c8",
+  "Data/Bases/jewel.lua": "326ec8680cf4958ffeedc648726bcc515a1cd40d0beb85097ffb39585432287b",
+  "Data/Bases/mace.lua": "59e04ef4025343784e5e9c865cc9504be0307ec1732c83627f14d283314f36f4",
+  "Data/Bases/quiver.lua": "3139d992a686ebd0a9dac19de4209af41500e199cb37a84bb559a059ac7a382b",
+  "Data/Bases/ring.lua": "f87ccfc34061c4cead002b5f7f025212ee36cfcbbe0452331a1a875114af918d",
+  "Data/Bases/shield.lua": "e461f6cf10e40a550022ffdb62090390d4a6fcdc22712ee0ffd7ee8b6c0600c2",
+  "Data/Bases/staff.lua": "5cd81880587d9ccc0f3b78f628a4304a1086e21f3c7bca24c254f65c65df3f7f",
+  "Data/Bases/sword.lua": "8dd22c160f7b1ed124765cc740e7fa3fac84ba5193a7b9194f4c27497c6cc301",
+  "Data/Bases/tincture.lua": "59518e86d80399ac55804af5d66178ac339bbea3b3d7778d02697c08f64d90d3",
+  "Data/Bases/wand.lua": "163cbda3c73574bd9981953b52af783679e930c66bc865970ced4c08eb7609f0",
+  "Data/Bases/wickerman.lua": "ed965e942aff4c3cd412268068359e022c3ee2726efc3788e56974e89840ad42"
+ }
+}

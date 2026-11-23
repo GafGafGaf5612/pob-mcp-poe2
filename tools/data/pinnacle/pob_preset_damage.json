@@ -1,0 +1,629 @@
+{
+  "meta": {
+    "formula": "round(monsterDamageTable[level] * (mult1 + 0.7*mult2) * uberMult)",
+    "rollRange": 0.7,
+    "source": "PathOfBuilding/src/Data/BossSkills.lua + src/Modules/ConfigOptions.lua:2288-2337; DefaultMonsterStats from 3.30.0d client",
+    "note": "UberDamageMultiplier is applied only when the PoB Uber preset is selected; the 70% less damage taken of Uber arenas is a separate enemy-side DamageTaken modifier and is NOT in these numbers."
+  },
+  "presets": {
+    "Sirus Meteor": {
+      "name": "Sirus Meteor",
+      "damageType": "Spell",
+      "speed": 1500,
+      "perLevel": {
+        "70": {
+          "Physical": {
+            "base": 11679,
+            "uber": 17752
+          }
+        },
+        "75": {
+          "Physical": {
+            "base": 14974,
+            "uber": 22760
+          }
+        },
+        "79": {
+          "Physical": {
+            "base": 18225,
+            "uber": 27702
+          }
+        },
+        "80": {
+          "Physical": {
+            "base": 19137,
+            "uber": 29088
+          }
+        },
+        "83": {
+          "Physical": {
+            "base": 22140,
+            "uber": 33653
+          }
+        },
+        "84": {
+          "Physical": {
+            "base": 23237,
+            "uber": 35320
+          }
+        },
+        "85": {
+          "Physical": {
+            "base": 24386,
+            "uber": 37067
+          }
+        }
+      },
+      "additionalStats": {
+        "uber": {
+          "PhysicalDamageSkillConvertToLightning": 25,
+          "PhysicalDamageSkillConvertToChaos": 25,
+          "PhysicalDamageSkillConvertToFire": 25
+        },
+        "base": {
+          "PhysicalDamageSkillConvertToLightning": 25,
+          "PhysicalDamageSkillConvertToChaos": 25,
+          "PhysicalDamageSkillConvertToFire": 25
+        }
+      }
+    },
+    "Cortex Ground Degen": {
+      "name": "Cortex Ground Degen",
+      "damageType": "DamageOverTime",
+      "speed": 1630,
+      "critChance": 0,
+      "perLevel": {
+        "70": {
+          "Physical": {
+            "base": 2189,
+            "uber": 2189
+          }
+        },
+        "75": {
+          "Physical": {
+            "base": 2807,
+            "uber": 2807
+          }
+        },
+        "79": {
+          "Physical": {
+            "base": 3417,
+            "uber": 3417
+          }
+        },
+        "80": {
+          "Physical": {
+            "base": 3588,
+            "uber": 3588
+          }
+        },
+        "83": {
+          "Physical": {
+            "base": 4151,
+            "uber": 4151
+          }
+        },
+        "84": {
+          "Physical": {
+            "base": 4356,
+            "uber": 4356
+          }
+        },
+        "85": {
+          "Physical": {
+            "base": 4572,
+            "uber": 4572
+          }
+        }
+      }
+    },
+    "Exarch Ball": {
+      "name": "Exarch Ball",
+      "damageType": "Spell",
+      "speed": 1000,
+      "critChance": 0,
+      "perLevel": {
+        "70": {
+          "Fire": {
+            "base": 6186,
+            "uber": 6186
+          }
+        },
+        "75": {
+          "Fire": {
+            "base": 7931,
+            "uber": 7931
+          }
+        },
+        "79": {
+          "Fire": {
+            "base": 9653,
+            "uber": 9653
+          }
+        },
+        "80": {
+          "Fire": {
+            "base": 10136,
+            "uber": 10136
+          }
+        },
+        "83": {
+          "Fire": {
+            "base": 11726,
+            "uber": 11726
+          }
+        },
+        "84": {
+          "Fire": {
+            "base": 12307,
+            "uber": 12307
+          }
+        },
+        "85": {
+          "Fire": {
+            "base": 12916,
+            "uber": 12916
+          }
+        }
+      },
+      "additionalStats": {
+        "uber": {
+          "CannotBeDodged": "flag",
+          "CannotBeBlocked": "flag",
+          "CannotBeSuppressed": "flag"
+        },
+        "base": {
+          "CannotBeDodged": "flag",
+          "CannotBeBlocked": "flag",
+          "CannotBeSuppressed": "flag"
+        }
+      }
+    },
+    "Shaper Ball": {
+      "name": "Shaper Ball",
+      "damageType": "SpellProjectile",
+      "speed": 1400,
+      "perLevel": {
+        "70": {
+          "Cold": {
+            "base": 4836,
+            "uber": 4836
+          }
+        },
+        "75": {
+          "Cold": {
+            "base": 6200,
+            "uber": 6200
+          }
+        },
+        "79": {
+          "Cold": {
+            "base": 7546,
+            "uber": 7546
+          }
+        },
+        "80": {
+          "Cold": {
+            "base": 7924,
+            "uber": 7924
+          }
+        },
+        "83": {
+          "Cold": {
+            "base": 9167,
+            "uber": 9167
+          }
+        },
+        "84": {
+          "Cold": {
+            "base": 9622,
+            "uber": 9622
+          }
+        },
+        "85": {
+          "Cold": {
+            "base": 10097,
+            "uber": 10097
+          }
+        }
+      },
+      "damagePenetrations": {
+        "ColdPen": 25
+      },
+      "uberDamagePenetrations": {
+        "ColdPen": 40
+      }
+    },
+    "Atziri Flameblast": {
+      "name": "Atziri Flameblast",
+      "damageType": "Spell",
+      "speed": 25000,
+      "perLevel": {
+        "70": {
+          "Fire": {
+            "base": 28908,
+            "uber": 28908
+          }
+        },
+        "75": {
+          "Fire": {
+            "base": 37064,
+            "uber": 37064
+          }
+        },
+        "79": {
+          "Fire": {
+            "base": 45110,
+            "uber": 45110
+          }
+        },
+        "80": {
+          "Fire": {
+            "base": 47367,
+            "uber": 47367
+          }
+        },
+        "83": {
+          "Fire": {
+            "base": 54800,
+            "uber": 54800
+          }
+        },
+        "84": {
+          "Fire": {
+            "base": 57515,
+            "uber": 57515
+          }
+        },
+        "85": {
+          "Fire": {
+            "base": 60359,
+            "uber": 60359
+          }
+        }
+      },
+      "damagePenetrations": {
+        "FirePen": 8
+      },
+      "uberDamagePenetrations": {
+        "FirePen": 10
+      }
+    },
+    "Maven Fireball": {
+      "name": "Maven Fireball",
+      "damageType": "SpellProjectile",
+      "speed": 3000,
+      "perLevel": {
+        "70": {
+          "Fire": {
+            "base": 6207,
+            "uber": 12584
+          }
+        },
+        "75": {
+          "Fire": {
+            "base": 7959,
+            "uber": 16136
+          }
+        },
+        "79": {
+          "Fire": {
+            "base": 9687,
+            "uber": 19639
+          }
+        },
+        "80": {
+          "Fire": {
+            "base": 10171,
+            "uber": 20620
+          }
+        },
+        "83": {
+          "Fire": {
+            "base": 11767,
+            "uber": 23856
+          }
+        },
+        "84": {
+          "Fire": {
+            "base": 12350,
+            "uber": 25037
+          }
+        },
+        "85": {
+          "Fire": {
+            "base": 12961,
+            "uber": 26276
+          }
+        }
+      },
+      "damagePenetrations": {
+        "FirePen": ""
+      },
+      "uberDamagePenetrations": {
+        "FirePen": 30
+      }
+    },
+    "Shaper Beam": {
+      "name": "Shaper Beam",
+      "damageType": "DamageOverTime",
+      "speed": 1000,
+      "critChance": 0,
+      "perLevel": {
+        "70": {
+          "Fire": {
+            "base": 4602,
+            "uber": 4602
+          },
+          "Lightning": {
+            "base": 5200,
+            "uber": 5200
+          },
+          "Cold": {
+            "base": 3773,
+            "uber": 3773
+          }
+        },
+        "75": {
+          "Fire": {
+            "base": 5900,
+            "uber": 5900
+          },
+          "Lightning": {
+            "base": 6667,
+            "uber": 6667
+          },
+          "Cold": {
+            "base": 4838,
+            "uber": 4838
+          }
+        },
+        "79": {
+          "Fire": {
+            "base": 7181,
+            "uber": 7181
+          },
+          "Lightning": {
+            "base": 8114,
+            "uber": 8114
+          },
+          "Cold": {
+            "base": 5888,
+            "uber": 5888
+          }
+        },
+        "80": {
+          "Fire": {
+            "base": 7540,
+            "uber": 7540
+          },
+          "Lightning": {
+            "base": 8520,
+            "uber": 8520
+          },
+          "Cold": {
+            "base": 6183,
+            "uber": 6183
+          }
+        },
+        "83": {
+          "Fire": {
+            "base": 8723,
+            "uber": 8723
+          },
+          "Lightning": {
+            "base": 9857,
+            "uber": 9857
+          },
+          "Cold": {
+            "base": 7153,
+            "uber": 7153
+          }
+        },
+        "84": {
+          "Fire": {
+            "base": 9155,
+            "uber": 9155
+          },
+          "Lightning": {
+            "base": 10345,
+            "uber": 10345
+          },
+          "Cold": {
+            "base": 7508,
+            "uber": 7508
+          }
+        },
+        "85": {
+          "Fire": {
+            "base": 9608,
+            "uber": 9608
+          },
+          "Lightning": {
+            "base": 10857,
+            "uber": 10857
+          },
+          "Cold": {
+            "base": 7879,
+            "uber": 7879
+          }
+        }
+      }
+    },
+    "Maven Memory Game": {
+      "name": "Maven Memory Game",
+      "damageType": "Spell",
+      "speed": 7500,
+      "perLevel": {
+        "70": {
+          "Physical": {
+            "base": 10806,
+            "uber": 10899
+          }
+        },
+        "75": {
+          "Physical": {
+            "base": 13855,
+            "uber": 13974
+          }
+        },
+        "79": {
+          "Physical": {
+            "base": 16863,
+            "uber": 17008
+          }
+        },
+        "80": {
+          "Physical": {
+            "base": 17706,
+            "uber": 17859
+          }
+        },
+        "83": {
+          "Physical": {
+            "base": 20485,
+            "uber": 20662
+          }
+        },
+        "84": {
+          "Physical": {
+            "base": 21500,
+            "uber": 21685
+          }
+        },
+        "85": {
+          "Physical": {
+            "base": 22563,
+            "uber": 22758
+          }
+        }
+      },
+      "additionalStats": {
+        "uber": {
+          "CannotBeDodged": "flag",
+          "CannotBeSuppressed": "flag",
+          "PhysicalDamageSkillConvertToFire": 100,
+          "PhysicalDamageSkillConvertToLightning": 100,
+          "PhysicalDamageSkillConvertToCold": 100,
+          "CannotBeBlocked": "flag"
+        },
+        "base": {
+          "CannotBeDodged": "flag",
+          "CannotBeSuppressed": "flag",
+          "PhysicalDamageSkillConvertToFire": 100,
+          "PhysicalDamageSkillConvertToLightning": 100,
+          "PhysicalDamageSkillConvertToCold": 100,
+          "CannotBeBlocked": "flag"
+        }
+      }
+    },
+    "Shaper Slam": {
+      "name": "Shaper Slam",
+      "damageType": "Melee",
+      "speed": 3510,
+      "uberSpeed": 1755,
+      "critChance": 0,
+      "perLevel": {
+        "70": {
+          "Physical": {
+            "base": 5122,
+            "uber": 8537
+          }
+        },
+        "75": {
+          "Physical": {
+            "base": 6567,
+            "uber": 10945
+          }
+        },
+        "79": {
+          "Physical": {
+            "base": 7993,
+            "uber": 13322
+          }
+        },
+        "80": {
+          "Physical": {
+            "base": 8393,
+            "uber": 13988
+          }
+        },
+        "83": {
+          "Physical": {
+            "base": 9710,
+            "uber": 16183
+          }
+        },
+        "84": {
+          "Physical": {
+            "base": 10191,
+            "uber": 16985
+          }
+        },
+        "85": {
+          "Physical": {
+            "base": 10695,
+            "uber": 17825
+          }
+        }
+      },
+      "additionalStats": {
+        "uber": {
+          "CannotBeDodged": "flag",
+          "CannotBeEvaded": "flag",
+          "CannotBeBlocked": "flag",
+          "CannotBeSuppressed": "flag"
+        }
+      }
+    },
+    "Eater Beam": {
+      "name": "Eater Beam",
+      "damageType": "Spell",
+      "speed": 2500,
+      "perLevel": {
+        "70": {
+          "Lightning": {
+            "base": 5095,
+            "uber": 5095
+          }
+        },
+        "75": {
+          "Lightning": {
+            "base": 6532,
+            "uber": 6532
+          }
+        },
+        "79": {
+          "Lightning": {
+            "base": 7950,
+            "uber": 7950
+          }
+        },
+        "80": {
+          "Lightning": {
+            "base": 8348,
+            "uber": 8348
+          }
+        },
+        "83": {
+          "Lightning": {
+            "base": 9658,
+            "uber": 9658
+          }
+        },
+        "84": {
+          "Lightning": {
+            "base": 10136,
+            "uber": 10136
+          }
+        },
+        "85": {
+          "Lightning": {
+            "base": 10637,
+            "uber": 10637
+          }
+        }
+      }
+    }
+  }
+}

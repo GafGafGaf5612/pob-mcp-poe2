@@ -1,0 +1,12 @@
+﻿import fs from "node:fs";
+const R = fs.readFileSync("E:/pob-mcp/PathOfBuilding/src/Data/Uniques/ring.lua","utf8");
+const i = R.indexOf("Original Sin");
+console.log(R.slice(i-100, i+700));
+console.log("=== amulet 1329 context");
+const A = fs.readFileSync("E:/pob-mcp/PathOfBuilding/src/Data/Uniques/amulet.lua","utf8").split("\n");
+console.log(A.slice(1315,1340).join("\n"));
+console.log("=== amulet 1281 context");
+console.log(A.slice(1270,1295).join("\n"));
+console.log("=== body 902 context");
+const B = fs.readFileSync("E:/pob-mcp/PathOfBuilding/src/Data/Uniques/body.lua","utf8").split("\n");
+console.log(B.slice(890,910).join("\n"));

@@ -1,0 +1,1554 @@
+[
+{
+"t": "boss",
+"name": "Hillock",
+"act": 1
+},
+{
+"t": "town",
+"act": 1
+},
+{
+"t": "zone",
+"id": "1_1_2",
+"name": "The Coast",
+"act": 1,
+"lvl": 2,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_3",
+"name": "The Mud Flats",
+"act": 1,
+"lvl": 4,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_4_1",
+"name": "The Submerged Passage",
+"act": 1,
+"lvl": 5,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_4_0",
+"name": "The Flooded Depths",
+"act": 1,
+"lvl": 6,
+"first": true
+},
+{
+"t": "boss",
+"name": "The Dweller of the Deep",
+"act": 1
+},
+{
+"t": "zone",
+"id": "1_1_4_1",
+"name": "The Submerged Passage",
+"act": 1,
+"lvl": 5,
+"first": false
+},
+{
+"t": "zone",
+"id": "1_1_5",
+"name": "The Ledge",
+"act": 1,
+"lvl": 6,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_6",
+"name": "The Climb",
+"act": 1,
+"lvl": 7,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_7_1",
+"name": "The Lower Prison",
+"act": 1,
+"lvl": 8,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_7_2",
+"name": "The Upper Prison",
+"act": 1,
+"lvl": 9,
+"first": true
+},
+{
+"t": "boss",
+"name": "Brutus, Lord Incarcerator",
+"act": 1
+},
+{
+"t": "zone",
+"id": "1_1_9",
+"name": "The Ship Graveyard",
+"act": 1,
+"lvl": 11,
+"first": true
+},
+{
+"t": "boss",
+"name": "Captain Fairgraves",
+"act": 1
+},
+{
+"t": "zone",
+"id": "1_1_11_1",
+"name": "The Cavern of Wrath",
+"act": 1,
+"lvl": 12,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_1_11_2",
+"name": "The Cavern of Anger",
+"act": 1,
+"lvl": 13,
+"first": true
+},
+{
+"t": "boss",
+"name": "Merveil, the Siren",
+"act": 1
+},
+{
+"t": "zone",
+"id": "1_2_1",
+"name": "The Southern Forest",
+"act": 2,
+"lvl": 13,
+"first": true
+},
+{
+"t": "town",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_2",
+"name": "The Old Fields",
+"act": 2,
+"lvl": 14,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_3",
+"name": "The Crossroads",
+"act": 2,
+"lvl": 15,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_6_1",
+"name": "The Chamber of Sins Level 1",
+"act": 2,
+"lvl": 15,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_6_2",
+"name": "The Chamber of Sins Level 2",
+"act": 2,
+"lvl": 16,
+"first": true
+},
+{
+"t": "boss",
+"name": "Fidelitas, the Mourning",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_15",
+"name": "The Fellshrine Ruins",
+"act": 2,
+"lvl": 16,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_5_1",
+"name": "The Crypt Level 1",
+"act": 2,
+"lvl": 17,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_5_2",
+"name": "The Crypt Level 2",
+"act": 2,
+"lvl": 18,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_7",
+"name": "The Riverways",
+"act": 2,
+"lvl": 15,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_9",
+"name": "The Western Forest",
+"act": 2,
+"lvl": 17,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_10",
+"name": "The Weaver's Chambers",
+"act": 2,
+"lvl": 18,
+"first": true
+},
+{
+"t": "boss",
+"name": "The Weaver",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_4",
+"name": "The Broken Bridge",
+"act": 2,
+"lvl": 16,
+"first": true
+},
+{
+"t": "boss",
+"name": "Kraityn, Scarbearer",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_12",
+"name": "The Wetlands",
+"act": 2,
+"lvl": 19,
+"first": true
+},
+{
+"t": "boss",
+"name": "Oak, Skullbreaker",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Alira Darktongue",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Captain Arteri",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_11",
+"name": "The Vaal Ruins",
+"act": 2,
+"lvl": 20,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_4",
+"name": "The Broken Bridge",
+"act": 2,
+"lvl": 16,
+"first": false
+},
+{
+"t": "boss",
+"name": "Kraityn, Scarbearer",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_12",
+"name": "The Wetlands",
+"act": 2,
+"lvl": 19,
+"first": false
+},
+{
+"t": "boss",
+"name": "Oak, Skullbreaker",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Alira Darktongue",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Captain Arteri",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_11",
+"name": "The Vaal Ruins",
+"act": 2,
+"lvl": 20,
+"first": false
+},
+{
+"t": "zone",
+"id": "1_2_12",
+"name": "The Wetlands",
+"act": 2,
+"lvl": 19,
+"first": false
+},
+{
+"t": "boss",
+"name": "Oak, Skullbreaker",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Alira Darktongue",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Captain Arteri",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_4",
+"name": "The Broken Bridge",
+"act": 2,
+"lvl": 16,
+"first": false
+},
+{
+"t": "boss",
+"name": "Kraityn, Scarbearer",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_11",
+"name": "The Vaal Ruins",
+"act": 2,
+"lvl": 20,
+"first": false
+},
+{
+"t": "zone",
+"id": "1_2_4",
+"name": "The Broken Bridge",
+"act": 2,
+"lvl": 16,
+"first": false
+},
+{
+"t": "boss",
+"name": "Kraityn, Scarbearer",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Alira Darktongue",
+"act": 2
+},
+{
+"t": "boss",
+"name": "Captain Arteri",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_12",
+"name": "The Wetlands",
+"act": 2,
+"lvl": 19,
+"first": false
+},
+{
+"t": "boss",
+"name": "Oak, Skullbreaker",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_2_11",
+"name": "The Vaal Ruins",
+"act": 2,
+"lvl": 20,
+"first": false
+},
+{
+"t": "zone",
+"id": "1_2_8",
+"name": "The Northern Forest",
+"act": 2,
+"lvl": 21,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_14_2",
+"name": "The Caverns",
+"act": 2,
+"lvl": 22,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_2_14_3",
+"name": "The Ancient Pyramid",
+"act": 2,
+"lvl": 23,
+"first": true
+},
+{
+"t": "boss",
+"name": "Vaal Oversoul",
+"act": 2
+},
+{
+"t": "zone",
+"id": "1_3_1",
+"name": "The City of Sarn",
+"act": 3,
+"lvl": 23,
+"first": true
+},
+{
+"t": "town",
+"act": 3
+},
+{
+"t": "zone",
+"id": "1_3_2",
+"name": "The Slums",
+"act": 3,
+"lvl": 24,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_3_1",
+"name": "The Crematorium",
+"act": 3,
+"lvl": 25,
+"first": true
+},
+{
+"t": "boss",
+"name": "Piety",
+"act": 3
+},
+{
+"t": "zone",
+"id": "1_3_2",
+"name": "The Slums",
+"act": 3,
+"lvl": 24,
+"first": false
+},
+{
+"t": "zone",
+"id": "1_3_10_1",
+"name": "The Sewers",
+"act": 3,
+"lvl": 26,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_5",
+"name": "The Marketplace",
+"act": 3,
+"lvl": 26,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_7",
+"name": "The Battlefront",
+"act": 3,
+"lvl": 27,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_8_1",
+"name": "The Solaris Temple Level 1",
+"act": 3,
+"lvl": 27,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_8_2",
+"name": "The Solaris Temple Level 2",
+"act": 3,
+"lvl": 28,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_9",
+"name": "The Docks",
+"act": 3,
+"lvl": 29,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_13",
+"name": "The Ebony Barracks",
+"act": 3,
+"lvl": 29,
+"first": true
+},
+{
+"t": "boss",
+"name": "General Gravicius",
+"act": 3
+},
+{
+"t": "zone",
+"id": "1_3_14_1",
+"name": "The Lunaris Temple Level 1",
+"act": 3,
+"lvl": 29,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_14_2",
+"name": "The Lunaris Temple Level 2",
+"act": 3,
+"lvl": 30,
+"first": true
+},
+{
+"t": "boss",
+"name": "Piety",
+"act": 3
+},
+{
+"t": "zone",
+"id": "1_3_15",
+"name": "The Imperial Gardens",
+"act": 3,
+"lvl": 30,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_17_1",
+"name": "The Library",
+"act": 3,
+"lvl": 30,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_17_2",
+"name": "The Archives",
+"act": 3,
+"lvl": 31,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_18_1",
+"name": "The Sceptre of God",
+"act": 3,
+"lvl": 32,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_3_18_2",
+"name": "The Upper Sceptre of God",
+"act": 3,
+"lvl": 33,
+"first": true
+},
+{
+"t": "boss",
+"name": "Dominus, High Templar",
+"act": 3
+},
+{
+"t": "zone",
+"id": "1_4_1",
+"name": "The Aqueduct",
+"act": 4,
+"lvl": 33,
+"first": true
+},
+{
+"t": "town",
+"act": 4
+},
+{
+"t": "zone",
+"id": "1_4_2",
+"name": "The Dried Lake",
+"act": 4,
+"lvl": 34,
+"first": true
+},
+{
+"t": "boss",
+"name": "Voll, Emperor of Purity",
+"act": 4
+},
+{
+"t": "zone",
+"id": "1_4_3_1",
+"name": "The Mines Level 1",
+"act": 4,
+"lvl": 34,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_3_2",
+"name": "The Mines Level 2",
+"act": 4,
+"lvl": 35,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_3_3",
+"name": "The Crystal Veins",
+"act": 4,
+"lvl": 36,
+"first": true
+},
+{
+"t": "zone",
+"id": "Labyrinth_Airlock",
+"name": "Aspirants' Plaza",
+"act": 4,
+"lvl": 33,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_5_1",
+"name": "Daresso's Dream",
+"act": 4,
+"lvl": 37,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_5_2",
+"name": "The Grand Arena",
+"act": 4,
+"lvl": 38,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_4_1",
+"name": "Kaom's Dream",
+"act": 4,
+"lvl": 37,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_4_3",
+"name": "Kaom's Stronghold",
+"act": 4,
+"lvl": 38,
+"first": true
+},
+{
+"t": "boss",
+"name": "King Kaom",
+"act": 4
+},
+{
+"t": "boss",
+"name": "Daresso, King of Swords",
+"act": 4
+},
+{
+"t": "zone",
+"id": "1_4_6_1",
+"name": "The Belly of the Beast Level 1",
+"act": 4,
+"lvl": 38,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_4_6_2",
+"name": "The Belly of the Beast Level 2",
+"act": 4,
+"lvl": 39,
+"first": true
+},
+{
+"t": "boss",
+"name": "Piety, the Abomination",
+"act": 4
+},
+{
+"t": "zone",
+"id": "1_4_6_3",
+"name": "The Harvest",
+"act": 4,
+"lvl": 40,
+"first": true
+},
+{
+"t": "boss",
+"name": "Doedre Darktongue",
+"act": 4
+},
+{
+"t": "boss",
+"name": "Maligaro, The Inquisitor",
+"act": 4
+},
+{
+"t": "boss",
+"name": "Shavronne of Umbra",
+"act": 4
+},
+{
+"t": "boss",
+"name": "Malachai, The Nightmare",
+"act": 4
+},
+{
+"t": "zone",
+"id": "1_4_7",
+"name": "The Ascent",
+"act": 4,
+"lvl": 40,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_1",
+"name": "The Slave Pens",
+"act": 5,
+"lvl": 41,
+"first": true
+},
+{
+"t": "boss",
+"name": "Overseer Krow",
+"act": 5
+},
+{
+"t": "town",
+"act": 5
+},
+{
+"t": "zone",
+"id": "1_5_2",
+"name": "The Control Blocks",
+"act": 5,
+"lvl": 41,
+"first": true
+},
+{
+"t": "boss",
+"name": "Justicar Casticus",
+"act": 5
+},
+{
+"t": "zone",
+"id": "1_5_3",
+"name": "Oriath Square",
+"act": 5,
+"lvl": 42,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_4",
+"name": "The Templar Courts",
+"act": 5,
+"lvl": 42,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_5",
+"name": "The Chamber of Innocence",
+"act": 5,
+"lvl": 43,
+"first": true
+},
+{
+"t": "boss",
+"name": "High Templar Avarius",
+"act": 5
+},
+{
+"t": "zone",
+"id": "1_5_4b",
+"name": "The Torched Courts",
+"act": 5,
+"lvl": 44,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_3b",
+"name": "The Ruined Square",
+"act": 5,
+"lvl": 44,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_6",
+"name": "The Ossuary",
+"act": 5,
+"lvl": 44,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_7",
+"name": "The Reliquary",
+"act": 5,
+"lvl": 44,
+"first": true
+},
+{
+"t": "zone",
+"id": "1_5_8",
+"name": "The Cathedral Rooftop",
+"act": 5,
+"lvl": 45,
+"first": true
+},
+{
+"t": "boss",
+"name": "Kitava, the Insatiable",
+"act": 5
+},
+{
+"t": "town",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_1",
+"name": "The Twilight Strand",
+"act": 6,
+"lvl": 45,
+"first": true
+},
+{
+"t": "boss",
+"name": "Everything",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_2",
+"name": "The Coast",
+"act": 6,
+"lvl": 45,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_4",
+"name": "The Mud Flats",
+"act": 6,
+"lvl": 46,
+"first": true
+},
+{
+"t": "boss",
+"name": "The Dishonoured Queen",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_5",
+"name": "The Karui Fortress",
+"act": 6,
+"lvl": 46,
+"first": true
+},
+{
+"t": "boss",
+"name": "Tukohama, Karui God of War",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_6",
+"name": "The Ridge",
+"act": 6,
+"lvl": 46,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_7_1",
+"name": "The Lower Prison",
+"act": 6,
+"lvl": 47,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_7_2",
+"name": "Shavronne's Tower",
+"act": 6,
+"lvl": 47,
+"first": true
+},
+{
+"t": "boss",
+"name": "Shavronne the Returned",
+"act": 6
+},
+{
+"t": "boss",
+"name": "Reassembled Brutus",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_8",
+"name": "Prisoner's Gate",
+"act": 6,
+"lvl": 47,
+"first": true
+},
+{
+"t": "boss",
+"name": "Abberath, the Cloven One",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_9",
+"name": "The Western Forest",
+"act": 6,
+"lvl": 48,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_10",
+"name": "The Riverways",
+"act": 6,
+"lvl": 48,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_11",
+"name": "The Wetlands",
+"act": 6,
+"lvl": 48,
+"first": true
+},
+{
+"t": "boss",
+"name": "Ryslatha, the Puppet Mistress",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_6_12",
+"name": "The Southern Forest",
+"act": 6,
+"lvl": 49,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_13",
+"name": "The Cavern of Anger",
+"act": 6,
+"lvl": 49,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_14",
+"name": "The Beacon",
+"act": 6,
+"lvl": 49,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_6_15",
+"name": "The Brine King's Reef",
+"act": 6,
+"lvl": 50,
+"first": true
+},
+{
+"t": "boss",
+"name": "Tsoagoth, The Brine King",
+"act": 6
+},
+{
+"t": "zone",
+"id": "2_7_1",
+"name": "The Broken Bridge",
+"act": 7,
+"lvl": 50,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_2",
+"name": "The Crossroads",
+"act": 7,
+"lvl": 51,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_3",
+"name": "The Fellshrine Ruins",
+"act": 7,
+"lvl": 51,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_4",
+"name": "The Crypt",
+"act": 7,
+"lvl": 51,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_5_1",
+"name": "The Chamber of Sins Level 1",
+"act": 7,
+"lvl": 52,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_5_map",
+"name": "Maligaro's Sanctum",
+"act": 7,
+"lvl": 52,
+"first": true
+},
+{
+"t": "boss",
+"name": "Maligaro, the Artist",
+"act": 7
+},
+{
+"t": "zone",
+"id": "2_7_5_2",
+"name": "The Chamber of Sins Level 2",
+"act": 7,
+"lvl": 52,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_6",
+"name": "The Den",
+"act": 7,
+"lvl": 53,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_7",
+"name": "The Ashen Fields",
+"act": 7,
+"lvl": 53,
+"first": true
+},
+{
+"t": "boss",
+"name": "Greust, Lord of the Forest",
+"act": 7
+},
+{
+"t": "zone",
+"id": "2_7_8",
+"name": "The Northern Forest",
+"act": 7,
+"lvl": 53,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_10",
+"name": "The Causeway",
+"act": 7,
+"lvl": 54,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_11",
+"name": "The Vaal City",
+"act": 7,
+"lvl": 54,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_9",
+"name": "The Dread Thicket",
+"act": 7,
+"lvl": 53,
+"first": true
+},
+{
+"t": "boss",
+"name": "Gruthkul, Mother of Despair",
+"act": 7
+},
+{
+"t": "zone",
+"id": "2_7_12_1",
+"name": "The Temple of Decay Level 1",
+"act": 7,
+"lvl": 54,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_7_12_2",
+"name": "The Temple of Decay Level 2",
+"act": 7,
+"lvl": 55,
+"first": true
+},
+{
+"t": "boss",
+"name": "Arakaali, Spinner of Shadows",
+"act": 7
+},
+{
+"t": "zone",
+"id": "2_8_1",
+"name": "The Sarn Ramparts",
+"act": 8,
+"lvl": 55,
+"first": true
+},
+{
+"t": "town",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_2_1",
+"name": "The Toxic Conduits",
+"act": 8,
+"lvl": 56,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_2_2",
+"name": "Doedre's Cesspool",
+"act": 8,
+"lvl": 56,
+"first": true
+},
+{
+"t": "boss",
+"name": "Doedre the Vile",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_8",
+"name": "The Quay",
+"act": 8,
+"lvl": 57,
+"first": true
+},
+{
+"t": "boss",
+"name": "Tolman",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_9",
+"name": "The Grain Gate",
+"act": 8,
+"lvl": 57,
+"first": true
+},
+{
+"t": "boss",
+"name": "Gemling Legionnaires",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_10",
+"name": "The Imperial Fields",
+"act": 8,
+"lvl": 58,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_12_1",
+"name": "The Solaris Temple Level 1",
+"act": 8,
+"lvl": 59,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_12_2",
+"name": "The Solaris Temple Level 2",
+"act": 8,
+"lvl": 59,
+"first": true
+},
+{
+"t": "boss",
+"name": "Dawn, Harbinger of Solaris",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_11",
+"name": "The Solaris Concourse",
+"act": 8,
+"lvl": 58,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_13",
+"name": "The Harbour Bridge",
+"act": 8,
+"lvl": 60,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_6",
+"name": "The Lunaris Concourse",
+"act": 8,
+"lvl": 58,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_7_1_",
+"name": "The Lunaris Temple Level 1",
+"act": 8,
+"lvl": 59,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_7_2",
+"name": "The Lunaris Temple Level 2",
+"act": 8,
+"lvl": 59,
+"first": true
+},
+{
+"t": "boss",
+"name": "Dusk, Harbinger of Lunaris",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_13",
+"name": "The Harbour Bridge",
+"act": 8,
+"lvl": 60,
+"first": false
+},
+{
+"t": "boss",
+"name": "Lunaris, Eternal Moon",
+"act": 8
+},
+{
+"t": "boss",
+"name": "Solaris, Eternal Sun",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_9_1",
+"name": "The Blood Aqueduct",
+"act": 8,
+"lvl": 61,
+"first": true
+},
+{
+"t": "town",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_8_5",
+"name": "The Bath House",
+"act": 8,
+"lvl": 57,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_8_4",
+"name": "The High Gardens",
+"act": 8,
+"lvl": 58,
+"first": true
+},
+{
+"t": "boss",
+"name": "Yugul, Reflection of Terror",
+"act": 8
+},
+{
+"t": "zone",
+"id": "2_9_2",
+"name": "The Descent",
+"act": 9,
+"lvl": 61,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_9_3",
+"name": "The Vastiri Desert",
+"act": 9,
+"lvl": 61,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_9_5",
+"name": "The Foothills",
+"act": 9,
+"lvl": 62,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_9_6",
+"name": "The Boiling Lake",
+"act": 9,
+"lvl": 62,
+"first": true
+},
+{
+"t": "boss",
+"name": "The Basilisk",
+"act": 9
+},
+{
+"t": "zone",
+"id": "2_9_4",
+"name": "The Oasis",
+"act": 9,
+"lvl": 61,
+"first": true
+},
+{
+"t": "boss",
+"name": "Shakari, Queen of the Sands",
+"act": 9
+},
+{
+"t": "zone",
+"id": "2_9_7",
+"name": "The Tunnel",
+"act": 9,
+"lvl": 62,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_9_8",
+"name": "The Quarry",
+"act": 9,
+"lvl": 63,
+"first": true
+},
+{
+"t": "boss",
+"name": "Garukhan, Queen of the Winds",
+"act": 9
+},
+{
+"t": "zone",
+"id": "2_9_9",
+"name": "The Refinery",
+"act": 9,
+"lvl": 63,
+"first": true
+},
+{
+"t": "boss",
+"name": "General Adus",
+"act": 9
+},
+{
+"t": "zone",
+"id": "2_9_10_1",
+"name": "The Belly of the Beast",
+"act": 9,
+"lvl": 63,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_9_10_2",
+"name": "The Rotting Core",
+"act": 9,
+"lvl": 64,
+"first": true
+},
+{
+"t": "boss",
+"name": "Doedre, Darksoul",
+"act": 9
+},
+{
+"t": "boss",
+"name": "Maligaro, The Broken",
+"act": 9
+},
+{
+"t": "boss",
+"name": "Shavronne, Unbound",
+"act": 9
+},
+{
+"t": "boss",
+"name": "The Depraved Trinity",
+"act": 9
+},
+{
+"t": "zone",
+"id": "2_10_1",
+"name": "The Cathedral Rooftop",
+"act": 10,
+"lvl": 64,
+"first": true
+},
+{
+"t": "boss",
+"name": "Plaguewing",
+"act": 10
+},
+{
+"t": "zone",
+"id": "2_10_2",
+"name": "The Ravaged Square",
+"act": 10,
+"lvl": 64,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_10_7",
+"name": "The Control Blocks",
+"act": 10,
+"lvl": 66,
+"first": true
+},
+{
+"t": "boss",
+"name": "Vilenta",
+"act": 10
+},
+{
+"t": "zone",
+"id": "2_10_3",
+"name": "The Torched Courts",
+"act": 10,
+"lvl": 65,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_10_4",
+"name": "The Desecrated Chambers",
+"act": 10,
+"lvl": 65,
+"first": true
+},
+{
+"t": "boss",
+"name": "Avarius, Reassembled",
+"act": 10
+},
+{
+"t": "zone",
+"id": "2_10_5",
+"name": "The Canals",
+"act": 10,
+"lvl": 66,
+"first": true
+},
+{
+"t": "zone",
+"id": "2_10_6",
+"name": "The Feeding Trough",
+"act": 10,
+"lvl": 67,
+"first": true
+},
+{
+"t": "boss",
+"name": "Kitava, the Insatiable",
+"act": 10
+},
+{
+"t": "town",
+"act": 10
+},
+{
+"t": "town",
+"act": 10
+}
+]

@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+coverage/
+builds/
+.poe-session.env
+.mcp.json
+*.log
+__MACOSX/
+.superpowers/

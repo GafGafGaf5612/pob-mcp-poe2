@@ -1,0 +1,10 @@
+﻿import fs from "node:fs";
+const t = fs.readFileSync("E:/pob-mcp/PathOfBuilding/src/Data/Skills/act_int.lua","utf8");
+const i = t.indexOf('skills["HeraldOfThunder"]');
+const seg = t.slice(i, i+6000);
+const lines = seg.split("\n");
+for (const l of lines) if (/quality|bolt_frequency|repeatFrequency|base_skill_effect_duration|cooldown|manaReservation/.test(l)) console.log(l.trim());
+console.log("--- item in xml ---");
+const x = fs.readFileSync("E:/pobmcp/builds/2026-11-21_minipigi2-60k-8m/minipigi2-hot-storm-noflask.xml","utf8");
+const m = x.match(/Storm Secret[\s\S]{0,900}?<\/Item>/);
+console.log(m ? m[0].replace(/<[^>]+>/g," | ").slice(0,600) : "not found");
