@@ -7,6 +7,8 @@ import { resolvePoE2Layout } from "./pob2Environment.js";
 interface PoBLayout {
   kind: "checkout" | "macos-app" | "poe2-release" | "poe2-checkout";
   game: "poe1" | "poe2";
+  /** Base directory for env vars (PoB2 root, or the PoE1 checkout base). */
+  root?: string;
   /** The repo-owned bridge entry for PoE2, or the PoE1 HeadlessWrapper. */
   wrapper?: string;
   /** Directory holding HeadlessWrapper.lua; the cwd for the Lua process. */
@@ -113,6 +115,7 @@ export const resolveConfiguredPoBLayout = (): PoBLayout => {
     return {
       kind: layout.kind === "release" ? "poe2-release" : "poe2-checkout",
       game: "poe2",
+      root: layout.root,
       wrapper: layout.wrapper,
       src: layout.src,
       luaPath: layout.luaPath,
@@ -120,7 +123,7 @@ export const resolveConfiguredPoBLayout = (): PoBLayout => {
     };
   }
   const layout = resolvePoBLayout(process.env.POB_PATH || process.env.POB_FORK_PATH);
-  return { ...layout, game: "poe1" };
+  return { ...layout, game: "poe1", root: stripSrc(layout.src) };
 };
 
 /** Where the installed PoB actually writes builds. */
