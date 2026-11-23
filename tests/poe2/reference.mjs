@@ -84,6 +84,7 @@ try {
   assert.ok(stats.TotalEHP > 0, `TotalEHP: ${stats.TotalEHP}`);
   assert.ok(stats.Spirit > 0, `Spirit: ${stats.Spirit}`);
   assert.ok(Number.isFinite(stats.DeflectChance), `DeflectChance: ${stats.DeflectChance}`);
+  assert.equal(stats._meta?.treeVersion, "0_5");
   const defaults = await client.getStats();
   assert.ok("Spirit" in defaults, "default getStats must include Spirit");
   assert.ok("DeflectChance" in defaults, "default getStats must include DeflectChance");

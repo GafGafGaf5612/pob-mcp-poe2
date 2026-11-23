@@ -38,6 +38,9 @@ try {
   if (stats.Life !== 65 || stats.Mana !== 50 || stats.Spirit !== 100) {
     throw new Error(`unexpected level-1 stats: ${JSON.stringify(stats)}`);
   }
+  if (stats._meta?.treeVersion !== "0_5") {
+    throw new Error(`stats meta must report tree 0_5: ${JSON.stringify(stats._meta)}`);
+  }
   await client.newBuild({ className: "Witch", ascendancy: "Infernalist" });
   const info = await client.getBuildInfo();
   if (info.className !== "Witch" || info.ascendClassName !== "Infernalist") {

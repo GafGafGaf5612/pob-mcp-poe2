@@ -313,8 +313,9 @@ function M.export_stats(fields)
     end
   end
   result._meta = result._meta or {}
-  if build and build.targetVersion then
-    result._meta.treeVersion = tostring(build.targetVersion)
+  local treeVersion = build and ((build.spec and build.spec.treeVersion) or build.targetVersion)
+  if treeVersion then
+    result._meta.treeVersion = tostring(treeVersion)
   end
   if build and build.characterLevel then
     result._meta.level = tonumber(build.characterLevel)
