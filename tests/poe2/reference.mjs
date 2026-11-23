@@ -61,6 +61,7 @@ try {
   assert.equal(info.className, "Mercenary");
   assert.equal(info.ascendClassName, "Gemling Legionnaire");
   assert.equal(info.level, 93);
+  assert.equal(info.treeVersion, "0_5");
   assert.equal(tree.treeVersion, "0_5");
   assert.equal(tree.nodes.length, expected.tree.nodes);
   assert.equal(items.length, expected.items);
@@ -68,6 +69,10 @@ try {
   assert.ok(stats.Life > 0, `Life: ${stats.Life}`);
   assert.ok(stats.TotalEHP > 0, `TotalEHP: ${stats.TotalEHP}`);
   assert.ok(stats.Spirit > 0, `Spirit: ${stats.Spirit}`);
+  assert.ok(Number.isFinite(stats.DeflectChance), `DeflectChance: ${stats.DeflectChance}`);
+  const defaults = await client.getStats();
+  assert.ok("Spirit" in defaults, "default getStats must include Spirit");
+  assert.ok("DeflectChance" in defaults, "default getStats must include DeflectChance");
 
   const roundTrip = join(referenceDir, "round-trip.xml");
   await client.saveBuild(roundTrip, true);

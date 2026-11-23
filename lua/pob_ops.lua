@@ -287,6 +287,9 @@ function M.export_stats(fields)
     "AttackDodgeChance", "EffectiveMovementSpeedMod",
     "SpellSuppressionChance", "LifeLeechGainRate", "ManaLeechGainRate",
     "EnduranceChargesMax", "FrenzyChargesMax", "PowerChargesMax",
+    -- PoE2
+    "Spirit", "SpiritUnreserved", "DeflectChance", "DeflectionRating",
+    "EffectiveBlockChance", "EffectiveSpellBlockChance", "EvadeChance",
   }
   local result = {}
   for _, k in ipairs(wanted) do
@@ -530,7 +533,7 @@ function M.get_build_info()
     level = build.characterLevel,
     className = build.spec and build.spec.curClassName or nil,
     ascendClassName = build.spec and build.spec.curAscendClassName or nil,
-    treeVersion = build.targetVersion or (build.spec and build.spec.treeVersion) or nil,
+    treeVersion = (build.spec and build.spec.treeVersion) or build.targetVersion or nil,
   }
   return info
 end

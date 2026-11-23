@@ -13,6 +13,27 @@ interface StatMapping {
   description?: string;
 }
 
+/** PoE2 calculator keys that have no PoE1 counterpart (or a different name). */
+export const POE2_STAT_KEYS = [
+  'Spirit',
+  'SpiritUnreserved',
+  'DeflectChance',
+  'DeflectionRating',
+  'EffectiveBlockChance',
+  'EffectiveSpellBlockChance',
+  'EvadeChance',
+  'TotalEHP',
+  'Life',
+  'Mana',
+  'EnergyShield',
+  'Armour',
+  'Evasion',
+  'FireResist',
+  'ColdResist',
+  'LightningResist',
+  'ChaosResist',
+] as const;
+
 /**
  * Comprehensive stat mappings between PoB and Trade API
  */
