@@ -16,7 +16,7 @@ npm run test:poe2  ->  PASS
 {"ok":90,"notSupported":15,"skipped":8}
 ```
 
-Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final5.log`,
+Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final6.log`,
 `builds/2026-11-23_poe2-port/logs/parity.json`.
 
 ## 2. Tree data and tree tools
@@ -139,9 +139,9 @@ PASS reference: tree=152 (spec 152, sets 24/24), items=113, groups=13, Life=2807
 PASS points: common=117/123, weaponSets=24/24 of 24, asc=8/8, secondary=0/8
 PASS gems: Ammo Conservation II 1135 -> 1197, group restored (6 gems)
 leagues: 6, Forbidden Rites present
-search: total=179
-import: Life 1187 -> 1404
-economy: primary=divine secondary=chaos 1 divine = 13.4210 chaos
+search: total=182
+import: Life 1187 -> 1406
+economy: primary=divine secondary=chaos 1 divine = 13.4192 chaos
 runed lot: Paragon Greathelm, runes=["Greater Body Rune"]
 PASS trade2
 {"ok":90,"notSupported":15,"skipped":8}
