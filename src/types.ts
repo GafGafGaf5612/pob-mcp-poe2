@@ -9,7 +9,12 @@ export interface PassiveTreeNode {
   isMastery?: boolean;
   isJewelSocket?: boolean;
   isAscendancyStart?: boolean;
+  isMultipleChoice?: boolean;
+  isMultipleChoiceOption?: boolean;
+  isOnlyImage?: boolean;
   ascendancyName?: string;
+  classesStart?: string[];
+  recipe?: string[];
   group?: number;
   orbit?: number;
   orbitIndex?: number;
@@ -19,9 +24,23 @@ export interface PassiveTreeNode {
   flavourText?: string[];
 }
 
+export interface PassiveTreeClass {
+  id?: number;
+  name: string;
+  integerId?: number;
+  base_str?: number;
+  base_dex?: number;
+  base_int?: number;
+  /** Node id of this class's start node (PassiveTree.lua:203-211). */
+  startNodeId?: number;
+  ascendancies?: Array<{ id?: string; name?: string; internalId?: string }>;
+}
+
 export interface PassiveTreeData {
   nodes: Map<string, PassiveTreeNode>;
   version: string;
+  classes?: Record<string, PassiveTreeClass>;
+  groups?: Record<string, { x: number; y: number }>;
 }
 
 export interface TreeDataCache {

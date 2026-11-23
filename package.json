@@ -35,7 +35,9 @@
     "test:smoke:race": "node tests/smoke/lua-client-race.mjs",
     "test:smoke:truthfulness": "node tests/smoke/state-truthfulness.mjs",
     "test:smoke:dossier": "node tests/smoke/dossier-tree.mjs",
-    "test:poe2:parity": "node tests/poe2/parity.mjs"
+    "test:poe2:parity": "node tests/poe2/parity.mjs",
+    "generate:tree05": "node scripts/generate-tree05.mjs",
+    "generate:tree05:check": "node scripts/generate-tree05.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
