@@ -700,8 +700,9 @@ function formatTreeComparison(comparison: TreeComparison): string {
 // ---------------------------------------------------------------------------
 
 const ALLOCATED_HUB = '__allocated__';
-const CLASS_START_NAMES = new Set(['Scion', 'Marauder', 'Ranger', 'Witch', 'Duelist', 'Templar', 'Shadow']);
 const MAX_CONNECT_TARGETS = 40;
+const isClassStart = (node: PassiveTreeNode | undefined): boolean =>
+  Boolean(node?.classesStart?.length || node?.isAscendancyStart);
 
 /** Stats reported when validating the result with calcWith. */
 const CONNECT_VALIDATION_STATS: Array<[string, string]> = [
@@ -736,7 +737,8 @@ function buildConnectGraph(treeData: PassiveTreeData, allocated: Set<string>, ta
     const node = treeData.nodes.get(id);
     if (!node || node.isMastery) return false;
     if (allocated.has(id)) return true; // folded into the hub below
-    if (node.name && CLASS_START_NAMES.has(node.name) && !node.stats?.length) return false;
+    // PoE2 marks starts with classesStart/isAscendancyStart, not a class name.
+    if (isClassStart(node)) return false;
     if (node.ascendancyName && !allowedAscendancies.has(node.ascendancyName)) return false;
     return true;
   };
@@ -808,6 +810,10 @@ export async function handleConnectNodes(
     const treeData = await context.treeService.getTreeData(treeVersion);
     const missing = targets.filter(id => !treeData.nodes.has(id));
     if (missing.length > 0) throw new Error(`Node(s) not found in tree data: ${missing.join(', ')}`);
+    const startTargets = targets.filter(id => isClassStart(treeData.nodes.get(id)));
+    if (startTargets.length > 0) {
+      throw new Error(`Class start nodes cannot be targeted: ${startTargets.join(', ')}`);
+    }
 
     const allocated = new Set(allocatedIds.filter(id => treeData.nodes.has(id)));
     const masteries = targets.filter(id => treeData.nodes.get(id)?.isMastery);
