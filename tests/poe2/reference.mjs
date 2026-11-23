@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
+import { handleSetConfig } from "../../build/handlers/configHandlers.js";
 
 const logDir = resolve("builds/2026-11-23_poe2-port/logs");
 mkdirSync(logDir, { recursive: true });
@@ -94,6 +95,20 @@ try {
     await client.setFlaskActive(0, true, String(charm.slot));
     await client.setFlaskActive(0, false, String(charm.slot));
   }
+
+  await client.setConfig({ enemyIsBoss: "Pinnacle", enemyLevel: 82 });
+  const config = await client.getConfig();
+  assert.equal(String(config.enemyIsBoss), "Pinnacle");
+  assert.equal(Number(config.enemyLevel), 82);
+  const fakeContext = { ensureLuaClient: async () => {}, getLuaClient: () => client };
+  let banditText = "";
+  try {
+    const result = await handleSetConfig(fakeContext, { config_name: "bandit", value: "None" });
+    banditText = result?.content?.[0]?.text ?? JSON.stringify(result);
+  } catch (error) {
+    banditText = error instanceof Error ? error.message : String(error);
+  }
+  assert.match(banditText, /does not exist in PoE2/);
 
   const restored = await client.setTree({
     ...tree,

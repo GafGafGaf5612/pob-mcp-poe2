@@ -139,6 +139,13 @@ export async function handleSetConfig(
     throw new Error("Lua bridge not active. Use lua_start and lua_load_build first.");
   }
 
+  // PoE1-only keys have no PoE2 analogue. Silently accepting them would make
+  // the response look like the config changed when the game has no such state.
+  const poe1Only = new Set(["bandit", "pantheonMajorGod", "pantheonMinorGod"]);
+  if (process.env.POB_GAME !== "poe1" && poe1Only.has(args.config_name)) {
+    throw new Error(`${args.config_name} does not exist in PoE2`);
+  }
+
   // Get current config to show before/after
   const currentConfig = await luaClient.getConfig();
   const oldValue = currentConfig[args.config_name];
