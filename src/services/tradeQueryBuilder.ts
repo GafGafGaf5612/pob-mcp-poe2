@@ -36,7 +36,7 @@ export class TradeQueryBuilder {
    * Set item type filter (base type or category)
    */
   withType(type: string): this {
-    // Map generic categories to trade API categories
+    // Map generic PoE2 categories to trade2 category ids.
     const categoryMap: Record<string, string> = {
       'boots': 'armour.boots',
       'gloves': 'armour.gloves',
@@ -44,25 +44,39 @@ export class TradeQueryBuilder {
       'body armour': 'armour.chest',
       'chest': 'armour.chest',
       'shield': 'armour.shield',
+      'buckler': 'armour.buckler',
+      'focus': 'armour.focus',
       'quiver': 'armour.quiver',
       'ring': 'accessory.ring',
       'amulet': 'accessory.amulet',
       'belt': 'accessory.belt',
       'jewel': 'jewel',
+      'life flask': 'flask.life',
+      'mana flask': 'flask.mana',
+      'charm': 'flask.charm',
       'flask': 'flask',
       'bow': 'weapon.bow',
+      'crossbow': 'weapon.crossbow',
       'claw': 'weapon.claw',
       'dagger': 'weapon.dagger',
       'wand': 'weapon.wand',
+      'sceptre': 'weapon.sceptre',
+      'staff': 'weapon.staff',
+      'quarterstaff': 'weapon.warstaff',
+      'warstaff': 'weapon.warstaff',
+      'spear': 'weapon.spear',
+      'flail': 'weapon.flail',
       'one hand sword': 'weapon.onesword',
       'two hand sword': 'weapon.twosword',
       'one hand axe': 'weapon.oneaxe',
       'two hand axe': 'weapon.twoaxe',
       'one hand mace': 'weapon.onemace',
       'two hand mace': 'weapon.twomace',
-      'sceptre': 'weapon.sceptre',
-      'staff': 'weapon.staff',
-      'warstaff': 'weapon.warstaff',
+      'waystone': 'map.waystone',
+      'tablet': 'map.tablet',
+      'rune': 'currency.rune',
+      'soul core': 'currency.soulcore',
+      'omen': 'currency.omen',
     };
 
     const typeLower = type.toLowerCase();
@@ -145,9 +159,12 @@ export class TradeQueryBuilder {
   }
 
   /**
-   * Set price range filter
+   * Set price range filter.
+   *
+   * PoE2: omitting `currency` means "Exalted Orb Equivalent"; `'chaos'` is the
+   * Chaos Orb, not an alias for Exalted.
    */
-  withPriceRange(min?: number, max?: number, currency: string = 'chaos'): this {
+  withPriceRange(min?: number, max?: number, currency?: string): this {
     if (!this.query.query.filters) {
       this.query.query.filters = {};
     }
@@ -161,7 +178,7 @@ export class TradeQueryBuilder {
     this.query.query.filters.trade_filters.filters.price = {
       min,
       max,
-      option: currency,
+      ...(currency !== undefined ? { option: currency } : {}),
     };
 
     return this;
@@ -211,139 +228,70 @@ export class TradeQueryBuilder {
   /**
    * Set link requirement
    */
-  withLinks(min?: number, max?: number): this {
-    if (!this.query.query.filters) {
-      this.query.query.filters = {};
-    }
-    if (!this.query.query.filters.socket_filters) {
-      this.query.query.filters.socket_filters = {};
-    }
-    if (!this.query.query.filters.socket_filters.filters) {
-      this.query.query.filters.socket_filters.filters = {};
-    }
-
-    this.query.query.filters.socket_filters.filters.links = {
-      min,
-      max,
-    };
-
-    return this;
+  withLinks(_min?: number, _max?: number): this {
+    throw new Error('PoE2 items have no links; use support slots');
   }
 
   /**
-   * Set socket color requirements
+   * PoE2 sockets are rune sockets, not coloured gem sockets.
    */
-  withSockets(r?: number, g?: number, b?: number, w?: number): this {
-    if (!this.query.query.filters) {
-      this.query.query.filters = {};
-    }
-    if (!this.query.query.filters.socket_filters) {
-      this.query.query.filters.socket_filters = {};
-    }
-    if (!this.query.query.filters.socket_filters.filters) {
-      this.query.query.filters.socket_filters.filters = {};
-    }
-
-    this.query.query.filters.socket_filters.filters.sockets = {
-      r,
-      g,
-      b,
-      w,
-    };
-
-    return this;
+  withSockets(_r?: number, _g?: number, _b?: number, _w?: number): this {
+    throw new Error('PoE2 sockets are rune sockets; use withRuneSockets');
   }
 
   /**
    * Set weapon DPS requirement
    */
   withDPS(min?: number, max?: number): this {
-    if (!this.query.query.filters) {
-      this.query.query.filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters) {
-      this.query.query.filters.weapon_filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters.filters) {
-      this.query.query.filters.weapon_filters.filters = {};
-    }
-
-    this.query.query.filters.weapon_filters.filters.dps = {
-      min,
-      max,
-    };
-
-    return this;
+    return this.withEquipment({ dps: { min, max } });
   }
 
   /**
    * Set physical DPS requirement
    */
   withPDPS(min?: number, max?: number): this {
-    if (!this.query.query.filters) {
-      this.query.query.filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters) {
-      this.query.query.filters.weapon_filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters.filters) {
-      this.query.query.filters.weapon_filters.filters = {};
-    }
-
-    this.query.query.filters.weapon_filters.filters.pdps = {
-      min,
-      max,
-    };
-
-    return this;
+    return this.withEquipment({ pdps: { min, max } });
   }
 
   /**
    * Set elemental DPS requirement
    */
   withEDPS(min?: number, max?: number): this {
-    if (!this.query.query.filters) {
-      this.query.query.filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters) {
-      this.query.query.filters.weapon_filters = {};
-    }
-    if (!this.query.query.filters.weapon_filters.filters) {
-      this.query.query.filters.weapon_filters.filters = {};
-    }
-
-    this.query.query.filters.weapon_filters.filters.edps = {
-      min,
-      max,
-    };
-
-    return this;
+    return this.withEquipment({ edps: { min, max } });
   }
 
   /**
    * Add armour/evasion/ES requirements
    */
   withDefenses(armour?: { min?: number; max?: number }, evasion?: { min?: number; max?: number }, es?: { min?: number; max?: number }): this {
+    const filters: Record<string, { min?: number; max?: number }> = {};
+    if (armour) filters.ar = armour;
+    if (evasion) filters.ev = evasion;
+    if (es) filters.es = es;
+    return this.withEquipment(filters);
+  }
+
+  /** PoE2 Spirit on an item (buffs, sceptres, etc.). */
+  withSpirit(min?: number, max?: number): this {
+    return this.withEquipment({ spirit: { min, max } });
+  }
+
+  /** PoE2 rune/augment sockets on an item. */
+  withRuneSockets(min?: number, max?: number): this {
+    return this.withEquipment({ rune_sockets: { min, max } });
+  }
+
+  private withEquipment(filters: Record<string, { min?: number; max?: number }>): this {
     if (!this.query.query.filters) {
       this.query.query.filters = {};
     }
-    if (!this.query.query.filters.armour_filters) {
-      this.query.query.filters.armour_filters = {};
+    if (!this.query.query.filters.equipment_filters) {
+      this.query.query.filters.equipment_filters = {};
     }
-    if (!this.query.query.filters.armour_filters.filters) {
-      this.query.query.filters.armour_filters.filters = {};
+    if (!this.query.query.filters.equipment_filters.filters) {
+      this.query.query.filters.equipment_filters.filters = {};
     }
-
-    if (armour) {
-      this.query.query.filters.armour_filters.filters.ar = armour;
-    }
-    if (evasion) {
-      this.query.query.filters.armour_filters.filters.ev = evasion;
-    }
-    if (es) {
-      this.query.query.filters.armour_filters.filters.es = es;
-    }
-
+    Object.assign(this.query.query.filters.equipment_filters.filters, filters);
     return this;
   }
 

@@ -108,6 +108,27 @@ interface TradeFilters {
     };
     disabled?: boolean;
   };
+  /** PoE2 trade2: one group for offence, defence and rune sockets. */
+  equipment_filters?: {
+    filters?: {
+      damage?: { min?: number; max?: number };
+      aps?: { min?: number; max?: number };
+      crit?: { min?: number; max?: number };
+      dps?: { min?: number; max?: number };
+      pdps?: { min?: number; max?: number };
+      edps?: { min?: number; max?: number };
+      reload_time?: { min?: number; max?: number };
+      ar?: { min?: number; max?: number };
+      ev?: { min?: number; max?: number };
+      es?: { min?: number; max?: number };
+      ward?: { min?: number; max?: number };
+      block?: { min?: number; max?: number };
+      spirit?: { min?: number; max?: number };
+      rune_sockets?: { min?: number; max?: number };
+      total_augment_sockets?: { min?: number; max?: number };
+    };
+    disabled?: boolean;
+  };
   weapon_filters?: {
     filters?: {
       damage?: {
