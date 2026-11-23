@@ -12,7 +12,7 @@ describe('TradeApiClient.fetchItems batching', () => {
     const shim = client as unknown as MakeRequestShim;
     jest.spyOn(shim, 'makeRequest').mockImplementation(async (_method: string, url: string) => {
       urls.push(url);
-      const ids = new URL(url, 'https://x').pathname.replace('/api/trade/fetch/', '').split(',');
+      const ids = new URL(url, 'https://x').pathname.replace('/api/trade2/fetch/', '').split(',');
       return { result: ids.map((id: string) => ({ id })) };
     });
 
@@ -33,7 +33,7 @@ describe('TradeApiClient.fetchItems batching', () => {
     const client = new TradeApiClient({ requestsPerSecond: 1000 });
     const shim = client as unknown as MakeRequestShim;
     const spy = jest.spyOn(shim, 'makeRequest').mockImplementation(async (_m: string, url: string) => {
-      const ids = new URL(url, 'https://x').pathname.replace('/api/trade/fetch/', '').split(',');
+      const ids = new URL(url, 'https://x').pathname.replace('/api/trade2/fetch/', '').split(',');
       return { result: ids.map((id: string) => ({ id })) };
     });
     const items = await client.fetchItems(['a', 'b', 'c']);
@@ -167,3 +167,50 @@ describe('normalizeModArray / fetchItems mod normalization', () => {
     expect((listing.item as { explicitMods: string[] }).explicitMods).toEqual(['+10 to Strength', '+20 to Dexterity']);
   });
 });
+
+describe('trade2 transport', () => {
+  const ok = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('searches the poe2 realm and sends the session cookie', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(() => ok({ id: 'q1', result: [], total: 0 }));
+    process.env.POE_SESSION_ID = 'test-session';
+    try {
+      const client = new TradeApiClient({ requestsPerSecond: 100 });
+      await client.searchItems('Forbidden Rites', { query: { status: { option: 'online' }, filters: {} } } as never);
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://www.pathofexile.com/api/trade2/search/poe2/Forbidden%20Rites');
+      expect((init.headers as Record<string, string>).Cookie).toBe('POESESSID=test-session');
+    } finally {
+      delete process.env.POE_SESSION_ID;
+    }
+  });
+
+  it('fetches with query id and realm', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(() => ok({ result: [] }));
+    const client = new TradeApiClient({ requestsPerSecond: 100 });
+    await client.fetchItems(['a', 'b'], 'q1');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://www.pathofexile.com/api/trade2/fetch/a,b?query=q1&realm=poe2');
+  });
+
+  it('reads league data for the poe2 realm', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      ok({ result: [{ id: 'Forbidden Rites', realm: 'poe2', text: 'Forbidden Rites' }] }));
+    const client = new TradeApiClient({ requestsPerSecond: 100 });
+    const leagues = await client.getLeagues();
+    expect(fetchMock.mock.calls[0][0]).toBe('https://www.pathofexile.com/api/trade2/data/leagues');
+    expect(leagues.result[0].realm).toBe('poe2');
+  });
+
+  it('treats 429 as final and does not retry', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response('rate limited', { status: 429, headers: { 'Retry-After': '7' } })));
+    const client = new TradeApiClient({ requestsPerSecond: 100, maxRetries: 3, retryBaseDelayMs: 1 });
+    await expect(client.searchItems('Forbidden Rites', { query: { filters: {} } } as never)).rejects.toThrow(/Rate limited/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+

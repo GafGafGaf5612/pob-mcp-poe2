@@ -26,7 +26,7 @@ export function normalizeModArray(mods: unknown): string[] {
   });
 }
 
-const MOD_FIELDS = ['explicitMods', 'implicitMods', 'craftedMods'] as const;
+const MOD_FIELDS = ['explicitMods', 'implicitMods', 'craftedMods', 'enchantMods', 'fracturedMods', 'runeMods', 'desecratedMods', 'mutatedMods'] as const;
 
 function normalizeItemListing(listing: ItemListing): ItemListing {
   if (!listing?.item) return listing;
@@ -50,7 +50,8 @@ class FinalApiError extends Error {}
  * - Rate limit header parsing
  */
 export class TradeApiClient {
-  private readonly baseUrl = 'https://www.pathofexile.com/api/trade';
+  // PoE2's trade2 API lives under /api/trade2 and uses the poe2 realm.
+  private readonly baseUrl = 'https://www.pathofexile.com/api/trade2';
   private readonly limiter: Bottleneck;
   // Bounded LRU: entries are TTL-expiring listings/results, but TTL expiry
   // only happens on read — a client that searches many distinct queries
@@ -87,12 +88,16 @@ export class TradeApiClient {
     });
 
     // Set up event handlers for better observability
-    this.limiter.on('failed', async (_error, jobInfo) => {
+    this.limiter.on('failed', async (error, jobInfo) => {
+      // A 429 (and any other FinalApiError) must stop here: retrying the same
+      // request against a rate limiter is exactly what the limiter forbids.
+      if (error instanceof FinalApiError) return undefined;
       const retryAfter = this.rateLimitInfo?.retryAfter;
       if (retryAfter && jobInfo.retryCount < 3) {
         console.error(`[TradeAPI] Request failed, retrying after ${retryAfter}ms (attempt ${jobInfo.retryCount + 1}/3)`);
         return retryAfter;
       }
+      return undefined;
     });
 
     this.limiter.on('retry', (_error, jobInfo) => {
@@ -110,7 +115,7 @@ export class TradeApiClient {
       return cached;
     }
 
-    const url = `${this.baseUrl}/search/${encodeURIComponent(league)}`;
+    const url = `${this.baseUrl}/search/poe2/${encodeURIComponent(league)}`;
     const result = await this.limiter.schedule(() =>
       this.makeRequest<SearchResult>('POST', url, query)
     );
@@ -145,8 +150,8 @@ export class TradeApiClient {
 
     const idsParam = itemIds.join(',');
     const url = queryId
-      ? `${this.baseUrl}/fetch/${idsParam}?query=${queryId}`
-      : `${this.baseUrl}/fetch/${idsParam}`;
+      ? `${this.baseUrl}/fetch/${idsParam}?query=${queryId}&realm=poe2`
+      : `${this.baseUrl}/fetch/${idsParam}?realm=poe2`;
 
     const result = await this.limiter.schedule(() =>
       this.makeRequest<FetchResult>('GET', url)
@@ -249,8 +254,10 @@ export class TradeApiClient {
   }
 
   private updateRateLimitInfo(response: Response): void {
-    const limitHeader = response.headers.get('X-Rate-Limit-Ip');
-    const stateHeader = response.headers.get('X-Rate-Limit-Ip-State');
+    // PoE2 replies carry an account policy and an IP policy; the account one is
+    // the binding limit for a logged-in client, so prefer it.
+    const limitHeader = response.headers.get('X-Rate-Limit-Account') ?? response.headers.get('X-Rate-Limit-Ip');
+    const stateHeader = response.headers.get('X-Rate-Limit-Account-State') ?? response.headers.get('X-Rate-Limit-Ip-State');
     const retryAfterHeader = response.headers.get('Retry-After');
 
     if (limitHeader && stateHeader) {

@@ -206,6 +206,8 @@ interface Socket {
   group: number;
   attr?: string; // S, D, I, G (Str, Dex, Int, General)
   sColour?: string; // R, G, B, W
+  /** PoE2: "rune" for an augment socket. */
+  type?: string;
 }
 
 interface ExtendedMod {
@@ -252,6 +254,11 @@ export interface TradeItem {
   enchantMods?: string[];
   fracturedMods?: string[];
   utilityMods?: string[];
+  /** PoE2: effective rune/soul-core mods for this item's base type. */
+  runeMods?: string[];
+  /** PoE2: desecrated / mutated mods (PoB reads them with a tag). */
+  desecratedMods?: string[];
+  mutatedMods?: string[];
 
   // Extended info
   extended?: {
@@ -282,6 +289,8 @@ export interface TradeItem {
   split?: boolean;
   synthesised?: boolean;
   replica?: boolean;
+  /** PoE2 sanctified item. */
+  sanctified?: boolean;
   elder?: boolean;
   shaper?: boolean;
   crusader?: boolean;
