@@ -7,7 +7,8 @@ describe('handleCalculateTradingProfit incomplete chains', () => {
   it('does not print a final Result or profit verdict when a mid-chain currency is missing', async () => {
     const context = {
       ninjaClient: {
-        getCurrencyExchangeMap: async () => new Map([['Chaos Orb', 1], ['Exalted Orb', 10]]),
+        getEconomyOverview: async () => ({ primary: 'chaos', secondary: 'divine', items: [], lines: [] }),
+        getExchangeMap: async () => new Map([['Chaos Orb', 1], ['Exalted Orb', 10]]),
       },
     };
     const result = await handleCalculateTradingProfit(context as never, {
