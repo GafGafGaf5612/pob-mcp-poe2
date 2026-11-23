@@ -41,13 +41,15 @@
     "test:poe2:points": "node tests/poe2/points.mjs",
     "generate:gems05": "node scripts/generate-gems05.mjs",
     "generate:gems05:check": "node scripts/generate-gems05.mjs --check",
-    "test:poe2:gems": "node tests/poe2/gems.mjs"
+    "test:poe2:gems": "node tests/poe2/gems.mjs",
+    "test:poe2:client": "node tests/poe2/client.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "bottleneck": "^2.19.5",
     "chokidar": "^4.0.3",
-    "fast-xml-parser": "^5.10.1"
+    "fast-xml-parser": "^5.10.1",
+    "ooz-wasm": "^2.0.0"
   },
   "devDependencies": {
     "@types/jest": "^29.5.0",

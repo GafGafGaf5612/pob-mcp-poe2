@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { openClient } from "../../tools/poe2/client/bundle.mjs";
+
+const gameRoot = process.env.POE2_CLIENT || "D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2";
+const { index, readFile, paths } = await openClient({ gameRoot });
+assert.ok(index.fileCount > 4_000_000, `file count ${index.fileCount}`);
+assert.ok(index.bundleFiles.length > 60_000, `bundle count ${index.bundleFiles.length}`);
+assert.ok(paths.includes("data/balance/baseitemtypes.datc64"));
+const data = readFile("data/balance/baseitemtypes.datc64");
+assert.equal(data.length, 2_828_102);
+assert.equal(
+  createHash("sha256").update(data).digest("hex"),
+  "4773e9295ef988a709bcbd1b8274b9e90d1d23d01a9fa0f437cb2c2494860be7",
+);
+console.log(`PASS client: ${index.fileCount} files, ${index.bundleFiles.length} bundles, baseitemtypes ${data.length} bytes`);
