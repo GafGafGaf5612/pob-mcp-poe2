@@ -85,7 +85,7 @@ export async function handleFindArbitrage(
   }>;
 }> {
   return notSupported(
-    'find_arbitrage_opportunities',
+    'find_arbitrage',
     'the PoE2 poe.ninja feed publishes one rate per currency (no bid/ask spread)',
   );
 }

@@ -45,6 +45,8 @@ interface MaxHitEntry {
   maxHit: number;
   /** Effective (already capped) resistance. Absent for physical. */
   resist?: number;
+  /** Effective maximum resistance for this type (from *ResistMax, base 75). */
+  cap?: number;
   /** Resistance bought past the cap, which moves the max hit by nothing. */
   overcap?: number;
   atCap: boolean;
@@ -258,14 +260,14 @@ export function analyzeMaxHits(stats: StatsExport): MaxHitAnalysis {
       const maxHit = statNum(stats, `${type}MaximumHitTaken`);
       const resist = type === 'Physical' ? undefined : statNum(stats, `${type}Resist`);
       const overcap = type === 'Physical' ? undefined : statNum(stats, `${type}ResistOverCap`);
+      const cap = type === 'Physical' ? undefined : (statNum(stats, `${type}ResistMax`) || 75);
       return {
         type,
         maxHit,
         resist,
+        cap,
         overcap,
-        // Overcap only exists once the total is past the cap; 75 is the cap
-        // unless the build raised it, which shows up as a capped resist too.
-        atCap: resist !== undefined && (Number(overcap) > 0 || resist >= 75),
+        atCap: resist !== undefined && cap !== undefined && (Number(overcap) > 0 || resist >= cap),
       };
     })
     .filter((entry) => entry.maxHit > 0)
@@ -333,7 +335,7 @@ function generateBindingConstraintRecommendations(maxHits: MaxHitAnalysis): Reco
     category: 'binding',
     issue: `Binding constraint: ${floor}, resistance ${binding.resist}%${gap}`,
     solutions: [
-      `+${Math.max(0, 75 - Number(binding.resist))}% ${binding.type} resistance reaches the 75% cap`,
+      `+${Math.max(0, Number(binding.cap ?? 75) - Number(binding.resist))}% ${binding.type} resistance reaches the ${binding.cap ?? 75}% cap`,
       maxHits.runnerUp
         ? `It stops paying once it passes ${maxHits.runnerUp.type} at ${Math.round(maxHits.runnerUp.maxHit).toLocaleString()}`
         : 'It stops paying once it is no longer the lowest number',
@@ -655,7 +657,7 @@ function generateLifePoolRecommendations(analysis: LifePoolAnalysis): Recommenda
       solutions: [
         'Prioritize life/ES nodes on passive tree',
         'Look for +maximum life on all gear pieces',
-        'Consider Constitution, Heart of Oak, or other major life wheels',
+        'Take life and life-mastery nodes near your class start',
         `Target: ${analysis.total < 3500 ? '4,000+' : '5,000+'} total life/ES`,
       ],
       impact: 'Low life pool = frequent deaths, especially to one-shots',
@@ -738,9 +740,9 @@ function generateSustainRecommendations(analysis: SustainAnalysis): Recommendati
       category: 'sustain',
       issue: 'No sustain mechanism (no regen, leech, or recharge)',
       solutions: [
-        'Life builds: Allocate regen nodes (Vitality aura, life regen notables)',
-        'Add life leech via skill gems (Warlord\'s Mark, leech support) or tree',
-        'ES builds: Ensure ES recharge is working (avoid constant hits or use Wicked Ward)',
+        'Take life regeneration nodes on the passive tree',
+        'Add life leech through support gems or gear',
+        'ES builds: add ES recharge nodes and avoid constant chip damage',
         'Gain on hit provides reliable recovery for fast-hitting builds',
         'Flasks help but are not a complete sustain solution for endgame bossing',
       ],

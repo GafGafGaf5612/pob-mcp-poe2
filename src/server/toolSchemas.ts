@@ -1690,7 +1690,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
   return [
     {
       name: "find_weighted_trade_items",
-      description: "Find build-specific best-in-slot listings using upstream PoB's native TradeQueryGenerator stat weights. Requires a loaded build, POE_TRADE_ENABLED=true, and POE_SESSION_ID (the official Trade API rejects anonymous weighted searches).",
+      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; PoB2 has no PoE2 stat-weight generator yet.",
       inputSchema: { type: "object", properties: { league: { type: "string" }, slot: { type: "string" }, options: { type: "object" }, limit: { type: "number" } }, required: ["league", "slot"] },
     },
     {
@@ -1912,7 +1912,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     {
       name: "generate_shopping_list",
       truncatable: true,
-      description: "Generate a prioritized shopping list of items to upgrade for a build within a budget. REQUIRES: POE_TRADE_ENABLED environment variable set to true.",
+      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; its budget sums mix price currencies.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1983,7 +1983,7 @@ export function getBuildGoalsToolSchemas(): ToolSchema[] {
     },
     {
       name: "generate_weighted_trade_query",
-      description: "Run upstream PoB's TradeQueryGenerator stat weights for an equipment slot of the loaded build and return the weighted trade request body as JSON (plus a trade-site link when league is given). Makes no Trade API request and needs no POE_SESSION_ID.",
+      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; PoB2 has no PoE2 stat-weight generator yet.",
       inputSchema: { type: "object", properties: { slot: { type: "string", description: "Equipment slot, e.g. 'Amulet', 'Ring 1', 'Body Armour', 'Weapon 1'" }, league: { type: "string", description: "Exact league name for the trade-site link (optional)" }, options: { type: "object" } }, required: ["slot"] },
     },
     {
@@ -2033,7 +2033,7 @@ export function getBuildGoalsToolSchemas(): ToolSchema[] {
     },
     {
       name: "suggest_crafting",
-      description: "Recommend the best crafting method for an item. Provide a gear slot and optionally a base type and desired mods. If a build is loaded, auto-detects the equipped base and build gaps.",
+      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; the advisor's price model and base data are still PoE1.",
       inputSchema: {
         type: "object",
         properties: {

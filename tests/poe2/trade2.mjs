@@ -28,6 +28,11 @@ process.env.POE_SESSION_ID = session;
 
 const league = process.env.POE2_LEAGUE || "Forbidden Rites";
 const trade = new TradeApiClient({ requestsPerSecond: 3 });
+
+const leagues = await trade.getLeagues();
+assert.ok(leagues.result.some((entry) => entry.id === league), `league ${league} missing from trade2 leagues`);
+log(`leagues: ${leagues.result.length}, ${league} present`);
+
 const query = new TradeQueryBuilder()
   .withType("body armour")
   .withOnlineStatus("online")
@@ -45,6 +50,7 @@ const item = listings[0]?.item;
 assert.ok(item, "trade2 fetch returned no item");
 const text = itemListingToPobText(item);
 writeFileSync(join(logDir, "trade2-item.txt"), text, "utf8");
+writeFileSync(join(logDir, "trade2-item.json"), JSON.stringify(item, null, 2), "utf8");
 log(`item: ${item.rarity} ${item.typeLine ?? item.baseType} (${text.split("\n").length} lines)`);
 
 const root = process.env.POB2_ROOT || join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
@@ -79,6 +85,33 @@ try {
   const converted = await ninja.convert(1, economy.primary, economy.secondary, league);
   log(`economy: primary=${economy.primary} secondary=${economy.secondary} 1 ${economy.primary} = ${converted.toFixed(4)} ${economy.secondary}`);
   assert.ok(Number.isFinite(converted) && converted > 0, "economy conversion failed");
+  assert.notEqual(converted, 1, "primary and secondary rates are identical; feed/per-currency mapping is wrong");
+
+  // A runed lot: the converter must emit the Rune line and PoB2 must accept it.
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  const runeQuery = new TradeQueryBuilder()
+    .withType("helmet")
+    .withOnlineStatus("online")
+    .withRuneSockets(1)
+    .withPriceRange(undefined, 5)
+    .withStats([{ id: "rune.stat_3299347043", min: 10 }])
+    .withSort("price", "asc")
+    .build();
+  const runeSearch = await trade.searchItems(league, runeQuery);
+  assert.ok(runeSearch.result?.length > 0, "rune-socket helmet search returned no results");
+  const runeListing = (await trade.fetchItems([runeSearch.result[0]], runeSearch.id))[0]?.item;
+  assert.ok(runeListing, "rune-socket fetch returned no item");
+  const runeText = itemListingToPobText(runeListing);
+  writeFileSync(join(logDir, "trade2-rune-item.txt"), runeText, "utf8");
+  assert.match(runeText, /^Sockets: S/m, "converted runed item has no Sockets line");
+  assert.match(runeText, /^Rune: /m, "converted runed item has no Rune line");
+  const runeParsed = await client.parseItem(runeText);
+  assert.deepEqual(runeParsed.unparsed ?? [], [], `runed item has unparsed lines: ${JSON.stringify(runeParsed.unparsed)}`);
+  assert.ok(
+    Array.isArray(runeParsed.runes) && runeParsed.runes.length > 0 && runeParsed.runes[0] !== 'None',
+    `expected a filled rune, got ${JSON.stringify(runeParsed.runes)}`,
+  );
+  log(`runed lot: ${runeListing.typeLine ?? runeListing.baseType}, runes=${JSON.stringify(runeParsed.runes ?? [])}`);
   log("PASS trade2");
 } finally {
   await client.stop().catch(() => {});

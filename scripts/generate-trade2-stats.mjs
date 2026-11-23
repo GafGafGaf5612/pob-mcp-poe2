@@ -29,13 +29,17 @@ if (!response.ok) fail(`trade2 stats request failed (${response.status})`);
 
 const payload = await response.json();
 const groups = Array.isArray(payload?.result) ? payload.result : [];
-const entries = groups.flatMap((group) =>
-  (Array.isArray(group?.entries) ? group.entries : []).map((entry) => ({
-    id: String(entry.id),
-    text: String(entry.text),
-    type: String(entry.type ?? group.id),
-  })),
-);
+const entries = groups
+  .flatMap((group) =>
+    (Array.isArray(group?.entries) ? group.entries : []).map((entry) => ({
+      id: String(entry.id),
+      text: String(entry.text),
+      type: String(entry.type ?? group.id),
+    })),
+  )
+  // The feed's group/entry order is not stable between requests; sort so
+  // --check compares content, not request timing.
+  .sort((a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id) || a.text.localeCompare(b.text));
 if (entries.length < 7000) fail(`only ${entries.length} stat entries — feed shape changed?`);
 if (!entries.some((entry) => entry.id === "pseudo.pseudo_total_life")) {
   fail("the pseudo group is missing — feed shape changed?");

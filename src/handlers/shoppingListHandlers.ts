@@ -5,6 +5,7 @@
  */
 
 import { wrapHandler } from '../utils/errorHandling.js';
+import { notSupported } from '../utils/notSupported.js';
 import { BuildService } from '../services/buildService.js';
 import { ShoppingListService, type BudgetTier, type ShoppingList, type ShoppingListItem } from '../services/shoppingListService.js';
 import { TradeApiClient } from '../services/tradeClient.js';
@@ -34,6 +35,9 @@ export async function handleGenerateShoppingList(
     text: string;
   }>;
 }> {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') {
+    return notSupported('generate_shopping_list', 'its budget sums mix Exalted/Divine/Chaos prices; the PoE2 pricing model lands in Plan 3');
+  }
   return wrapHandler('generate shopping list', async () => {
     const { build_name, league, budget = 'medium' } = args;
 

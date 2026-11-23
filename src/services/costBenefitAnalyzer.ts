@@ -60,7 +60,10 @@ interface ItemValueAnalysis {
   listing: ItemListing;
   stats: StatExtraction;
   metrics: CostBenefitMetrics;
-  priceInPrimary: number;
+  priceInValueUnit: number;
+  /** False when the listing has a price in a currency the feed does not cover. */
+  priceConvertible: boolean;
+  valueCurrency: string;
   rank?: number;
 }
 
@@ -68,19 +71,36 @@ interface ItemValueAnalysis {
  * Cost/Benefit Analyzer for trade items
  */
 export class CostBenefitAnalyzer {
+  private readonly valueCurrency: string;
+
+  constructor(options?: { valueCurrency?: string }) {
+    // The value unit is chosen by the caller (Exalted for PoE2 trade, where
+    // trade2's default price option is Exalted Orb Equivalent).
+    this.valueCurrency = options?.valueCurrency ?? 'value';
+  }
+
+  /** Name of the unit the price/value metrics are denominated in. */
+  getValueCurrency(): string {
+    return this.valueCurrency;
+  }
+
   /**
    * Analyze a single item's cost/benefit
    */
   analyzeItem(listing: ItemListing, currencyRates?: Map<string, number>): ItemValueAnalysis {
     const stats = this.extractStats(listing);
-    const priceInPrimary = this.convertToPrimary(listing, currencyRates);
-    const metrics = this.calculateMetrics(stats, priceInPrimary);
+    const priceInValueUnit = this.convertToValueUnit(listing, currencyRates);
+    const price = listing.listing.price;
+    const priceConvertible = price ? (currencyRates?.has(price.currency) ?? false) : false;
+    const metrics = this.calculateMetrics(stats, priceInValueUnit);
 
     return {
       listing,
       stats,
       metrics,
-      priceInPrimary,
+      priceInValueUnit,
+      priceConvertible,
+      valueCurrency: this.valueCurrency,
     };
   }
 
@@ -247,7 +267,7 @@ export class CostBenefitAnalyzer {
   /**
    * Convert item price to chaos equivalent
    */
-  private convertToPrimary(listing: ItemListing, currencyRates?: Map<string, number>): number {
+  private convertToValueUnit(listing: ItemListing, currencyRates?: Map<string, number>): number {
     const price = listing.listing.price;
     if (!price) return 0;
 
@@ -262,8 +282,8 @@ export class CostBenefitAnalyzer {
   /**
    * Calculate all cost/benefit metrics
    */
-  private calculateMetrics(stats: StatExtraction, priceInPrimary: number): CostBenefitMetrics {
-    const price = priceInPrimary || 1; // Avoid division by zero
+  private calculateMetrics(stats: StatExtraction, priceInValueUnit: number): CostBenefitMetrics {
+    const price = priceInValueUnit || 1; // Avoid division by zero
     const warnings: string[] = [];
 
     // Calculate efficiency metrics
@@ -314,11 +334,11 @@ export class CostBenefitAnalyzer {
     else valueTier = 'poor';
 
     // Budget/Premium classification
-    const isBudgetPick = valueScore >= 60 && priceInPrimary < 50;
-    const isPremiumPick = valueScore >= 70 && priceInPrimary >= 100;
+    const isBudgetPick = valueScore >= 60 && priceInValueUnit < 50;
+    const isPremiumPick = valueScore >= 70 && priceInValueUnit >= 100;
 
     // Generate warnings
-    if (priceInPrimary === 0) {
+    if (priceInValueUnit === 0) {
       warnings.push('No price listed - value metrics unavailable');
     }
     if (stats.life === 0 && stats.es === 0) {

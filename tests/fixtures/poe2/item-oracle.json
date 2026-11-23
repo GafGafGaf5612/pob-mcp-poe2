@@ -83,6 +83,20 @@
       "runeMods": [],
       "sockets": 0,
       "unparsed": []
+    },
+    {
+      "label": "corrupted-ring",
+      "raw": "Rarity: RARE\nTest Ring\nGold Ring\nItem Level: 82\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life\nCorrupted",
+      "implicits": [
+        "+20% to Fire Resistance"
+      ],
+      "explicits": [
+        "+50 to maximum Life"
+      ],
+      "runes": [],
+      "runeMods": [],
+      "sockets": 0,
+      "unparsed": []
     }
   ]
 }

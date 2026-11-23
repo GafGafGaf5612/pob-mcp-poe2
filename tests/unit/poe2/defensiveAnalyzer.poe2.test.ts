@@ -20,7 +20,11 @@ describe('PoE2 defence analysis', () => {
 
   it('never recommends PoE1-only systems', () => {
     const text = JSON.stringify(analyzeDefenses(stats)).toLowerCase();
-    for (const banned of ['pantheon', 'brine king', 'spell suppression', 'bandit', 'awakened']) {
+    for (const banned of [
+      'pantheon', 'brine king', 'spell suppression', 'bandit', 'awakened',
+      'constitution', 'heart of oak', 'vitality', 'precision', "warlord's mark", 'wicked ward',
+      'grace', 'determination', 'amethyst', 'acrobatics', 'of curing',
+    ]) {
       expect(text).not.toContain(banned);
     }
   });

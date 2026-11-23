@@ -19,7 +19,11 @@ describe('PoE2 build validation', () => {
 
   it('does not mention PoE1 systems', () => {
     const text = JSON.stringify(new ValidationService().validateBuild(build, null, stats)).toLowerCase();
-    for (const banned of ['pantheon', 'brine king', 'spell suppression', 'bandit', 'enlighten', 'awakened']) {
+    for (const banned of [
+      'pantheon', 'brine king', 'spell suppression', 'bandit', 'enlighten', 'awakened',
+      'constitution', 'heart of oak', 'vitality', 'precision', "warlord's mark", 'wicked ward',
+      'grace', 'determination', 'amethyst', 'acrobatics', 'of curing',
+    ]) {
       expect(text).not.toContain(banned);
     }
   });

@@ -61,9 +61,8 @@ export class TradeApiClient {
   private readonly defaultCacheTTL: number;
   private rateLimitInfo: RateLimitInfo | null = null;
   // Transient failures (connection reset, timeout, 5xx) are retried with
-  // exponential backoff. 429 is NOT retried here: the limiter hook honours
-  // the server's Retry-After instead. Search POSTs are cheap and idempotent
-  // in effect (a duplicate search costs one query, listings are read-only).
+  // exponential backoff. 429 is NOT retried: the server told us to stop, and
+  // retrying a rate limit is exactly what it forbids.
   private readonly retryMaxAttempts: number;
   private readonly retryBaseDelayMs: number;
 
@@ -195,7 +194,7 @@ export class TradeApiClient {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'pob-mcp-server/1.0',
+        'User-Agent': 'pob-mcp-poe2/1.0',
         // The official Trade API rejects anonymous weighted-sum searches
         ...(process.env.POE_SESSION_ID ? { Cookie: `POESESSID=${process.env.POE_SESSION_ID}` } : {}),
       },

@@ -18,5 +18,9 @@
   {
     "label": "rare-ring-implicit",
     "raw": "Rarity: RARE\nTest Ring\nGold Ring\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life\n+30% to Cold Resistance"
+  },
+  {
+    "label": "corrupted-ring",
+    "raw": "Rarity: RARE\nTest Ring\nGold Ring\nItem Level: 82\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life\nCorrupted"
   }
 ]

@@ -49,8 +49,18 @@ async function fetchItems(ids, queryId) {
 
 function sanitize(item) {
   const copy = structuredClone(item);
-  delete copy.id;
-  delete copy.note;
+  // Remove identifying fields at every level (socketed runes carry their own id).
+  const scrub = (value) => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const entry of value) scrub(entry);
+      return;
+    }
+    delete value.id;
+    delete value.note;
+    for (const child of Object.values(value)) scrub(child);
+  };
+  scrub(copy);
   return copy;
 }
 
@@ -135,9 +145,16 @@ for (const job of jobs) {
 
 for (const job of jobs) {
   const text = readFileSync(path.join(outDir, job.file), "utf8");
-  for (const banned of ["POESESSID", '"account"', '"whisper"', '"note"', session]) {
+  for (const [label, banned] of [
+    ['session cookie', session],
+    ['POESESSID key', 'POESESSID'],
+    ['account', '"account"'],
+    ['whisper', '"whisper"'],
+    ['note', '"note"'],
+  ]) {
     if (text.includes(banned)) {
-      console.error(`capture-trade2-fixtures: ${job.file} contains ${banned}`);
+      // Never echo the value: this message can be redirected into a log.
+      console.error(`capture-trade2-fixtures: ${job.file} contains a ${label}`);
       process.exit(1);
     }
   }

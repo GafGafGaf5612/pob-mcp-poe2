@@ -2,6 +2,7 @@ import type { PoBLuaApiClient, StatsExport } from '../pobLuaBridge.js';
 import type { PoeNinjaClient } from '../services/poeNinjaClient.js';
 import { fetchBaseModData } from '../services/craftingDataService.js';
 import { wrapHandler, noteIgnoredError,} from '../utils/errorHandling.js';
+import { notSupported } from '../utils/notSupported.js';
 
 interface CraftingAdvisorContext {
   getLuaClient: () => PoBLuaApiClient | null;
@@ -95,6 +96,12 @@ export async function handleSuggestCrafting(
     league?: string;
   }
 ) {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') {
+    // The advisor's price model is chaos-denominated and its base data comes
+    // from poedb (PoE1). Reporting a converted rate here would be fabricated;
+    // Plan 3 ports it onto PoE2 crafting data.
+    return notSupported('suggest_crafting', 'the crafting advisor is not ported to PoE2 yet (Plan 3)');
+  }
   return wrapHandler('suggest crafting', async () => {
     const { slot, desired_mods = [], league = 'Standard' } = args;
 

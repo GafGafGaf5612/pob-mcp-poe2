@@ -595,10 +595,13 @@ export function parseItem(text: string): ParsedItem {
       : undefined;
     let type: string;
     if (implicitDomain) {
-      // A tagged line keeps its own domain and still spends the `Implicits: N`
-      // budget, exactly like PoB (Item.lua counts rune/enchant/implicit lines).
+      // A tagged line keeps its own domain. Only rune/enchant/implicit lines
+      // spend the `Implicits: N` budget; PoB2 counts exactly those three
+      // (Classes/Item.lua:991) — desecrated/mutated lines do not.
       type = implicitDomain;
-      seen++;
+      if (implicitDomain === "rune" || implicitDomain === "enchant" || implicitDomain === "implicit") {
+        seen++;
+      }
     } else if (crafted && seen < implicitCount) {
       type = "enchant";
       seen++;
@@ -685,6 +688,14 @@ const TRADE_ITEM_CLASS: Record<string, string> = {
   Axe: 'Axes',
   Claw: 'Claws',
   Dagger: 'Daggers',
+  'One Hand Mace': 'One Hand Maces',
+  'Two Hand Mace': 'Two Hand Maces',
+  'One Hand Sword': 'One Hand Swords',
+  'Two Hand Sword': 'Two Hand Swords',
+  'One Hand Axe': 'One Hand Axes',
+  'Two Hand Axe': 'Two Hand Axes',
+  Talisman: 'Talismans',
+  Rod: 'Rods',
   Jewel: 'Jewels',
   'Life Flask': 'Life Flasks',
   'Mana Flask': 'Mana Flasks',
@@ -714,7 +725,13 @@ function propertyValue(property: { values?: Array<[string, number]> }): string {
 export function itemListingToPobText(item: TradeItem): string {
   const lines: string[] = [];
   const properties = item.properties ?? [];
-  const className = properties.length > 0 ? stripTradeMarkup(properties[0].name) : '';
+  const classProperty = properties.find((property) => {
+    const name = stripTradeMarkup(property.name);
+    return (property.values ?? []).length === 0 && TRADE_ITEM_CLASS[name] !== undefined;
+  });
+  const className = classProperty
+    ? stripTradeMarkup(classProperty.name)
+    : properties.length > 0 ? stripTradeMarkup(properties[0].name) : '';
   const itemClass = TRADE_ITEM_CLASS[className] ?? className;
   if (itemClass) lines.push(`Item Class: ${itemClass}`);
 
@@ -768,7 +785,11 @@ export function itemListingToPobText(item: TradeItem): string {
   const explicitMods = (item.explicitMods ?? []).map(modText);
 
   const implicitCount = implicitMods.length + enchantMods.length + runeMods.length;
-  if (implicitCount > 0) lines.push(`Implicits: ${implicitCount}`);
+  // PoB2's implicit scanner uses `Item Level` to decide where implicit mods end
+  // (Classes/Item.lua:526); it must sit immediately before `Implicits`, with no
+  // section separator between them, or the first implicit is read as explicit.
+  if (item.ilvl) lines.push(`Item Level: ${item.ilvl}`);
+  lines.push(`Implicits: ${implicitCount}`);
 
   const modLines = [
     ...implicitMods,
@@ -781,6 +802,12 @@ export function itemListingToPobText(item: TradeItem): string {
     ...explicitMods,
   ];
   if (modLines.length > 0) lines.push(...modLines);
+
+  // PoB2 reads these as standalone lines; corruption matters for quality
+  // normalisation (Item.lua:1367-1374) and for which crafting is legal.
+  if (item.corrupted) lines.push('Corrupted');
+  if (item.mirrored) lines.push('Mirrored');
+  if (item.sanctified) lines.push('Sanctified');
 
   return lines.join('\n');
 }

@@ -51,4 +51,18 @@ describe('trade2 item text', () => {
     expect(parsed.mods.filter((m) => m.type === 'implicit')).toHaveLength(1);
     expect(parsed.explicits.length).toBeGreaterThan(0);
   });
+
+  it('falls back to the listed item class when the class entry is not first', () => {
+    const text = itemListingToPobText(fixture('item-rare-ring.json'));
+    expect(text.split('\n')[0]).toBe('Item Class: Rings');
+  });
+
+  it('emits item level and corruption so PoB2 keeps quality and legality', () => {
+    const corrupted = { ...fixture('item-rare-ring.json'), ilvl: 82, corrupted: true, mirrored: false };
+    const text = itemListingToPobText(corrupted);
+    expect(text).toContain('Item Level: 82');
+    expect(text).toMatch(/^Corrupted$/m);
+    const parsed = parseItem(text);
+    expect(parsed.unknown).toEqual([]);
+  });
 });

@@ -106,9 +106,10 @@ export class ValidationService {
 
       // PoB2 exports the deficit to the raised cap; use it when present.
       const exportedMissing = getResist(`Missing${name}Resist`);
+      const cap = getResist(`${name}ResistMax`) ?? resistCap;
       const missing = exportedMissing != null && exportedMissing > 0
         ? exportedMissing
-        : Math.max(0, resistCap - value);
+        : Math.max(0, cap - value);
 
       if (key !== 'ChaosResist' && missing > 0) {
         criticalIssues.push(this.createResistIssue(name, value, value + missing));
@@ -367,8 +368,7 @@ export class ValidationService {
           recommendedValue: 95,
           suggestions: [
             'Add accuracy to gear (gloves, helmet, jewelry)',
-            'Enable Precision aura',
-            'Allocate accuracy nodes on the passive tree',
+            'Take accuracy nodes on the passive tree',
             'Consider using a "Hits can\'t be Evaded" weapon',
           ],
           location: 'Gear & Tree',
@@ -383,8 +383,7 @@ export class ValidationService {
           recommendedValue: 95,
           suggestions: [
             'Add more accuracy to gear',
-            'Enable or level up Precision aura',
-            'Allocate nearby accuracy nodes',
+            'Take nearby accuracy nodes',
           ],
           location: 'Gear & Tree',
         });
@@ -438,7 +437,7 @@ export class ValidationService {
         title: 'Consider Poison Immunity',
         description: 'Poison immunity is useful for certain map mods and enemy types.',
         suggestions: [
-          `Add a "of Curing" suffix to a utility flask`,
+          `Add a poison-removal suffix to a charm or flask`,
           `Poison immunity is less critical than freeze/bleed`,
         ],
         location: 'Flasks',

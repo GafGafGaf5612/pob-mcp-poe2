@@ -37,6 +37,9 @@ interface UpgradeContext {
   };
   budget: BudgetConstraints;
   league: string;
+  /** Value-unit rates (value units per 1 currency) and the unit's name. */
+  valueRates?: Map<string, number>;
+  valueCurrency?: string;
 }
 
 function getModText(mod: unknown): string {
@@ -61,7 +64,8 @@ export class ItemRecommendationEngine {
     resistanceGaps: ResistanceRequirements,
     budget: BudgetConstraints,
     league: string,
-    slots?: string[]
+    slots?: string[],
+    pricing?: { valueRates: Map<string, number>; valueCurrency: string }
   ): Promise<ItemRecommendation[]> {
     const searchSlots = slots || ['Ring 1', 'Ring 2', 'Amulet', 'Belt', 'Gloves', 'Boots', 'Helmet'];
     const allRecommendations: ItemRecommendation[] = [];
@@ -85,6 +89,8 @@ export class ItemRecommendationEngine {
         },
         budget,
         league,
+        valueRates: pricing?.valueRates,
+        valueCurrency: pricing?.valueCurrency,
       };
 
       const slotRecs = items.map((item, index) =>
@@ -116,7 +122,15 @@ export class ItemRecommendationEngine {
     searchId: string
   ): ItemRecommendation {
     const item = listing.item;
-    const price = listing.listing.price?.amount || 0;
+    const rawPrice = listing.listing.price;
+    let price = 0;
+    let priceKnown = true;
+    if (rawPrice) {
+      const rate = context.valueRates?.get(rawPrice.currency);
+      price = context.valueRates ? (rate ?? Number.NaN) * rawPrice.amount : rawPrice.amount;
+      priceKnown = Number.isFinite(price);
+    }
+    const priceForScore = priceKnown ? price : Number.POSITIVE_INFINITY;
 
     // Extract resistances from mods
     const resistances = this.extractResistances(item);
@@ -146,8 +160,8 @@ export class ItemRecommendationEngine {
       resistGain.chaos = provided;
     }
 
-    // Calculate efficiency (resistance per chaos)
-    const efficiency = price > 0 ? (totalResistanceProvided / price) * 10 : totalResistanceProvided;
+    // Calculate efficiency (resistance per value unit)
+    const efficiency = priceKnown && price > 0 ? (totalResistanceProvided / price) * 10 : 0;
 
     // Calculate score (0-100)
     let score = 0;
@@ -159,8 +173,8 @@ export class ItemRecommendationEngine {
     score += Math.min(30, efficiency * 3);
 
     // Price bonus (0-20 points) - cheaper is better
-    if (price <= context.budget.maxPricePerItem) {
-      score += 20 * (1 - (price / context.budget.maxPricePerItem));
+    if (Number.isFinite(priceForScore) && priceForScore <= context.budget.maxPricePerItem) {
+      score += 20 * (1 - (priceForScore / context.budget.maxPricePerItem));
     }
 
     // Priority based on score
@@ -177,10 +191,10 @@ export class ItemRecommendationEngine {
     }
 
     if (efficiency > 5) {
-      reasons.push('Excellent efficiency (resistance per chaos)');
+      reasons.push(`Excellent efficiency (resistance per ${context.valueCurrency ?? 'currency'})`);
     }
 
-    if (price <= context.budget.maxPricePerItem * 0.5) {
+    if (Number.isFinite(priceForScore) && priceForScore <= context.budget.maxPricePerItem * 0.5) {
       reasons.push('Budget-friendly option');
     }
 
@@ -202,8 +216,8 @@ export class ItemRecommendationEngine {
       reasons,
       priority,
       costBenefit: {
-        price,
-        currency: listing.listing.price?.currency || 'chaos',
+        price: priceKnown ? price : 0,
+        currency: context.valueCurrency ?? listing.listing.price?.currency ?? 'value',
         resistGain,
         efficiency,
         pointsPerChaos: efficiency,

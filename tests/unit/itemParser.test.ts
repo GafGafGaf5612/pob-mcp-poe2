@@ -288,7 +288,7 @@ describe("itemParser — variant groups", () => {
   });
 });
 
-describe.skip("itemParser — catalysts (PoE1 fixture; PoE2 catalyst use is not verified)", () => {
+describe("itemParser — catalysts", () => {
   const ring = (catalystLine: string) =>
     item(`
       Rarity: RARE
@@ -360,7 +360,7 @@ describe.skip("itemParser — catalysts (PoE1 fixture; PoE2 catalyst use is not 
         Catalyst: Adaptive
         CatalystQuality: 20
         Implicits: 0
-        {tags:jewellery_attribute}{range:1}+(20-24) to Dexterity and Intelligence
+        {tags:attribute}{range:1}+(20-24) to Dexterity and Intelligence
       `)
     );
     expect(parsed.mods[0].text).toBe("+28 to Dexterity and Intelligence");

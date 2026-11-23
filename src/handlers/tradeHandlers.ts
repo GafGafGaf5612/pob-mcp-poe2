@@ -129,9 +129,6 @@ export async function handleSearchTradeItems(
       builder.withRarity(effectiveRarity);
     }
 
-    if (min_links) {
-      builder.withLinks(min_links);
-    }
 
     const statFilters = toStatFilters(stats, mods);
     if (statFilters.length > 0) {
@@ -361,19 +358,24 @@ export async function handleGetLeagues(
 async function getEconomyContext(
   ninjaClient: PoeNinjaClient | undefined,
   league: string,
-): Promise<{ primary: string; valueRates: Map<string, number> }> {
-  if (!ninjaClient) return { primary: 'primary', valueRates: new Map() };
+): Promise<{ primary: string; valueCurrency: string; valueRates: Map<string, number> }> {
+  if (!ninjaClient) return { primary: 'primary', valueCurrency: 'value', valueRates: new Map() };
   try {
     const overview = await ninjaClient.getEconomyOverview(league);
     const unitsPerPrimary = await ninjaClient.getExchangeMap(league);
+    // Value the items in Exalted (trade2's default price option) when the feed
+    // has it, else in the feed's own primary. Metrics are then not denominated
+    // in a unit whose magnitude swings with the primary.
+    const valueCurrency = unitsPerPrimary.has('exalted') ? 'exalted' : overview.primary;
+    const perValueUnit = unitsPerPrimary.get(valueCurrency) ?? 1;
     const valueRates = new Map<string, number>();
     for (const [currency, units] of unitsPerPrimary.entries()) {
-      if (units > 0) valueRates.set(currency, 1 / units);
+      if (units > 0) valueRates.set(currency, perValueUnit / units);
     }
-    return { primary: overview.primary, valueRates };
+    return { primary: overview.primary, valueCurrency, valueRates };
   } catch (error) {
     console.error('[Trade] Failed to fetch currency rates from poe.ninja:', error);
-    return { primary: 'primary', valueRates: new Map() };
+    return { primary: 'primary', valueCurrency: 'value', valueRates: new Map() };
   }
 }
 
@@ -383,10 +385,10 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
   output += `🔗 ${getTradeSearchUrl(league, searchId)}\n\n`;
 
   // Fetch real-time currency rates from poe.ninja
-  const { primary, valueRates } = await getEconomyContext(ninjaClient, league);
+  const { valueCurrency, valueRates } = await getEconomyContext(ninjaClient, league);
 
   // Analyze items for cost/benefit with real rates
-  const analyzer = new CostBenefitAnalyzer();
+  const analyzer = new CostBenefitAnalyzer({ valueCurrency });
   const analyses = analyzer.analyzeAndRank(items, valueRates);
 
   for (let i = 0; i < analyses.length; i++) {
@@ -424,8 +426,10 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
 
     if (price) {
       output += `   Price: ${price.amount} ${price.currency}`;
-      if (analysis.priceInPrimary > 0) {
-        output += ` (≈ ${analysis.priceInPrimary.toFixed(2)} ${primary})`;
+      if (analysis.priceConvertible) {
+        output += ` (≈ ${analysis.priceInValueUnit.toFixed(2)} ${valueCurrency})`;
+      } else {
+        output += ` (no ${valueCurrency} rate for ${price.currency})`;
       }
       output += `\n`;
     } else {
@@ -449,10 +453,7 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
 
     // Links
     if (item.sockets && item.sockets.length > 0) {
-      const maxLinks = getMaxLinks(item.sockets);
-      if (maxLinks > 1) {
-        output += `   Links: ${maxLinks}L\n`;
-      }
+      output += `   Rune sockets: ${item.sockets.length}\n`;
     }
 
     // Show key stats in condensed format
@@ -471,18 +472,6 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
 
   output += `\n💎=excellent ✨=good ⚠️=poor 💰=budget 🟢=online 🔴=offline`;
   return output;
-}
-
-function getMaxLinks(sockets: Array<{ group: number }>): number {
-  if (sockets.length === 0) {
-    return 0;
-  }
-  const groups = new Map<number, number>();
-  for (const socket of sockets) {
-    const count = groups.get(socket.group) || 0;
-    groups.set(socket.group, count + 1);
-  }
-  return Math.max(...groups.values());
 }
 
 /**
@@ -590,7 +579,7 @@ export async function handleFindResistanceGear(
       chaos_resist_needed = 0,
       max_price_per_item = 50,
       total_budget = 200,
-      currency = 'chaos',
+      currency = 'exalted',
       slots,
       limit = 8,
     } = args;
@@ -614,11 +603,13 @@ export async function handleFindResistanceGear(
       currency,
     };
 
+    const { valueCurrency, valueRates } = await getEconomyContext(context.ninjaClient, league);
     const recommendations = await context.recommendationEngine.findResistanceGear(
       resistanceGaps,
       budget,
       league,
-      slots
+      slots,
+      { valueRates, valueCurrency },
     );
 
     if (recommendations.length === 0) {
@@ -662,7 +653,11 @@ function formatResistanceRecommendations(
     output += `   Score: ${rec.score.toFixed(1)}/100 (${rec.priority} priority)\n`;
 
     if (price) {
-      output += `   Price: ${price.amount} ${price.currency}\n`;
+      output += `   Price: ${price.amount} ${price.currency}`;
+      if (rec.costBenefit.price > 0) {
+        output += ` (≈ ${rec.costBenefit.price.toFixed(2)} ${rec.costBenefit.currency})`;
+      }
+      output += `\n`;
     }
 
     if (rec.costBenefit.resistGain) {
@@ -771,7 +766,8 @@ function formatItemComparison(
       priceAmount: price?.amount || 0,
       ilvl: item.ilvl,
       corrupted: item.corrupted || false,
-      links: item.sockets ? getMaxLinks(item.sockets) : 0,
+      links: 0,
+      runeSockets: item.sockets?.length ?? 0,
       life: extractStatValue(item, 'life'),
       es: extractStatValue(item, 'energy shield'),
       armour: extractStatValue(item, 'armour'),
