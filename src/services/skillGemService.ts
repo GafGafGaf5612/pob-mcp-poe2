@@ -129,15 +129,17 @@ export class SkillGemService {
     const activeGem = skill.gems[0]; // First gem is usually active skill
     const supportGems = skill.gems.slice(1);
 
+    const activeName = activeGem.nameSpec || activeGem.gemId || "";
+
     // Detect archetype
     const archetype = this.detectArchetype(activeGem);
-    const archetypeMatch = this.calculateArchetypeMatch(supportGems, archetype);
+    const archetypeMatch = this.calculateArchetypeMatch(supportGems, archetype, activeName);
 
     // Rate each support gem
-    const supports = supportGems.map((gem) => this.rateSupport(gem, archetype));
+    const supports = supportGems.map((gem) => this.rateSupport(gem, archetype, activeName));
 
     // Detect issues
-    const issues = this.detectIssues(supportGems, archetype);
+    const issues = this.detectIssues(supportGems, archetype, activeName);
 
     return {
       activeSkill: {
@@ -340,6 +342,17 @@ export class SkillGemService {
    */
   private detectArchetype(activeGem: PoBGem): ArchetypeTemplate {
     const gemName = activeGem.nameSpec || activeGem.gemId || "";
+    if (this.gems05ByName.has(gemName)) {
+      // The hand-written archetype list is PoE1 vocabulary. For a PoE2 gem,
+      // support quality is decided by tag compatibility, not by that list.
+      return {
+        name: "PoE2 tags",
+        description: "PoE2 support compatibility from Data/Gems.lua tags",
+        required_tags: [],
+        recommended_supports: [],
+        avoid_supports: [],
+      };
+    }
     const tags = this.getGemTags(gemName);
 
     // Try to match archetype based on tags
@@ -357,8 +370,13 @@ export class SkillGemService {
   /**
    * Calculate archetype match percentage
    */
-  private calculateArchetypeMatch(supports: PoBGem[], archetype: ArchetypeTemplate): number {
+  private calculateArchetypeMatch(supports: PoBGem[], archetype: ArchetypeTemplate, activeName: string): number {
     const supportNames = supports.map((s) => s.nameSpec || s.gemId || "");
+    if (this.gems05ByName.has(activeName)) {
+      if (supportNames.length === 0) return 100;
+      const compatible = supportNames.filter((name) => this.isSupportCompatibleForSkill(name, activeName)).length;
+      return Math.round((compatible / supportNames.length) * 100);
+    }
     const recommended = archetype.recommended_supports.map((r) => r.gem);
     const avoided = archetype.avoid_supports;
 
@@ -381,7 +399,8 @@ export class SkillGemService {
    */
   private rateSupport(
     gem: PoBGem,
-    archetype: ArchetypeTemplate
+    archetype: ArchetypeTemplate,
+    activeName: string,
   ): {
     name: string;
     level: number;
@@ -397,7 +416,10 @@ export class SkillGemService {
     const issues: string[] = [];
     const recommendations: string[] = [];
 
-    // Check if recommended by archetype
+    const isPoe2Gem = this.gems05ByName.has(name);
+    const isCompatible = isPoe2Gem ? this.isSupportCompatibleForSkill(name, activeName) : false;
+
+    // Check if recommended by archetype (PoE1 fallback only).
     const isRecommended = archetype.recommended_supports.some((r) => r.gem === name);
     const isAvoided = archetype.avoid_supports.includes(name);
 
@@ -417,7 +439,14 @@ export class SkillGemService {
 
     // Determine rating
     let rating: "excellent" | "good" | "suboptimal" | "poor";
-    if (isAvoided) {
+    if (isPoe2Gem) {
+      if (!isCompatible) {
+        rating = "poor";
+        issues.push(`Support tags do not fit ${activeName}`);
+      } else {
+        rating = quality >= 20 ? "excellent" : "good";
+      }
+    } else if (isAvoided) {
       rating = "poor";
       issues.push("Not recommended for this build archetype");
     } else if (isRecommended && quality >= 20) {
@@ -442,17 +471,20 @@ export class SkillGemService {
   /**
    * Detect issues with skill setup
    */
-  private detectIssues(supports: PoBGem[], archetype: ArchetypeTemplate): string[] {
+  private detectIssues(supports: PoBGem[], archetype: ArchetypeTemplate, activeName: string): string[] {
     const issues: string[] = [];
     const supportNames = supports.map((s) => s.nameSpec || s.gemId || "");
 
-    // Check for missing recommended supports
-    const missingRecommended = archetype.recommended_supports
-      .filter((r) => r.priority <= 3)
-      .filter((r) => !supportNames.includes(r.gem));
+    // The missing-recommended list is PoE1 vocabulary and does not apply to a
+    // PoE2 active gem, whose supports are judged by tags.
+    if (!this.gems05ByName.has(activeName)) {
+      const missingRecommended = archetype.recommended_supports
+        .filter((r) => r.priority <= 3)
+        .filter((r) => !supportNames.includes(r.gem));
 
-    if (missingRecommended.length > 0) {
-      issues.push(`Missing critical support: ${missingRecommended[0].gem}`);
+      if (missingRecommended.length > 0) {
+        issues.push(`Missing critical support: ${missingRecommended[0].gem}`);
+      }
     }
 
     // Check for conflicts

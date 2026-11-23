@@ -1228,7 +1228,7 @@ export function getOptimizationToolSchemas(): ToolSchema[] {
     {
       name: "optimize_skill_links",
       truncatable: true,
-      description: "Analyze skill gem setups for 'more' multipliers, penetration, and support gem synergies. Flags missing multiplicative damage supports and suggests clear-speed vs bossing balance.",
+      description: "Analyze PoE2 gem groups for 'more' multipliers, penetration and support synergy. A group has 1 active gem plus support slots; there are no links.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1398,7 +1398,7 @@ export function getSkillGemToolSchemas(): ToolSchema[] {
     {
       name: "analyze_skill_links",
       truncatable: true,
-      description: "Analyze skill gem setup and evaluate support gem choices. Detects build archetype, rates each support gem, and identifies issues with current setup.",
+      description: "Analyze a PoE2 socket group: active-skill tags, support compatibility from Data/Gems.lua, quality issues, and gem count. PoE2 has support slots, not links.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1417,7 +1417,7 @@ export function getSkillGemToolSchemas(): ToolSchema[] {
     {
       name: "suggest_support_gems",
       truncatable: true,
-      description: "Get intelligent support gem recommendations based on build archetype. Provides ranked suggestions with DPS estimates, cost, and reasoning.",
+      description: "Rank compatible PoE2 supports by a measured DPS delta: each candidate is swapped into the real socket group, calculated, and the group is restored.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1448,7 +1448,7 @@ export function getSkillGemToolSchemas(): ToolSchema[] {
     {
       name: "compare_gem_setups",
       truncatable: true,
-      description: "Compare multiple gem configurations side-by-side to evaluate different options. NOTE: Full DPS comparison requires Lua bridge integration (future enhancement).",
+      description: "Measure multiple gem setups by swapping each into the socket group, calculating DPS, and restoring the original group. Requires the Lua bridge.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1500,7 +1500,7 @@ export function getSkillGemToolSchemas(): ToolSchema[] {
     {
       name: "find_optimal_links",
       truncatable: true,
-      description: "Auto-generate the best support gem combination for a skill based on budget and optimization goal. Provides step-by-step upgrade path.",
+      description: "Rank supports for a PoE2 gem group (1 active gem + support slots) by measured DPS. The tool name is kept for compatibility; there are no links in PoE2.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1514,7 +1514,7 @@ export function getSkillGemToolSchemas(): ToolSchema[] {
           },
           link_count: {
             type: "number",
-            description: "Number of links (4, 5, or 6)",
+            description: "Number of gems in the group (4, 5, or 6: 1 active + support slots)",
           },
           budget: {
             type: "string",

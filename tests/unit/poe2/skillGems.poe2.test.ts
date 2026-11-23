@@ -16,4 +16,26 @@ describe("PoE2 gem data and support compatibility", () => {
     expect(service.isSupportCompatibleForSkill("Scouring Flame", "Fireball")).toBe(true);
     expect(service.isSupportCompatibleForSkill("Scouring Flame", "Lightning Arrow")).toBe(false);
   });
+
+  test("analysis rates a compatible PoE2 support without the PoE1 recommended list", () => {
+    const build = {
+      Skills: {
+        SkillSet: {
+          Skill: {
+            slot: "Weapon 1",
+            Gem: [
+              { nameSpec: "Crossbow Shot", level: "20", quality: "0" },
+              { nameSpec: "Ammo Conservation II", level: "1", quality: "0" },
+            ],
+          },
+        },
+      },
+    } as never;
+    const analysis = new SkillGemService().analyzeSkillLinks(build, 0);
+    const support = analysis.supports[0];
+    expect(support.rating).toBe("good");
+    expect(support.issues ?? []).not.toEqual(
+      expect.arrayContaining(["Not in recommended support list for this archetype"]),
+    );
+  });
 });
