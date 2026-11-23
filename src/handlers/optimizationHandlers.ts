@@ -1,9 +1,9 @@
-import { toFiniteNumber, type PoBLuaApiClient, type SearchedNode } from "../pobLuaBridge.js";
+import { toFiniteNumber, type PoBLuaApiClient, type SearchedNode, type TreeState } from "../pobLuaBridge.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import type { BuildService } from "../services/buildService.js";
 import type { TreeService } from "../services/treeService.js";
 import type { OptimizationConstraints } from "../types/optimization.js";
-import type { PassiveTreeData } from "../types.js";
+import type { PassiveTreeData, PassiveTreeNode } from "../types.js";
 import {
   DEFENSIVE_STAT_FIELDS,
   analyzeDefenses,
@@ -14,6 +14,7 @@ import { runResistanceSweep } from "../services/resistanceSweep.js";
 import { wrapHandler } from "../utils/errorHandling.js";
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
 import { loadBuildIfDifferent, readNamedBuild } from "../utils/namedBuild.js";
+import { checkPointBudget } from "../services/pointBudget.js";
 
 /** PoB's blank level 1 character: 60 Life, no Energy Shield, no Ward. */
 const BLANK_CHARACTER_POOL = 60;
@@ -24,6 +25,57 @@ interface OptimizationHandlerContext {
   pobDirectory: string;
   getLuaClient: () => PoBLuaApiClient | null;
   ensureLuaClient: () => Promise<void>;
+}
+
+function pointBudgetFor(tree: TreeState) {
+  const pointsBudget = tree.pointsBudget ?? 123;
+  const commonPointsUsed = tree.commonPointsUsed ?? (tree.nodes?.length ?? 0);
+  return {
+    pointsBudget,
+    commonPointsUsed,
+    ...checkPointBudget({
+      commonPointsUsed,
+      pointsBudget,
+      ascendancyPointsUsed: tree.ascendancyPointsUsed ?? 0,
+      secondaryAscendancyPointsUsed: tree.secondaryAscendancyPointsUsed ?? 0,
+      ascendancyPointsMax: tree.ascendancyPointsMax,
+      secondaryAscendancyPointsMax: tree.secondaryAscendancyPointsMax,
+    }),
+  };
+}
+
+function formatBudgetLine(tree: TreeState): string {
+  const budget = pointBudgetFor(tree);
+  return `Point budget: ${budget.commonPointsUsed}/${budget.pointsBudget} common (${budget.spare} spare), ` +
+    `${tree.ascendancyPointsUsed ?? 0}/${tree.ascendancyPointsMax ?? 8} ascendancy` +
+    (budget.legal ? "" : ` — ${budget.warnings.join("; ")}`);
+}
+
+function formatChange(before: number, after: number): string {
+  if (before === 0) return `${Math.round(after)}`;
+  const pct = ((after - before) / before) * 100;
+  return `${Math.round(before)} → ${Math.round(after)} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`;
+}
+
+async function measureAllocation(
+  luaClient: PoBLuaApiClient,
+  pathIds: string[],
+): Promise<{ dps: string; ehp: string; dpsDelta: number; ehpDelta: number } | null> {
+  try {
+    const { base, output } = await luaClient.calcWith({ addNodes: pathIds.map(Number) });
+    const dpsBefore = toFiniteNumber(base.CombinedDPS) ?? toFiniteNumber(base.TotalDPS) ?? 0;
+    const dpsAfter = toFiniteNumber(output.CombinedDPS) ?? toFiniteNumber(output.TotalDPS) ?? 0;
+    const ehpBefore = toFiniteNumber(base.TotalEHP) ?? 0;
+    const ehpAfter = toFiniteNumber(output.TotalEHP) ?? 0;
+    return {
+      dps: formatChange(dpsBefore, dpsAfter),
+      ehp: formatChange(ehpBefore, ehpAfter),
+      dpsDelta: dpsAfter - dpsBefore,
+      ehpDelta: ehpAfter - ehpBefore,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function handleAnalyzeDefenses(
@@ -139,7 +191,7 @@ export async function handleSuggestOptimalNodes(
       await luaClient.loadBuildXml(buildXml, buildName, resolveBuildFile(buildName, context.pobDirectory));
     }
 
-    const points = pointsAvailable || 10;
+    const requestedPoints = pointsAvailable || 10;
 
     // Detect build archetype from active skills to improve relevance
     let buildKeywords: string[] = [];
@@ -235,12 +287,19 @@ export async function handleSuggestOptimalNodes(
       return true;
     });
 
-    // Get current stats for context
+    // Get current stats and the PoE2 budget for context.
     const stats = await luaClient.getStats();
+    const tree = await luaClient.getTree();
+    const budget = pointBudgetFor(tree);
+    const points = Math.min(requestedPoints, budget.spare);
+    const treeData = await context.treeService.getTreeData(tree.treeVersion);
+    const allocatedIds = new Set((tree.nodes ?? []).map(String));
 
     let text = `=== Suggested Nodes for Goal: ${goalString} ===\n\n`;
     text += `Build: ${buildName}\n`;
-    text += `Points to spend: ${points}\n\n`;
+    text += `Points to spend: ${points}` +
+      (points < requestedPoints ? ` (requested ${requestedPoints}; capped by ${budget.spare} spare point(s))` : "") + `\n`;
+    text += `${formatBudgetLine(tree)}\n\n`;
 
     // Show current relevant stats
     if (goal === 'life' || goal === 'defense') {
@@ -254,24 +313,71 @@ export async function handleSuggestOptimalNodes(
     }
     text += '\n';
 
-    if (uniqueNodes.length === 0) {
-      text += `No unallocated nodes found matching "${goalString}".\n`;
+    // Keep the candidate list honest: a global keyword hit that has no path
+    // from the allocated tree is not a recommendation. Each surviving entry is
+    // measured with calcWith, the same non-mutating path lua_simulate uses.
+    const maxMeasurements = Math.min(points, 5);
+    const measured: Array<{
+      node: PassiveTreeNode;
+      nodeId: string;
+      pathCost: number;
+      dps: string;
+      ehp: string;
+      dpsDelta: number;
+      ehpDelta: number;
+    }> = [];
+    const tryMeasure = async (nodeId: string, node: PassiveTreeNode) => {
+      if (measured.length >= maxMeasurements) return;
+      const path = context.treeService.findShortestPaths(allocatedIds, nodeId, treeData)[0];
+      if (!path || path.cost > budget.spare) return;
+      const measurement = await measureAllocation(luaClient, path.nodes);
+      if (!measurement) return;
+      measured.push({ node, nodeId, pathCost: path.cost, ...measurement });
+    };
+    for (const searched of uniqueNodes) {
+      if (measured.length >= maxMeasurements) break;
+      const nodeId = String(searched.id);
+      const node = treeData.nodes.get(nodeId);
+      if (node) await tryMeasure(nodeId, node);
+    }
+    // Global keyword hits are often far away. Fall back to the reachable
+    // frontier so the tool still answers with a measured, legal allocation.
+    if (measured.length === 0) {
+      const nearbyFilter = goal === 'damage' || goal === 'dps' ? 'damage'
+        : goal === 'defense' || goal === 'life' ? 'life'
+          : goal === 'es' ? 'energy shield'
+            : undefined;
+      for (const entry of context.treeService.findNearbyNodes(allocatedIds, treeData, 3, nearbyFilter)) {
+        if (measured.length >= maxMeasurements) break;
+        await tryMeasure(entry.nodeId, entry.node);
+      }
+    }
+    const goalMetric = (entry: (typeof measured)[number]) =>
+      goal === 'damage' || goal === 'dps' ? entry.dpsDelta
+        : goal === 'defense' || goal === 'life' || goal === 'es' ? entry.ehpDelta
+          : entry.dpsDelta + entry.ehpDelta;
+    measured.sort((a, b) => goalMetric(b) - goalMetric(a));
+
+    if (measured.length === 0) {
+      text += `No unallocated node matching "${goalString}" has a measured path within ${budget.spare} spare point(s).\n`;
       text += `Try a different goal: damage, defense, life, es, resist, speed\n`;
     } else {
-      text += `**Recommended Nodes (top ${Math.min(uniqueNodes.length, points)} unallocated):**\n\n`;
-      for (const node of uniqueNodes.slice(0, points)) {
-        const typeTag = node.type === 'keystone' ? ' [KEYSTONE]' : node.type === 'notable' ? ' [Notable]' : '';
-        text += `**${node.name}**${typeTag}\n`;
-        text += `  Node ID: ${node.id}\n`;
-        if (node.stats && node.stats.length > 0) {
-          for (const stat of node.stats.slice(0, 3)) {
+      text += `**Measured Nodes (top ${measured.length}, sorted by ${goal}):**\n\n`;
+      for (const entry of measured) {
+        const typeTag = entry.node.isKeystone ? ' [KEYSTONE]' : entry.node.isNotable ? ' [Notable]' : '';
+        text += `**${entry.node.name || 'Unnamed'}**${typeTag}\n`;
+        text += `  Node ID: ${entry.nodeId}\n`;
+        text += `  Path cost: ${entry.pathCost} point(s)\n`;
+        text += `  DPS: ${entry.dps}\n`;
+        text += `  EHP: ${entry.ehp}\n`;
+        if (entry.node.stats && entry.node.stats.length > 0) {
+          for (const stat of entry.node.stats.slice(0, 3)) {
             text += `  - ${stat}\n`;
           }
         }
         text += '\n';
       }
-      text += `\n💡 Use get_nearby_nodes to find nodes reachable from your current tree.\n`;
-      text += `💡 Use lua_set_tree with updated node IDs to apply changes.\n`;
+      text += `\n💡 Use update_tree_delta with the chosen node IDs to allocate the path.\n`;
     }
 
     return {
@@ -298,15 +404,18 @@ export async function handleOptimizeTree(
       await luaClient.loadBuildXml(buildXml, buildName, resolveBuildFile(buildName, context.pobDirectory));
     }
 
-    const points = maxPoints || 10;
+    const requestedPoints = maxPoints || 10;
     const goal = (goalString || 'balanced').toLowerCase();
 
     // Get current stats
     const stats = await luaClient.getStats();
 
-    // Get allocated nodes count
+    // Get allocated nodes count and the PoE2 budget from PoB2 itself.
     const tree = await luaClient.getTree();
     const allocatedCount = tree?.nodes?.length || 0;
+    const budget = pointBudgetFor(tree);
+    const points = Math.min(requestedPoints, budget.spare);
+    const budgetCapped = points < requestedPoints;
 
     // Get nearby notable/keystone recommendations via TreeService
     // For in-memory builds (no file on disk), fall back to the node IDs from the Lua bridge
@@ -346,8 +455,10 @@ export async function handleOptimizeTree(
 
     let text = `=== Tree Optimization: ${buildName} ===\n\n`;
     text += `Goal: ${goalString}\n`;
-    text += `Points to optimize: ${points}\n`;
-    text += `Currently allocated: ${allocatedCount} nodes\n\n`;
+    text += `Points to optimize: ${points}` +
+      (budgetCapped ? ` (requested ${requestedPoints}; capped by ${budget.spare} spare point(s))` : "") + `\n`;
+    text += `Currently allocated: ${allocatedCount} nodes\n`;
+    text += `${formatBudgetLine(tree)}\n\n`;
 
     // Current stats summary
     text += `=== Current Stats ===\n`;
@@ -356,23 +467,46 @@ export async function handleOptimizeTree(
     text += `Total DPS: ${stats.TotalDPS ? Math.round(Number(stats.TotalDPS)).toLocaleString() : 'N/A'}\n`;
     text += `Fire/Cold/Lightning Resist: ${stats.FireResist || 0}%/${stats.ColdResist || 0}%/${stats.LightningResist || 0}%\n\n`;
 
-    // Recommendations based on nearby nodes
-    if (candidateNodes.length > 0) {
-      text += `=== Recommended Allocations (within 3 nodes) ===\n\n`;
-      let count = 0;
-      for (const { node, nodeId } of candidateNodes.slice(0, points)) {
-        const typeTag = node.isKeystone ? ' [KEYSTONE]' : node.isNotable ? ' [Notable]' : '';
-        text += `${count + 1}. **${node.name || 'Unnamed'}**${typeTag} [${nodeId}]\n`;
-        if (node.stats && node.stats.length > 0) {
-          for (const stat of (node.stats as string[]).slice(0, 2)) {
+    // Recommendations based on nearby nodes. Every entry is measured with the
+    // same non-mutating calcWith path lua_simulate uses, so a suggestion that
+    // cannot allocate or does not calculate is not printed.
+    const measured: Array<{
+      node: PassiveTreeNode;
+      nodeId: string;
+      pathCost: number;
+      dps: string;
+      ehp: string;
+      dpsDelta: number;
+      ehpDelta: number;
+    }> = [];
+    for (const { node, nodeId } of candidateNodes) {
+      if (measured.length >= points) break;
+      const path = context.treeService.findShortestPaths(allocatedNodes, nodeId, treeData)[0];
+      if (!path || path.cost > budget.spare) continue;
+      const measurement = await measureAllocation(luaClient, path.nodes);
+      if (!measurement) continue;
+      measured.push({ node, nodeId, pathCost: path.cost, ...measurement });
+    }
+
+    if (measured.length > 0) {
+      text += `=== Measured Allocations (within 3 nodes) ===\n\n`;
+      text += `Each entry is an independent alternative; DPS/EHP are measured by calcWith on the loaded build.\n\n`;
+      for (let i = 0; i < measured.length; i++) {
+        const entry = measured[i];
+        const typeTag = entry.node.isKeystone ? ' [KEYSTONE]' : entry.node.isNotable ? ' [Notable]' : '';
+        text += `${i + 1}. **${entry.node.name || 'Unnamed'}**${typeTag} [${entry.nodeId}]\n`;
+        text += `   Path cost: ${entry.pathCost} point(s)\n`;
+        text += `   DPS: ${entry.dps}\n`;
+        text += `   EHP: ${entry.ehp}\n`;
+        if (entry.node.stats && entry.node.stats.length > 0) {
+          for (const stat of entry.node.stats.slice(0, 2)) {
             text += `   - ${stat}\n`;
           }
         }
-        count++;
       }
-      text += `\n💡 Use lua_set_tree with the node IDs to apply changes.\n`;
+      text += `\n💡 Use lua_set_tree or update_tree_delta with the node IDs to apply a chosen path.\n`;
     } else {
-      text += `No nearby nodes found matching the goal "${goalString}".\n`;
+      text += `No nearby node could be measured within the ${budget.spare} spare point(s).\n`;
       text += `Try get_nearby_nodes for unfiltered nearby node suggestions.\n`;
     }
 
@@ -380,7 +514,7 @@ export async function handleOptimizeTree(
       text += `\n=== Constraints ===\n`;
       if (constraints.minLife) {
         const lifeNow = toFiniteNumber(stats.Life) ?? 0;
-        text += `- Min Life ${constraints.minLife}: currently ${lifeNow.toLocaleString()} — ${lifeNow >= constraints.minLife ? 'met by current build' : 'NOT met by current build'} (suggestions are not stat-recalculated)\n`;
+        text += `- Min Life ${constraints.minLife}: currently ${lifeNow.toLocaleString()} — ${lifeNow >= constraints.minLife ? 'met by current build' : 'NOT met by current build'} (measured suggestions are not filtered by this constraint)\n`;
       }
       if (constraints.minES) {
         const esNow = toFiniteNumber(stats.EnergyShield) ?? 0;

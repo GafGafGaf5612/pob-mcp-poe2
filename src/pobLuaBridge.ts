@@ -61,6 +61,20 @@ export interface TreeState {
    * unspent-point estimates.
    */
   ascendancyPointsUsed?: number;
+  /** PoE2 accounting from PassiveSpec:CountAllocNodes and Build.lua:1003. */
+  pointsUsed?: number;
+  commonPointsUsed?: number;
+  pointsBudget?: number;
+  maxWeaponSets?: number;
+  extraPoints?: number;
+  extraWeaponSetPoints?: number;
+  weaponSet1Used?: number;
+  weaponSet2Used?: number;
+  weaponSetBudget?: number;
+  secondaryAscendancyPointsUsed?: number;
+  ascendancyPointsMax?: number;
+  secondaryAscendancyPointsMax?: number;
+  socketsUsed?: number;
 }
 
 /** export_stats meta block (string fields nested under _meta, not numeric) */

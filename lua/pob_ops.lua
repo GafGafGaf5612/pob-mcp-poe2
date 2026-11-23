@@ -466,7 +466,6 @@ function M.get_tree()
     weaponSet2 = {},
     masteryEffects = {},
   }
-  local ascendancyPointsUsed = 0
   for id, _ in pairs(spec.allocNodes or {}) do
     table.insert(out.nodes, id)
     local node = spec.nodes and spec.nodes[id]
@@ -476,14 +475,32 @@ function M.get_tree()
     elseif allocMode == 2 then
       table.insert(out.weaponSet2, id)
     end
-    -- Ascendancy points spent = allocated ascendancy nodes, minus the free
-    -- ascendancy-start node every chosen ascendancy grants. TS-side guards
-    -- (max-8 cap, unspent-point estimates) treat it exactly this way.
-    if node and node.ascendancyName and node.isAscendancyStart ~= true then
-      ascendancyPointsUsed = ascendancyPointsUsed + 1
-    end
   end
-  out.ascendancyPointsUsed = ascendancyPointsUsed
+
+  -- PoB2's own accounting (PassiveSpec.lua:992 and Build.lua:1003): common and
+  -- weapon-set nodes share one pool, while ascendancy and secondary ascendancy
+  -- are separate 8-point pools. The budget is 99 + quest points + ExtraPoints;
+  -- QuestRewards.lua sums to 24 in 0.23.1, so the base budget is 123.
+  local used, ascUsed, secondaryAscUsed, socketsUsed, weaponSet1Used, weaponSet2Used =
+    spec:CountAllocNodes()
+  local output = build.calcsTab and build.calcsTab.mainOutput or nil
+  local extraPoints = tonumber(output and output.ExtraPoints) or 0
+  local extraWeaponSetPoints = tonumber(output and output.PassivePointsToWeaponSetPoints) or 0
+  local maxWeaponSets = tonumber(build.maxWeaponSets) or 0
+  out.pointsUsed = used
+  out.commonPointsUsed = used - math.min(weaponSet1Used, weaponSet2Used)
+  out.pointsBudget = 99 + maxWeaponSets + extraPoints
+  out.maxWeaponSets = maxWeaponSets
+  out.extraPoints = extraPoints
+  out.extraWeaponSetPoints = extraWeaponSetPoints
+  out.weaponSet1Used = weaponSet1Used
+  out.weaponSet2Used = weaponSet2Used
+  out.weaponSetBudget = maxWeaponSets + extraWeaponSetPoints
+  out.ascendancyPointsUsed = ascUsed
+  out.secondaryAscendancyPointsUsed = secondaryAscUsed
+  out.ascendancyPointsMax = 8
+  out.secondaryAscendancyPointsMax = 8
+  out.socketsUsed = socketsUsed
   for mastery, effect in pairs(spec.masterySelections or {}) do
     out.masteryEffects[mastery] = effect
   end
