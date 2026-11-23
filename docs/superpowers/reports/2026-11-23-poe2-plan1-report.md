@@ -102,6 +102,22 @@ Round-trip: `saveBuild` → `loadBuildXml` → Life/EHP unchanged (≤ 1e-6 rela
 6. `get_items` returns slots, not equipped items; the reference gate counts populated
    slots (`id > 0`) and asserts at least the source's 15 equipment entries.
 
+## Legacy PoE1 suite (not Plan 1 acceptance)
+
+`node node_modules/jest/bin/jest.js --runInBand` currently reports **9 failed suites / 30 failed
+tests / 581 passed** (611 total). The failing files are:
+
+`tests/unit/defensiveAnalyzer.test.ts`, `tests/unit/analyzeDefensesHandler.test.ts`,
+`tests/unit/simulateHandler.test.ts`, `tests/unit/affixRealData.test.ts`,
+`tests/unit/ailmentHandler.test.ts`, `tests/unit/connectNodesHandler.test.ts`,
+`tests/unit/affixHandlers.test.ts`, `tests/unit/luaReloadBuild.test.ts`,
+`tests/treeService.test.ts`.
+
+These are PoE1 fixtures and Windows path expectations (`3_29`/`3_30` tree data,
+`/builds/...` vs `E:\builds\...`, PoE1 mod data). **Not verified whether they were already
+red before Plan 1** — the baseline copy was accepted as-is and the PoE2 gate is
+`npm run test:poe2`. They are tracked as a Plan 2 cleanup, not hidden.
+
 ## Not in Plan 1
 
 - Trade2 search/fetch, poe.ninja economy, item text reconstruction — Plan 2.
