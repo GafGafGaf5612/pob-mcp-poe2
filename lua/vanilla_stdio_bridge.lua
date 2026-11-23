@@ -286,6 +286,32 @@ local ASCENDANCY_IDS = {
   [6] = { Assassin=1, Trickster=2, Saboteur=3 },
 }
 
+-- PoE2 classes/ascendancies come from TreeData/<version>/tree.lua, not the
+-- PoE1 static table above. Fall back to the static maps for PoE1 builds.
+local function buildClassMaps()
+  local treeClasses = build and build.spec and build.spec.tree and build.spec.tree.classes
+  if type(treeClasses) ~= 'table' or #treeClasses == 0 then
+    return CLASS_IDS, ASCENDANCY_IDS
+  end
+  local classIds, ascIds = {}, {}
+  for _, class in ipairs(treeClasses) do
+    if class.name and class.integerId then
+      classIds[class.name] = class.integerId
+      classIds[class.name:lower()] = class.integerId
+      if type(class.ascendancies) == 'table' then
+        ascIds[class.integerId] = {}
+        for index, ascendancy in ipairs(class.ascendancies) do
+          if ascendancy.name then
+            ascIds[class.integerId][ascendancy.name] = index
+            ascIds[class.integerId][ascendancy.name:lower()] = index
+          end
+        end
+      end
+    end
+  end
+  return classIds, ascIds
+end
+
 -- Evaluate upstream PoB's native anoint simulation without altering the loaded build.
 -- This follows NotableDBControl's MiscCalculator approach, while restoring the UI
 -- selection even if a candidate calculation fails.
@@ -412,8 +438,12 @@ handlers.new_build = function(params)
   restoreSharedData()
   lastLoadError = nil
   if params and (params.className or params.ascendancy) then
-    local classId = params.className and (CLASS_IDS[params.className] or CLASS_IDS[params.className:lower()]) or 0
-    local ascendId = params.ascendancy and ASCENDANCY_IDS[classId] and ASCENDANCY_IDS[classId][params.ascendancy] or 0
+    local classIds, ascIds = buildClassMaps()
+    local className = params.className and tostring(params.className) or nil
+    local ascendName = params.ascendancy and tostring(params.ascendancy) or nil
+    local classId = className and (classIds[className] or classIds[className:lower()]) or 0
+    local ascendId = ascendName and ascIds[classId] and
+      (ascIds[classId][ascendName] or ascIds[classId][ascendName:lower()]) or 0
     if build and build.spec then
       BuildOps.import_from_node_list(build.spec, classId, ascendId, 0, {}, {}, {}, nil)
     end
@@ -551,11 +581,30 @@ handlers.set_socket_group_enabled = op(BuildOps.set_socket_group_enabled, 'resul
 handlers.evaluate_anoint_candidates = evaluate_anoint_candidates
 handlers.generate_weighted_trade_query = generate_weighted_trade_query
 
+local function readPob2Version()
+  local root = os.getenv('POB2_ROOT')
+  local file = root and io.open(root .. '/manifest.xml', 'rb')
+  if not file then return nil end
+  local text = file:read('*a')
+  file:close()
+  return text:match('Version number="([^"]+)"')
+end
+
 handlers.get_capabilities = function()
   local actions = { 'quit' }
   for name in pairs(handlers) do table.insert(actions, name) end
   table.sort(actions)
-  return { ok = true, capabilities = { mode = 'vanilla', adapter = 'vanilla-stdio-v2', actions = actions } }
+  return {
+    ok = true,
+    capabilities = {
+      mode = 'vanilla',
+      adapter = 'vanilla-stdio-v2',
+      game = 'poe2',
+      pobVersion = readPob2Version(),
+      treeVersion = build and build.spec and build.spec.treeVersion or nil,
+      actions = actions,
+    },
+  }
 end
 
 -- Actions that still answer after a failed load; everything else reads the

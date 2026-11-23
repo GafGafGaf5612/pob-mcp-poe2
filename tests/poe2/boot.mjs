@@ -29,12 +29,21 @@ const client = new PoBLuaApiClient({
 try {
   await client.start();
   if (!(await client.ping())) throw new Error("no ping");
+  const capabilities = await client.getCapabilities();
+  if (capabilities.game !== "poe2") {
+    throw new Error(`unexpected capabilities: ${JSON.stringify(capabilities)}`);
+  }
   await client.newBuild();
   const stats = await client.getStats(["Life", "Mana", "Spirit"]);
   if (stats.Life !== 65 || stats.Mana !== 50 || stats.Spirit !== 100) {
     throw new Error(`unexpected level-1 stats: ${JSON.stringify(stats)}`);
   }
-  log(`PASS boot: ${JSON.stringify(stats)}`);
+  await client.newBuild({ className: "Witch", ascendancy: "Infernalist" });
+  const info = await client.getBuildInfo();
+  if (info.className !== "Witch" || info.ascendClassName !== "Infernalist") {
+    throw new Error(`unexpected class mapping: ${JSON.stringify(info)}`);
+  }
+  log(`PASS boot: ${JSON.stringify({ stats, capabilities, info })}`);
 } catch (error) {
   log(`FAIL boot: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;

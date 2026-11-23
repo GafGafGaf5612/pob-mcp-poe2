@@ -6,8 +6,9 @@
 
 import { PoBLuaApiClient } from '../pobLuaBridge.js';
 import { noteIgnoredError } from '../utils/errorHandling.js';
-import { BOOTSTRAP_BUILD_NAME } from './bootstrapBuild.js';
+import { BOOTSTRAP_BUILD_NAME, bootstrapBuildXml } from './bootstrapBuild.js';
 import { resolveLuaCommand } from '../utils/luaCommand.js';
+import { resolveConfiguredPoBLayout } from '../utils/pobLayout.js';
 import path from 'node:path';
 
 /**
@@ -121,14 +122,19 @@ export class LuaClientManager {
   private async initClient(): Promise<void> {
     console.error('[Lua Bridge] Initializing client...');
 
+    const layout = resolveConfiguredPoBLayout();
     const launch = resolveLuaCommand(process.env, [repoPath('lua', 'vanilla_stdio_bridge.lua')]);
     const stdioClient = new PoBLuaApiClient({
-      cwd: process.env.POB_PATH || process.env.POB_FORK_PATH,
+      cwd: layout.src,
       cmd: launch.cmd,
       args: launch.args,
       // The repo-owned adapter calls HeadlessWrapper as a library; nothing in
       // the PoB checkout may take over stdin/stdout first.
-      env: { POB_API_STDIO: '0' },
+      env: {
+        POB_API_STDIO: '0',
+        POB_GAME: layout.game,
+        ...(layout.game === 'poe2' ? { POB2_ROOT: layout.root ?? layout.src } : {}),
+      },
       timeoutMs: process.env.POB_TIMEOUT_MS ? parseInt(process.env.POB_TIMEOUT_MS) : undefined,
     });
 
@@ -136,10 +142,10 @@ export class LuaClientManager {
       await stdioClient.start();
       console.error('[Lua Bridge] Client initialized successfully');
 
-      // Wait for HeadlessWrapper to be fully ready (loadBuildFromXML available)
-      console.error('[Lua Bridge] Waiting for HeadlessWrapper to finish loading...');
+      // Wait for the wrapper to be fully ready (loadBuildFromXML available)
+      console.error('[Lua Bridge] Waiting for the headless wrapper to finish loading...');
       // Omitting targetVersion opens PoB's legacy conversion prompt and leaves initialization incomplete.
-      const testXml = '<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding><Build level="1" targetVersion="3_0" className="Witch"/></PathOfBuilding>';
+      const testXml = bootstrapBuildXml(layout.game, 1);
       let attempts = 0;
       const maxAttempts = 5;
 

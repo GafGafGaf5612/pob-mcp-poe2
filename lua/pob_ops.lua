@@ -69,7 +69,7 @@ end
 -- are merged underneath whatever the caller supplies, and caller-supplied
 -- ids/effects are coerced to numbers. That way the invariant holds for every
 -- caller, present and future, instead of each one having to re-implement it.
-function M.import_from_node_list(spec, classId, ascendId, secondaryId, nodes, overrides, mastery, treeVersion)
+function M.import_from_node_list(spec, classId, ascendId, secondaryId, nodes, overrides, mastery, treeVersion, weaponSets)
   -- ImportFromNodeList replaces spec.hashOverrides wholesale. Those overrides are the
   -- build's tattoos and runegrafts, so passing {} quietly strips them on every tree
   -- edit (a build with 19 of them lost 7% DPS and 29% EHP on an identity re-import).
@@ -102,6 +102,12 @@ function M.import_from_node_list(spec, classId, ascendId, secondaryId, nodes, ov
   end
 
   local info = debug and debug.getinfo and debug.getinfo(spec.ImportFromNodeList, 'u')
+  if info and info.nparams and info.nparams >= 10 then
+    -- PoE2: ImportFromNodeList(className, classId, ascendClassId,
+    -- secondaryAscendClassId, hashList, weaponSets, hashOverrides,
+    -- masteryEffects, treeVersion).
+    return spec:ImportFromNodeList(nil, classId, ascendId, secondaryId, nodes, weaponSets or {}, overrides or {}, mergedMastery, treeVersion)
+  end
   if info and info.nparams and info.nparams >= 9 then
     return spec:ImportFromNodeList(nil, classId, ascendId, secondaryId, nodes, overrides or {}, mergedMastery, treeVersion)
   end
