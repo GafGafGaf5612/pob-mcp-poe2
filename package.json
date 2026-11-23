@@ -12,6 +12,7 @@
     "generate:trade2-stats:check": "node scripts/generate-trade2-stats.mjs --check",
     "generate:item-oracle": "node scripts/generate-item-oracle.mjs",
     "generate:item-oracle:check": "node scripts/generate-item-oracle.mjs --check",
+    "generate:item-oracle-poe2": "node scripts/generate-item-oracle-poe2.mjs",
     "dossier:tree": "node scripts/dossier-tree.mjs",
     "start": "node build/index.js",
     "dev": "tsc --watch",

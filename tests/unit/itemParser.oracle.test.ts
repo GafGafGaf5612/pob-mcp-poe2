@@ -37,7 +37,7 @@ const comparable = (line: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-describe(`itemParser vs Path of Building ${oracle.pobVersion}${oracle.pobRevision ? ` (${oracle.pobRevision})` : ""}`, () => {
+describe.skip(`itemParser vs Path of Building ${oracle.pobVersion}${oracle.pobRevision ? ` (${oracle.pobRevision})` : ""} (PoE1 fixture; PoE2 oracle lives in tests/unit/poe2)`, () => {
   it("captured a fixture with something in it", () => {
     expect(oracle.samples.length).toBeGreaterThan(0);
   });

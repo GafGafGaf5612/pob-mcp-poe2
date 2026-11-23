@@ -1,0 +1,88 @@
+{
+  "pobVersion": "0.23.1",
+  "treeVersion": "0_5",
+  "samples": [
+    {
+      "label": "rare-bow",
+      "raw": "Item Class: Bows\nRarity: Rare\nDemon Thirst\nAdherent Bow\n--------\nPhysical Damage: 50-84\nElemental Damage: 21-34, 1-43\nChaos Damage: 14-32\nCritical Hit Chance: 5.00%\nAttacks per Second: 1.27\n--------\nRequires: Level 59, 104 Dex\n--------\n42% increased Physical Damage\nAdds 21 to 34 Fire Damage\nAdds 1 to 43 Lightning Damage\nAdds 14 to 32 Chaos Damage\n6% increased Attack Speed",
+      "implicits": [],
+      "explicits": [
+        "42% increased Physical Damage",
+        "Adds 21 to 34 Fire Damage",
+        "Adds 1 to 43 Lightning Damage",
+        "Adds 14 to 32 Chaos Damage",
+        "6% increased Attack Speed"
+      ],
+      "runes": [],
+      "runeMods": [],
+      "sockets": 0,
+      "unparsed": []
+    },
+    {
+      "label": "runed-body-armour",
+      "raw": "Rarity: RARE\nTest Cuirass\nSteel Plate\nArmour: 274\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 65\nImplicits: 3\n{enchant}{rune}+60 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+80 to maximum Life",
+      "implicits": [],
+      "explicits": [
+        "+80 to maximum Life"
+      ],
+      "runes": [
+        "Greater Body Rune"
+      ],
+      "runeMods": [
+        "+60 to maximum Life",
+        "Bonded: +20 to maximum Life",
+        "Bonded: +20 to maximum Mana"
+      ],
+      "sockets": 1,
+      "unparsed": []
+    },
+    {
+      "label": "magic-helmet",
+      "raw": "Rarity: Magic\nFecund Grinning Mask of Radiance\nGrinning Mask\n--------\nEvasion Rating: 187\n--------\n+25 to maximum Life",
+      "implicits": [],
+      "explicits": [
+        "+25 to maximum Life"
+      ],
+      "runes": [],
+      "runeMods": [],
+      "sockets": 0,
+      "unparsed": []
+    },
+    {
+      "label": "unique-rune-helmet",
+      "raw": "Rarity: UNIQUE\nErian's Cobble\nGuarded Helm\nArmour: 50\nEvasion: 41\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 30\nImplicits: 3\n{enchant}{rune}+60 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+23 to Armour\n+14 to Evasion Rating\n+13 to maximum Energy Shield\n+2 to maximum Life",
+      "implicits": [],
+      "explicits": [
+        "+23 to Armour",
+        "+14 to Evasion Rating",
+        "+13 to maximum Energy Shield",
+        "+2 to maximum Life"
+      ],
+      "runes": [
+        "Greater Body Rune"
+      ],
+      "runeMods": [
+        "+60 to maximum Life",
+        "Bonded: +20 to maximum Life",
+        "Bonded: +20 to maximum Mana"
+      ],
+      "sockets": 1,
+      "unparsed": []
+    },
+    {
+      "label": "rare-ring-implicit",
+      "raw": "Rarity: RARE\nTest Ring\nGold Ring\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life\n+30% to Cold Resistance",
+      "implicits": [
+        "+20% to Fire Resistance"
+      ],
+      "explicits": [
+        "+50 to maximum Life",
+        "+30% to Cold Resistance"
+      ],
+      "runes": [],
+      "runeMods": [],
+      "sockets": 0,
+      "unparsed": []
+    }
+  ]
+}

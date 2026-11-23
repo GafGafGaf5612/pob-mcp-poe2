@@ -19,14 +19,14 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 // The server's own resolver, from the compiled output.
-const { resolvePoBLayout } = await import("../build/utils/pobLayout.js").catch((error) => {
+const { resolveConfiguredPoBLayout } = await import("../build/utils/pobLayout.js").catch((error) => {
   console.error(`generate-item-format: cannot load build/utils/pobLayout.js (${error.code ?? error.message}). Run: npm run build`);
   process.exit(1);
 });
 
-// Resolved the way the server resolves it, so an installed PoB needs no
-// configuration. POB_PATH still wins, and points at a checkout's src/.
-const LAYOUT = resolvePoBLayout(process.env.POB_PATH || process.env.POB_FORK_PATH);
+// Resolved the way the server resolves it, so the installed game (POB_GAME,
+// default poe2 in this repo) needs no extra configuration.
+const LAYOUT = resolveConfiguredPoBLayout();
 const POB_SRC = LAYOUT.src;
 const ITEM_LUA = path.join(POB_SRC, "Classes", "Item.lua");
 const OUT = path.resolve("src", "data", "itemFormat.generated.ts");
@@ -126,10 +126,13 @@ function specKeyPatterns() {
 function modLineTags() {
   const at = lua.indexOf('line:gsub("{(%a*):?([^}]*)}"');
   if (at === -1) fail("could not locate the mod-line tag handler");
-  const tags = new Set();
-  for (const m of lua.slice(at, at + 2000).matchAll(/k\s*==\s*"([^"]+)"/g)) tags.add(m[1]);
-  if (tags.size < 5) fail(`only found ${tags.size} mod-line tags — Item.lua layout changed?`);
-  return [...tags].sort();
+  const segment = lua.slice(at, at + 3000);
+  const explicit = [...segment.matchAll(/k\s*==\s*"([^"]+)"/g)].map((m) => m[1]);
+  if (explicit.length >= 5) return [...new Set(explicit)].sort();
+  // PoE2 routes every `{tag}` through the lineFlags table instead of listing
+  // each key; there are no extra semantic tags to collect here.
+  if (/lineFlags\[k\]/.test(segment)) return [];
+  fail(`only found ${explicit.length} mod-line tags - Item.lua layout changed?`);
 }
 
 /** Boolean `{flag}` markers on a mod line. */

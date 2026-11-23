@@ -418,7 +418,7 @@ function M.parse_item(params)
   end
   -- PoB keeps a line it could not turn into a modifier (typo, wrong wording,
   -- unsupported mod) with `extra` set. Such a line is calculated as nothing.
-  for _, group in ipairs({ item.enchantModLines or {}, item.implicitModLines or {}, item.explicitModLines or {} }) do
+  for _, group in ipairs({ item.enchantModLines or {}, item.implicitModLines or {}, item.runeModLines or {}, item.explicitModLines or {} }) do
     for _, line in ipairs(group) do
       if type(line) == 'table' and line.extra ~= nil and type(line.line) == 'string' and #unparsed < MAX_PARSE_MOD_LINES then
         table.insert(unparsed, line.line)
@@ -441,6 +441,11 @@ function M.parse_item(params)
     crafted = crafted,
     fractured = fractured,
     enchants = modLineTexts(item.enchantModLines),
+    -- PoE2: socketed runes and the mods they grant (runeModLines is built by
+    -- Item:UpdateRunes; implicitModLines does not include them).
+    runes = item.runes or {},
+    sockets = item.itemSocketCount or 0,
+    runeMods = modLineTexts(item.runeModLines),
     unparsed = unparsed,
     requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },
   }

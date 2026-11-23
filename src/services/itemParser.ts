@@ -71,7 +71,7 @@ interface ParsedModLine {
   text: string;
   /** The line as stored, before tag stripping. */
   raw: string;
-  /** implicit | explicit | enchant | crafted | fractured | scourge | crucible */
+  /** implicit | explicit | enchant | rune | crafted | fractured | scourge | crucible */
   type: string;
   /** `{crafted}`-style boolean markers present on the line. */
   flags: string[];
@@ -120,6 +120,10 @@ interface ParsedItem {
   allowDuplicateVariants: boolean;
   implicits: ParsedModLine[];
   explicits: ParsedModLine[];
+  /** PoE2 `<Rune: name>` lines, in socket order. */
+  runes: string[];
+  /** Number of rune sockets from a `Sockets: S S` line. */
+  sockets?: number;
   /** Implicits followed by explicits, in file order. */
   mods: ParsedModLine[];
   /** Whole-line markers: corrupted, mirrored, split, fractured, synthesised. */
@@ -355,6 +359,7 @@ export function parseItem(text: string): ParsedItem {
     allowDuplicateVariants: false,
     implicits: [],
     explicits: [],
+    runes: [],
     mods: [],
     itemFlags: [],
     notes: [],
@@ -380,7 +385,14 @@ export function parseItem(text: string): ParsedItem {
     l++;
     // Magic and normal items fold the base into the name, so the next line is
     // metadata rather than a base type. Same for unidentified items.
-    if (!(item.rarity === "NORMAL" || item.rarity === "MAGIC" || unidentified)) {
+    if (item.rarity === "MAGIC") {
+      // PoE2 game-copied magic text keeps the affixed name and the base on two
+      // lines; PoB2 parses the base from the second one.
+      if (lines[l] && !SPEC_LINE.test(lines[l]) && lines[l] !== "--------") {
+        item.base = stripColourCodes(lines[l]);
+        l++;
+      }
+    } else if (!(item.rarity === "NORMAL" || unidentified)) {
       if (lines[l] && !SPEC_LINE.test(lines[l]) && lines[l] !== "--------") {
         item.base = stripColourCodes(lines[l]);
         l++;
@@ -435,7 +447,10 @@ export function parseItem(text: string): ParsedItem {
     else if (key === "Implicits") {
       implicitCount = Number(value);
       modStart = i + 1;
-    } else {
+    }
+    else if (key === "Rune") item.runes.push(stripColourCodes(value));
+    else if (key === "Sockets") item.sockets = (value.match(/S/g) ?? []).length;
+    else {
       const gameCatalyst = key.match(GAME_CATALYST);
       if (gameCatalyst) {
         item.catalyst = gameCatalyst[1];
@@ -503,7 +518,6 @@ export function parseItem(text: string): ParsedItem {
 
   if (modStart === -1) modStart = l;
   let seen = 0;
-  let enchantCount = 0;
   /** The mod emitted by the previous line, once per copy, for rejoining wraps. */
   let previousCopies: ParsedModLine[] = [];
 
@@ -572,10 +586,21 @@ export function parseItem(text: string): ParsedItem {
     }
 
     const crafted = parsed.flags.includes("crafted");
+    const implicitDomain = parsed.flags.includes("rune") ? "rune"
+      : parsed.flags.includes("enchant") ? "enchant"
+      : parsed.flags.includes("implicit") ? "implicit"
+      : parsed.flags.includes("desecrated") ? "desecrated"
+      : parsed.flags.includes("mutated") ? "mutated"
+      : undefined;
     let type: string;
-    if (crafted && enchantCount + seen < implicitCount) {
+    if (implicitDomain) {
+      // A tagged line keeps its own domain and still spends the `Implicits: N`
+      // budget, exactly like PoB (Item.lua counts rune/enchant/implicit lines).
+      type = implicitDomain;
+      seen++;
+    } else if (crafted && seen < implicitCount) {
       type = "enchant";
-      enchantCount++;
+      seen++;
     } else if (seen < implicitCount) {
       type = "implicit";
       seen++;
@@ -603,7 +628,7 @@ export function parseItem(text: string): ParsedItem {
       const emitted = copy === 0 ? mod : { ...mod };
       previousCopies.push(emitted);
       item.mods.push(emitted);
-      if (type === "implicit" || type === "enchant") item.implicits.push(emitted);
+      if (type === "implicit" || type === "enchant" || type === "rune") item.implicits.push(emitted);
       else item.explicits.push(emitted);
     }
   }
