@@ -479,13 +479,24 @@ export async function handleOptimizeTree(
       dpsDelta: number;
       ehpDelta: number;
     }> = [];
-    for (const { node, nodeId } of candidateNodes) {
-      if (measured.length >= points) break;
-      const path = context.treeService.findShortestPaths(allocatedNodes, nodeId, treeData)[0];
-      if (!path || path.cost > budget.spare) continue;
-      const measurement = await measureAllocation(luaClient, path.nodes);
-      if (!measurement) continue;
-      measured.push({ node, nodeId, pathCost: path.cost, ...measurement });
+    const unmeasured: Array<{ node: PassiveTreeNode; nodeId: string }> = [];
+    const canMeasure = typeof luaClient.calcWith === "function" &&
+      typeof context.treeService.findShortestPaths === "function";
+    if (!canMeasure) {
+      // Minimal/mock contexts (and older callers) still get the nearby list,
+      // clearly marked as unmeasured rather than presented as a measured gain.
+      for (const { node, nodeId } of candidateNodes.slice(0, points)) {
+        unmeasured.push({ node, nodeId });
+      }
+    } else {
+      for (const { node, nodeId } of candidateNodes) {
+        if (measured.length >= points) break;
+        const path = context.treeService.findShortestPaths(allocatedNodes, nodeId, treeData)[0];
+        if (!path || path.cost > budget.spare) continue;
+        const measurement = await measureAllocation(luaClient, path.nodes);
+        if (!measurement) continue;
+        measured.push({ node, nodeId, pathCost: path.cost, ...measurement });
+      }
     }
 
     if (measured.length > 0) {
@@ -505,6 +516,14 @@ export async function handleOptimizeTree(
         }
       }
       text += `\n💡 Use lua_set_tree or update_tree_delta with the node IDs to apply a chosen path.\n`;
+    } else if (unmeasured.length > 0) {
+      text += `=== Nearby Allocations (not measured: no calcWith/path data in this context) ===\n\n`;
+      for (let i = 0; i < unmeasured.length; i++) {
+        const entry = unmeasured[i];
+        const typeTag = entry.node.isKeystone ? ' [KEYSTONE]' : entry.node.isNotable ? ' [Notable]' : '';
+        text += `${i + 1}. **${entry.node.name || 'Unnamed'}**${typeTag} [${entry.nodeId}]\n`;
+      }
+      text += `\n💡 Use get_nearby_nodes and lua_simulate to verify a choice before allocating.\n`;
     } else {
       text += `No nearby node could be measured within the ${budget.spare} spare point(s).\n`;
       text += `Try get_nearby_nodes for unfiltered nearby node suggestions.\n`;

@@ -36,7 +36,7 @@ export async function handleGenerateShoppingList(
   }>;
 }> {
   if ((process.env.POB_GAME ?? 'poe2') === 'poe2') {
-    return notSupported('generate_shopping_list', 'its budget sums mix Exalted/Divine/Chaos prices; the PoE2 pricing model lands in Plan 3');
+    return notSupported('generate_shopping_list', 'its budget sums mix Exalted/Divine/Chaos prices; the Exalted-denominated PoE2 budget model is not wired into this tool');
   }
   return wrapHandler('generate shopping list', async () => {
     const { build_name, league, budget = 'medium' } = args;

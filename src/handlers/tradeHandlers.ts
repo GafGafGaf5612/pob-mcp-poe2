@@ -19,7 +19,7 @@ interface TradeContext {
 export async function handleFindWeightedTradeItems(context: TradeContext & { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { league: string; slot: string; options?: Record<string, unknown>; limit?: number }) {
   return notSupported(
     'find_weighted_trade_items',
-    'PoB2 has no PoE2 stat-weight generator yet (planned with the optimisation pass)',
+    "PoE2 trade2 has no weighted-sum search; PoB2's TradeQueryGenerator emits a PoE1 query",
   );
 }
 
@@ -31,7 +31,7 @@ export async function handleFindWeightedTradeItems(context: TradeContext & { get
 export async function handleGenerateWeightedTradeQuery(context: { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { slot: string; league?: string; options?: Record<string, unknown> }) {
   return notSupported(
     'generate_weighted_trade_query',
-    'PoB2 has no PoE2 stat-weight generator yet (planned with the optimisation pass)',
+    "PoE2 trade2 has no weighted-sum search; PoB2's TradeQueryGenerator emits a PoE1 query",
   );
 }
 
