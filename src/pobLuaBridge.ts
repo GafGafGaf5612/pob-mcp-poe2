@@ -7,6 +7,7 @@ import fs from "fs/promises";
 import { randomUUID } from "crypto";
 import { atomicWriteFile } from "./utils/atomicWrite.js";
 import { resolvePoBLayout } from "./utils/pobLayout.js";
+import { resolvePoE2Layout, assertPob2Version } from "./utils/pob2Environment.js";
 
 /**
  * Normalise CRLF/CR to LF before handing build XML to PoB, matching what PoB's own
@@ -459,7 +460,19 @@ export class PoBLuaApiClient {
     this.buffer = "";
     this.loadedFilePath = undefined;
 
-    const layout = resolvePoBLayout(this.options.cwd);
+    // Game-aware layout: a PoB2 install has its own Lua paths and version pin,
+    // and resolving it through the PoE1 checkout rules silently picked wrong
+    // search paths. POB_GAME defaults to poe2 (this server's only supported game);
+    // the legacy PoE1 test suite pins POB_GAME=poe1 in jest setup.
+    const game = this.options.env?.POB_GAME ?? process.env.POB_GAME ?? "poe2";
+    let layout: { src: string; luaPath: string[]; luaCPath: string[] };
+    if (game === "poe2") {
+      const poe2 = resolvePoE2Layout(this.options.cwd ?? this.options.env?.POB2_ROOT);
+      assertPob2Version(poe2);
+      layout = { src: poe2.src, luaPath: poe2.luaPath, luaCPath: poe2.luaCPath };
+    } else {
+      layout = resolvePoBLayout(this.options.cwd);
+    }
     this.options.cwd = layout.src;
 
     // ';' separates entries on ALL platforms; trailing ';;' appends Lua's defaults

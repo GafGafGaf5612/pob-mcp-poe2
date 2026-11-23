@@ -585,10 +585,13 @@ function M.update_tree_delta(params)
   if params and type(params.addNodes) == 'table' then
     for _, id in ipairs(params.addNodes) do
       local nodeId = tonumber(id)
+      -- A no-op re-add must not promote an existing weapon-set node to the
+      -- common pool; only a node that was not allocated yet starts common.
+      local wasAllocated = set[nodeId] == true
       set[nodeId] = true
       if addWeaponSet == 1 or addWeaponSet == 2 then
         weaponSets[nodeId] = addWeaponSet
-      else
+      elseif not wasAllocated then
         weaponSets[nodeId] = nil
       end
     end

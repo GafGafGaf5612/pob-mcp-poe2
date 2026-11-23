@@ -203,7 +203,8 @@ export async function handleToggleFlask(
 
     await luaClient.setFlaskActive(flaskNumber ?? 0, active, slotName);
 
-    let text = `✅ Flask ${flaskNumber} ${active ? 'activated' : 'deactivated'}.`;
+    const label = slotName ?? `Flask ${flaskNumber}`;
+    let text = `✅ ${label} ${active ? 'activated' : 'deactivated'}.`;
 
     // Return updated key defensive stats so the effect is visible immediately
     try {

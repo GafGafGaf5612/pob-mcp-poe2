@@ -1,0 +1,18 @@
+Item Class: Bows
+Rarity: Rare
+Demon Thirst
+Adherent Bow
+--------
+Physical Damage: 50-84
+Elemental Damage: 21-34, 1-43
+Chaos Damage: 14-32
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.27
+--------
+Requirements:
+Requires: Level 59, 104 Dex
+--------
+42% increased Physical Damage
+Adds 21 to 34 Fire Damage
+Adds 1 to 43 Lightning Damage
+6% increased Attack Speed

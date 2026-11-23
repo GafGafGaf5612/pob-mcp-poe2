@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { resolvePoE2Layout } from "./pob2Environment.js";
+import { resolvePoE2Layout, assertPob2Version } from "./pob2Environment.js";
 
 /** Where the Lua engine lives and how to reach its modules. */
 interface PoBLayout {
@@ -9,6 +9,8 @@ interface PoBLayout {
   game: "poe1" | "poe2";
   /** Base directory for env vars (PoB2 root, or the PoE1 checkout base). */
   root?: string;
+  /** PoB2 manifest version, when the layout is PoE2. */
+  version?: string | null;
   /** The repo-owned bridge entry for PoE2, or the PoE1 HeadlessWrapper. */
   wrapper?: string;
   /** Directory holding HeadlessWrapper.lua; the cwd for the Lua process. */
@@ -112,10 +114,12 @@ export function resolvePoBLayout(explicitSrc?: string): PoBLayout {
 export const resolveConfiguredPoBLayout = (): PoBLayout => {
   if ((process.env.POB_GAME ?? "poe2") === "poe2") {
     const layout = resolvePoE2Layout(process.env.POB2_ROOT || process.env.POB_PATH);
+    assertPob2Version(layout);
     return {
       kind: layout.kind === "release" ? "poe2-release" : "poe2-checkout",
       game: "poe2",
       root: layout.root,
+      version: layout.version,
       wrapper: layout.wrapper,
       src: layout.src,
       luaPath: layout.luaPath,
@@ -129,7 +133,8 @@ export const resolveConfiguredPoBLayout = (): PoBLayout => {
 /** Where the installed PoB actually writes builds. */
 export function defaultBuildsDirectory(): string {
   const home = os.homedir();
-  if (process.env.POB_GAME === "poe2") {
+  // Game default must match resolveConfiguredPoBLayout, which defaults to PoE2.
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
     return process.platform === "darwin"
       ? path.join(home, "Library", "Application Support", "Path of Building Community (PoE2)", "Builds")
       : path.join(home, "Documents", "Path of Building (PoE2)", "Builds");

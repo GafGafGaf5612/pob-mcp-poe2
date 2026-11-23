@@ -46,8 +46,15 @@ try {
   if (info.className !== "Witch" || info.ascendClassName !== "Infernalist") {
     throw new Error(`unexpected class mapping: ${JSON.stringify(info)}`);
   }
+  let rejectedClass = false;
+  try {
+    await client.newBuild({ className: "NotAClass" });
+  } catch (error) {
+    rejectedClass = /unknown PoE2 class/.test(error instanceof Error ? error.message : String(error));
+  }
+  if (!rejectedClass) throw new Error("new_build accepted an unknown PoE2 class");
 
-  const bowPath = resolve("builds/2026-11-23_poe2-port/trade2_item_text.txt");
+  const bowPath = resolve("tests/fixtures/poe2/trade2-item-text.txt");
   if (!existsSync(bowPath)) throw new Error(`missing ${bowPath}`);
   const bowText = readFileSync(bowPath, "utf8");
   await client.setLevel(90);

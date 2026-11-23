@@ -3,6 +3,7 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   watchman: false,
+  setupFiles: ['<rootDir>/tests/setup.poe1.cjs'],
   roots: ['<rootDir>/tests', '<rootDir>/src'],
   transform: {
     '^.+\\.tsx?$': [

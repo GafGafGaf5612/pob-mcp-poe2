@@ -796,7 +796,7 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
       throw new Error('Lua client not initialized');
     }
 
-    const { nodes, classId: rawClassId, ascendClassId: rawAscendClassId, secondaryAscendClassId: rawSecondary, treeVersion: rawTreeVersion, masteryEffects, weaponSets } =
+    const { nodes, classId: rawClassId, ascendClassId: rawAscendClassId, secondaryAscendClassId: rawSecondary, treeVersion: rawTreeVersion, masteryEffects, weaponSets, weaponSet1, weaponSet2 } =
       (args ?? {}) as {
         nodes?: unknown;
         classId?: number;
@@ -805,6 +805,8 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
         treeVersion?: string;
         masteryEffects?: Record<string, number>;
         weaponSets?: { 1?: number[]; 2?: number[] };
+        weaponSet1?: number[];
+        weaponSet2?: number[];
       };
 
     if (!Array.isArray(nodes)) {
@@ -828,12 +830,17 @@ export async function handleLuaSetTree(context: LuaHandlerContext, args: unknown
     // The Lua side (M.import_from_node_list) merges the build's existing
     // mastery selections underneath whatever we pass here, so an omitted
     // masteryEffects still preserves masteries already on the build.
+    // `lua_get_tree` returns weaponSet1/weaponSet2; accept that shape directly
+    // so feeding the tool output back into lua_set_tree preserves the sets.
+    const effectiveWeaponSets = weaponSets ?? (
+      weaponSet1 || weaponSet2 ? { 1: weaponSet1, 2: weaponSet2 } : undefined
+    );
     const tree = await luaClient.setTree({
       classId,
       ascendClassId,
       secondaryAscendClassId,
       nodes: (nodes as string[]).map(Number),
-      weaponSets,
+      weaponSets: effectiveWeaponSets,
       masteryEffects,
       treeVersion,
     });

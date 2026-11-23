@@ -51,7 +51,19 @@ export function readPob2Version(root: string): string | null {
 }
 
 function repoWrapper(): string {
-  return path.join(process.env.POB_REPO_ROOT ?? process.cwd(), "lua", "headless_pob2.lua");
+  // Repo-owned file: resolve from the repo. The shipped entry sets POB_REPO_ROOT
+  // (an MCP client launches the server with an arbitrary cwd); under the CJS
+  // test transform __dirname is available. The cwd fallback is accepted only
+  // when the wrapper is actually there, so a wrong cwd fails loudly.
+  if (process.env.POB_REPO_ROOT) {
+    return path.join(process.env.POB_REPO_ROOT, "lua", "headless_pob2.lua");
+  }
+  if (typeof __dirname !== "undefined") {
+    return path.join(__dirname, "..", "..", "lua", "headless_pob2.lua");
+  }
+  const fromCwd = path.join(process.cwd(), "lua", "headless_pob2.lua");
+  if (exists(fromCwd)) return fromCwd;
+  throw new Error("Cannot locate the repo-owned PoB2 wrapper: set POB_REPO_ROOT");
 }
 
 export function resolvePoE2Layout(explicitRoot?: string): PoE2Layout {

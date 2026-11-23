@@ -5,6 +5,7 @@ import fs from "fs/promises";
 import { wrapHandler } from "../utils/errorHandling.js";
 import { atomicWriteFile } from "../utils/atomicWrite.js";
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
+import { buildXmlRootName } from "../utils/pobXml.js";
 import { BOOTSTRAP_BUILD_NAME } from "../server/bootstrapBuild.js";
 import type { ItemSetEntry, PoBLuaApiClient, SpecEntry, StatsExport } from "../pobLuaBridge.js";
 export type { HandlerContext } from "../utils/contextBuilder.js";
@@ -465,7 +466,11 @@ export async function handleSetBuildNotes(context: HandlerContext, buildName: st
     } else if (xml.includes('<Notes/>')) {
       xml = xml.replace('<Notes/>', `<Notes>${escaped}</Notes>`);
     } else {
-      xml = xml.replace('</PathOfBuilding>', `  <Notes>${escaped}</Notes>\n</PathOfBuilding>`);
+      const rootName = buildXmlRootName(xml);
+      if (!rootName) {
+        throw new Error(`Unrecognised build XML root in ${buildName}: expected <PathOfBuilding2> or <PathOfBuilding>`);
+      }
+      xml = xml.replace(`</${rootName}>`, `  <Notes>${escaped}</Notes>\n</${rootName}>`);
     }
 
     // Atomic commit: a half-written save must never replace the user's build

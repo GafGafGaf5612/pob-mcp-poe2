@@ -442,8 +442,14 @@ handlers.new_build = function(params)
     local className = params.className and tostring(params.className) or nil
     local ascendName = params.ascendancy and tostring(params.ascendancy) or nil
     local classId = className and (classIds[className] or classIds[className:lower()]) or 0
-    local ascendId = ascendName and ascIds[classId] and
-      (ascIds[classId][ascendName] or ascIds[classId][ascendName:lower()]) or 0
+    if className and classId == 0 then
+      return { ok = false, error = 'unknown PoE2 class: ' .. className }
+    end
+    local ascMap = classId and ascIds[classId] or nil
+    local ascendId = ascendName and ascMap and (ascMap[ascendName] or ascMap[ascendName:lower()]) or 0
+    if ascendName and ascendId == 0 then
+      return { ok = false, error = 'unknown PoE2 ascendancy for ' .. tostring(className) .. ': ' .. ascendName }
+    end
     if build and build.spec then
       BuildOps.import_from_node_list(build.spec, classId, ascendId, 0, {}, {}, {}, nil)
     end

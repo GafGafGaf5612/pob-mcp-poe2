@@ -20,9 +20,9 @@ export function asArray<T>(value: T | T[] | undefined): T[] {
  * PoE2 writes `<PathOfBuilding2>`; PoE1 writes `<PathOfBuilding>`. Everything
  * below the root is shared, so accept either and let callers decide.
  */
-export function unwrapBuild(parsed: unknown): any | undefined {
+export function unwrapBuild(parsed: unknown): PoBBuild | undefined {
   if (!parsed || typeof parsed !== "object") return undefined;
-  const root = parsed as { PathOfBuilding2?: unknown; PathOfBuilding?: unknown };
+  const root = parsed as { PathOfBuilding2?: PoBBuild; PathOfBuilding?: PoBBuild };
   return root.PathOfBuilding2 ?? root.PathOfBuilding;
 }
 

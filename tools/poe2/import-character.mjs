@@ -72,7 +72,10 @@ try {
       weaponSet1: character.passives?.specialisations?.set1?.length ?? 0,
       weaponSet2: character.passives?.specialisations?.set2?.length ?? 0,
       equipment: character.equipment?.length ?? 0,
-      gemTabs: (character.skills ?? []).filter((skill) => skill.gemTabs).length,
+      gemTabs: (character.skills ?? []).reduce(
+        (total, skill) => total + (Array.isArray(skill.gemTabs) ? skill.gemTabs.length : 0),
+        0,
+      ),
       jewels: character.jewels?.length ?? 0,
     },
     info,

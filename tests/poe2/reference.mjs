@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
 import { handleSetConfig } from "../../build/handlers/configHandlers.js";
+import { handleLuaSetTree } from "../../build/handlers/luaHandlers.js";
 
 const logDir = resolve("builds/2026-11-23_poe2-port/logs");
 mkdirSync(logDir, { recursive: true });
@@ -13,9 +14,24 @@ const log = (message) => {
   appendFileSync(logFile, message + "\n");
 };
 
+const root =
+  process.env.POB2_ROOT ||
+  join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
+if (!existsSync(root)) {
+  log(`SKIP: PoB2 install not found: ${root}`);
+  process.exit(0);
+}
+
 const referenceDir = resolve("builds/2026-11-23_poe2-port/reference");
 const referenceXml = join(referenceDir, "reference.xml");
+const sourceJson = join(referenceDir, "poe_api_response.json");
 if (!existsSync(referenceXml)) {
+  if (!existsSync(sourceJson)) {
+    // The reference character is local-only and never committed; a clone
+    // without it cannot run this gate, and that is a SKIP, not a failure.
+    log(`SKIP: no reference fixture and no source character JSON in ${referenceDir}`);
+    process.exit(0);
+  }
   const generated = spawnSync(process.execPath, ["tools/poe2/import-character.mjs"], { stdio: "inherit" });
   if (generated.status !== 0) throw new Error("reference fixture generation failed");
 }
@@ -27,18 +43,13 @@ assert.equal(expected.source.commonPassives, 102);
 assert.equal(expected.source.weaponSet1, 24);
 assert.equal(expected.source.weaponSet2, 24);
 assert.equal(expected.source.equipment, 15);
-assert.equal(expected.source.gemTabs, 11);
+assert.equal(expected.source.gemTabs, 13);
 assert.equal(expected.tree.specNodes, 152);
 assert.equal(expected.tree.weaponSet1, 24);
 assert.equal(expected.tree.weaponSet2, 24);
 
-const root =
-  process.env.POB2_ROOT ||
-  join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
-if (!existsSync(root)) {
-  log(`SKIP: PoB2 install not found: ${root}`);
-  process.exit(0);
-}
+const runeCount = (xml.match(/^Rune:/gm) ?? []).length;
+assert.ok(runeCount > 0, "reference.xml must contain rune lines");
 
 const client = new PoBLuaApiClient({
   cwd: root,
@@ -48,7 +59,7 @@ const client = new PoBLuaApiClient({
   timeoutMs: 180000,
 });
 
-const statsFields = ["Life", "Mana", "Spirit", "TotalEHP", "TotalDPS", "DeflectChance"];
+const statsFields = Object.keys(expected.stats).filter((key) => key !== "_meta");
 
 try {
   await client.start();
@@ -85,6 +96,19 @@ try {
   assert.ok(stats.Spirit > 0, `Spirit: ${stats.Spirit}`);
   assert.ok(Number.isFinite(stats.DeflectChance), `DeflectChance: ${stats.DeflectChance}`);
   assert.equal(stats._meta?.treeVersion, "0_5");
+  for (const key of ["className", "ascendClassName", "level", "treeVersion"]) {
+    assert.equal(info[key], expected.info[key], `info.${key} drifted from the pinned fixture`);
+  }
+  for (const field of statsFields) {
+    const want = Number(expected.stats[field]);
+    const live = Number(stats[field]);
+    assert.ok(Number.isFinite(live), `${field} missing from live stats`);
+    const scale = Math.max(1, Math.abs(want));
+    assert.ok(
+      Math.abs(live - want) / scale <= 1e-6,
+      `${field} drifted from the pinned fixture: ${want} -> ${live}`,
+    );
+  }
   const defaults = await client.getStats();
   assert.ok("Spirit" in defaults, "default getStats must include Spirit");
   assert.ok("DeflectChance" in defaults, "default getStats must include DeflectChance");
@@ -132,6 +156,18 @@ try {
   assert.equal(restoredAgain.weaponSet1?.length, 24);
   assert.equal(restoredAgain.weaponSet2?.length, 24);
 
+  const handlerContext = { ensureLuaClient: async () => {}, getLuaClient: () => client };
+  await handleLuaSetTree(handlerContext, {
+    nodes: tree.nodes,
+    classId: tree.classId,
+    ascendClassId: tree.ascendClassId,
+    weaponSet1: tree.weaponSet1,
+    weaponSet2: tree.weaponSet2,
+  });
+  const handlerTree = await client.getTree();
+  assert.equal(handlerTree.weaponSet1?.length, 24, "lua_set_tree must accept lua_get_tree weaponSet1");
+  assert.equal(handlerTree.weaponSet2?.length, 24, "lua_set_tree must accept lua_get_tree weaponSet2");
+
   // 58714 = Grenadier, a leaf in the reference's weapon-set 2 (degree 1 in
   // TreeData/0_5), so removing it cannot disconnect other nodes.
   const set2Leaf = 58714;
@@ -142,6 +178,9 @@ try {
   const readded = await client.updateTreeDelta({ addNodes: [set2Leaf], weaponSet: 2 });
   assert.equal(readded.tree.weaponSet2?.length, 24);
   assert.equal(readded.tree.nodes.length, 152);
+  const noop = await client.updateTreeDelta({ addNodes: [set2Leaf] });
+  assert.ok(noop.tree.weaponSet2.includes(set2Leaf), "a no-op re-add must keep the node in weapon set 2");
+  assert.equal(noop.tree.nodes.length, 152);
   const readdedStats = await client.getStats(["Life", "TotalEHP"]);
   log(`weapon-set delta: Life=${readdedStats.Life} EHP=${readdedStats.TotalEHP}`);
 
@@ -149,6 +188,8 @@ try {
   await client.saveBuild(roundTrip, true);
   await client.loadBuildXml(readFileSync(roundTrip, "utf8"), "reference-round-trip");
   const after = await client.getStats(statsFields);
+  const roundTripXml = readFileSync(roundTrip, "utf8");
+  assert.equal((roundTripXml.match(/^Rune:/gm) ?? []).length, runeCount, "runes must survive save/load");
   for (const field of statsFields) {
     const beforeValue = Number(stats[field]);
     const afterValue = Number(after[field]);

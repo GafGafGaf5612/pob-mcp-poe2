@@ -5,6 +5,8 @@
  * These schemas describe the available tools, their parameters, and documentation.
  */
 
+import { POE2_STAT_KEYS } from "../services/statMapper.js";
+
 /**
  * One MCP tool advertisement. `inputSchema.properties` values are JSON Schema
  * objects (arbitrary nesting — some properties carry `properties`,
@@ -362,12 +364,12 @@ export function getLuaToolSchemas(): ToolSchema[] {
     },
     {
       name: "lua_new_build",
-      description: "Create a new blank build with specified class and ascendancy. Auto-starts the Lua bridge if needed (no need to call lua_start first). Classes and ascendancies (PoE1): Scion: Ascendant | Marauder: Juggernaut, Berserker, Chieftain | Ranger: Raider, Deadeye, Pathfinder | Witch: Occultist, Elementalist, Necromancer | Duelist: Slayer, Gladiator, Champion | Templar: Inquisitor, Hierophant, Guardian | Shadow: Assassin, Trickster, Saboteur",
+      description: "Create a new blank build with specified class and ascendancy. Auto-starts the Lua bridge if needed (no need to call lua_start first). PoE2 classes: Ranger, Huntress, Warrior, Mercenary, Druid, Witch, Sorceress, Monk. PoE2 ascendancies: Ranger: Deadeye, Pathfinder | Huntress: Amazon, Spirit Walker, Ritualist | Warrior: Titan, Warbringer, Smith of Kitava | Mercenary: Tactician, Witchhunter, Gemling Legionnaire | Druid: Oracle, Shaman | Witch: Infernalist, Blood Mage, Lich, Abyssal Lich | Sorceress: Stormweaver, Chronomancer, Disciple of Varashta | Monk: Martial Artist, Invoker, Acolyte of Chayula. Unknown names are rejected.",
       inputSchema: {
         type: "object",
         properties: {
-          class_name: { type: "string", description: "Class name (e.g., 'Witch', 'Marauder')" },
-          ascendancy: { type: "string", description: "Ascendancy class name (optional)" },
+          class_name: { type: "string", description: "PoE2 class name (e.g., 'Witch', 'Ranger')" },
+          ascendancy: { type: "string", description: "PoE2 ascendancy name (optional, e.g., 'Infernalist')" },
         },
         required: ["class_name"],
       },
@@ -621,7 +623,7 @@ export function getLuaToolSchemas(): ToolSchema[] {
     {
       name: "lua_get_stats",
       truncatable: true,
-      description: "Get comprehensive calculated stats from the currently loaded build (requires lua_load_build first). Use category='offense' for DPS details, category='defense' for survivability, category='all' only when you need everything at once. Avoid calling multiple times with different categories — pick the right one.",
+      description: `Get comprehensive calculated stats from the currently loaded build (requires lua_load_build first). Use category='offense' for DPS details, category='defense' for survivability, category='all' only when you need everything at once. Avoid calling multiple times with different categories - pick the right one. PoE2 calculator keys include: ${POE2_STAT_KEYS.join(", ")}.`,
       inputSchema: {
         type: "object",
         properties: {
@@ -659,11 +661,11 @@ export function getLuaToolSchemas(): ToolSchema[] {
           },
           classId: {
             type: "number",
-            description: "Class ID (0=Scion, 1=Marauder, 2=Ranger, 3=Witch, 4=Duelist, 5=Templar, 6=Shadow). If omitted, preserves current class.",
+            description: "PoE2 tree integerId (use the value from lua_get_tree/TreeData/0_5; do not assume a 0-7 PoE1 index). If omitted, preserves current class.",
           },
           ascendClassId: {
             type: "number",
-            description: "Ascendancy class ID (0=None, 1-3 class-specific). Scion: 1=Ascendant | Marauder: 1=Juggernaut, 2=Berserker, 3=Chieftain | Ranger: 1=Raider, 2=Deadeye, 3=Pathfinder | Witch: 1=Occultist, 2=Elementalist, 3=Necromancer | Duelist: 1=Slayer, 2=Gladiator, 3=Champion | Templar: 1=Inquisitor, 2=Hierophant, 3=Guardian | Shadow: 1=Assassin, 2=Trickster, 3=Saboteur",
+            description: "PoE2 ascendancy index (1-based position in that class's ascendancy list). Prefer lua_new_build with the ascendancy name; see its description for the full PoE2 list.",
           },
           masteryEffects: {
             type: "object",
@@ -677,6 +679,16 @@ export function getLuaToolSchemas(): ToolSchema[] {
               "1": { type: "array", items: { type: "number" } },
               "2": { type: "array", items: { type: "number" } },
             },
+          },
+          weaponSet1: {
+            type: "array",
+            items: { type: "number" },
+            description: "PoE2 weapon-set 1 node IDs (same shape lua_get_tree returns). Ignored when weaponSets is provided.",
+          },
+          weaponSet2: {
+            type: "array",
+            items: { type: "number" },
+            description: "PoE2 weapon-set 2 node IDs (same shape lua_get_tree returns). Ignored when weaponSets is provided.",
           },
         },
         required: ["nodes"],
@@ -713,7 +725,7 @@ export function getLuaToolSchemas(): ToolSchema[] {
     },
     {
       name: "lua_get_build_info",
-      description: "Get metadata about the currently loaded build: name, character level, class, ascendancy, and tree version. Useful to confirm which build is active after lua_load_build or lua_new_build. Classes and ascendancies (PoE1): Scion: Ascendant | Marauder: Juggernaut, Berserker, Chieftain | Ranger: Raider, Deadeye, Pathfinder | Witch: Occultist, Elementalist, Necromancer | Duelist: Slayer, Gladiator, Champion | Templar: Inquisitor, Hierophant, Guardian | Shadow: Assassin, Trickster, Saboteur",
+      description: "Get metadata about the currently loaded build: name, character level, class, ascendancy, and tree version. Useful to confirm which build is active after lua_load_build or lua_new_build. PoE2 classes: Ranger, Huntress, Warrior, Mercenary, Druid, Witch, Sorceress, Monk. PoE2 ascendancies: Ranger: Deadeye, Pathfinder | Huntress: Amazon, Spirit Walker, Ritualist | Warrior: Titan, Warbringer, Smith of Kitava | Mercenary: Tactician, Witchhunter, Gemling Legionnaire | Druid: Oracle, Shaman | Witch: Infernalist, Blood Mage, Lich, Abyssal Lich | Sorceress: Stormweaver, Chronomancer, Disciple of Varashta | Monk: Martial Artist, Invoker, Acolyte of Chayula",
       inputSchema: {
         type: "object",
         properties: {},
