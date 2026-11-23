@@ -60,7 +60,7 @@ interface ItemValueAnalysis {
   listing: ItemListing;
   stats: StatExtraction;
   metrics: CostBenefitMetrics;
-  priceInChaos: number;
+  priceInPrimary: number;
   rank?: number;
 }
 
@@ -73,14 +73,14 @@ export class CostBenefitAnalyzer {
    */
   analyzeItem(listing: ItemListing, currencyRates?: Map<string, number>): ItemValueAnalysis {
     const stats = this.extractStats(listing);
-    const priceInChaos = this.convertToChaos(listing, currencyRates);
-    const metrics = this.calculateMetrics(stats, priceInChaos);
+    const priceInPrimary = this.convertToPrimary(listing, currencyRates);
+    const metrics = this.calculateMetrics(stats, priceInPrimary);
 
     return {
       listing,
       stats,
       metrics,
-      priceInChaos,
+      priceInPrimary,
     };
   }
 
@@ -247,34 +247,23 @@ export class CostBenefitAnalyzer {
   /**
    * Convert item price to chaos equivalent
    */
-  private convertToChaos(listing: ItemListing, currencyRates?: Map<string, number>): number {
+  private convertToPrimary(listing: ItemListing, currencyRates?: Map<string, number>): number {
     const price = listing.listing.price;
     if (!price) return 0;
 
     const amount = price.amount;
     const currency = price.currency;
 
-    // Standard conversions (these should be dynamic in production)
-    const defaultRates: Record<string, number> = {
-      'chaos': 1,
-      'divine': 180, // Example rate
-      'exalted': 20, // Example rate
-      'mirror': 100000, // Example rate
-      'vaal': 0.5,
-      'fusing': 0.4,
-      'alchemy': 0.3,
-      'chisel': 0.2,
-    };
-
-    const rate = currencyRates?.get(currency) || defaultRates[currency] || 1;
-    return amount * rate;
+    const rate = currencyRates?.get(currency);
+    // No invented fallback rates: an unknown currency has no primary value.
+    return rate ? amount * rate : 0;
   }
 
   /**
    * Calculate all cost/benefit metrics
    */
-  private calculateMetrics(stats: StatExtraction, priceInChaos: number): CostBenefitMetrics {
-    const price = priceInChaos || 1; // Avoid division by zero
+  private calculateMetrics(stats: StatExtraction, priceInPrimary: number): CostBenefitMetrics {
+    const price = priceInPrimary || 1; // Avoid division by zero
     const warnings: string[] = [];
 
     // Calculate efficiency metrics
@@ -325,11 +314,11 @@ export class CostBenefitAnalyzer {
     else valueTier = 'poor';
 
     // Budget/Premium classification
-    const isBudgetPick = valueScore >= 60 && priceInChaos < 50;
-    const isPremiumPick = valueScore >= 70 && priceInChaos >= 100;
+    const isBudgetPick = valueScore >= 60 && priceInPrimary < 50;
+    const isPremiumPick = valueScore >= 70 && priceInPrimary >= 100;
 
     // Generate warnings
-    if (priceInChaos === 0) {
+    if (priceInPrimary === 0) {
       warnings.push('No price listed - value metrics unavailable');
     }
     if (stats.life === 0 && stats.es === 0) {

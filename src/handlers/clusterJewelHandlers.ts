@@ -5,6 +5,7 @@
  */
 
 import { wrapHandler } from '../utils/errorHandling.js';
+import { notSupported } from '../utils/notSupported.js';
 import { TradeApiClient } from '../services/tradeClient.js';
 import { TradeQueryBuilder } from '../services/tradeQueryBuilder.js';
 import { StatMapper } from '../services/statMapper.js';
@@ -44,6 +45,7 @@ export async function handleSearchClusterJewels(
     text: string;
   }>;
 }> {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') return notSupported('search_cluster_jewels', 'PoE2 has no cluster jewels');
   return wrapHandler('search cluster jewels', async () => {
     const {
       league,
@@ -355,6 +357,7 @@ export async function handleAnalyzeClusterJewels(
     text: string;
   }>;
 }> {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') return notSupported('analyze_cluster_jewels', 'PoE2 has no cluster jewels');
   return wrapHandler('analyze cluster jewels', async () => {
     const { build_name } = args;
 
@@ -601,6 +604,7 @@ function inferClusterArchetype(gemNames: string[]): string[] {
 }
 
 export async function handleAnalyzeBuildClusterJewels(context: ClusterJewelBuildContext) {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') return notSupported('analyze_build_cluster_jewels', 'PoE2 has no cluster jewels');
   await context.ensureLuaClient();
   const luaClient = context.getLuaClient();
   if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');

@@ -1,4 +1,5 @@
 import { wrapHandler } from '../utils/errorHandling.js';
+import { notSupported } from '../utils/notSupported.js';
 import { TradeApiClient } from '../services/tradeClient.js';
 import { TradeQueryBuilder } from '../services/tradeQueryBuilder.js';
 import type { TradeItem, TradeQuery } from '../types/tradeTypes.js';
@@ -16,23 +17,10 @@ interface TradeContext {
 }
 
 export async function handleFindWeightedTradeItems(context: TradeContext & { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { league: string; slot: string; options?: Record<string, unknown>; limit?: number }) {
-  return wrapHandler('find weighted trade items', async () => {
-    if (!process.env.POE_SESSION_ID) throw new Error('find_weighted_trade_items requires POE_SESSION_ID because the official Trade API rejects anonymous weighted searches.');
-    await context.ensureLuaClient();
-    const client = context.getLuaClient();
-    if (!client) throw new Error('Lua bridge not active. Load a build first.');
-    const { query, warning } = await client.generateWeightedTradeQuery(args.slot, args.options);
-    if (!query || typeof query !== 'object') throw new Error('PoB returned no trade query');
-    const search = await context.tradeClient.searchItems(args.league, query as TradeQuery);
-    if (!search.result?.length) return { content: [{ type: 'text' as const, text: `=== Weighted BIS Search (${args.league}, slot: ${args.slot}) ===\nNo items found.${warning ? `\nWarning: ${warning}` : ''}` }] };
-    const items = await context.tradeClient.fetchItems(search.result.slice(0, Math.min(args.limit ?? 5, 10)), search.id);
-    const lines = [`=== Weighted BIS Search (${args.league}, slot: ${args.slot}) ===`, `Total matches: ${search.total} | Showing: ${items.length}`, `🔗 ${getTradeSearchUrl(args.league, search.id)}`, warning ? `Warning: ${warning}` : ''];
-    for (const [index, listing] of items.entries()) {
-      const item = listing.item, price = listing.listing.price;
-      lines.push(`${index + 1}. ${item.name || item.typeLine}${item.name && item.typeLine && item.name !== item.typeLine ? ` (${item.typeLine})` : ''}`, price ? `   Price: ${price.amount} ${price.currency}` : '   Price: unlisted', `   Seller: ${listing.listing.account?.name ?? 'unknown'}`, '');
-    }
-    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
-  });
+  return notSupported(
+    'find_weighted_trade_items',
+    'PoB2 has no PoE2 stat-weight generator yet (planned with the optimisation pass)',
+  );
 }
 
 /**
@@ -41,19 +29,10 @@ export async function handleFindWeightedTradeItems(context: TradeContext & { get
  * The bridge already returns the full body ({ query, sort, engine }).
  */
 export async function handleGenerateWeightedTradeQuery(context: { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { slot: string; league?: string; options?: Record<string, unknown> }) {
-  return wrapHandler('generate weighted trade query', async () => {
-    await context.ensureLuaClient();
-    const client = context.getLuaClient();
-    if (!client) throw new Error('Lua bridge not active. Load a build first.');
-    const { query, warning } = await client.generateWeightedTradeQuery(args.slot, args.options);
-    if (!query || typeof query !== 'object') throw new Error('PoB returned no trade query');
-    const json = JSON.stringify(query);
-    const lines = [`=== Weighted Trade Query (slot: ${args.slot}) ===`];
-    if (warning) lines.push(`Warning: ${warning}`);
-    if (args.league) lines.push(`Trade site link: https://www.pathofexile.com/trade/search/${encodeURIComponent(args.league)}?q=${encodeURIComponent(json)}`);
-    lines.push('', 'Request body:', json);
-    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
-  });
+  return notSupported(
+    'generate_weighted_trade_query',
+    'PoB2 has no PoE2 stat-weight generator yet (planned with the optimisation pass)',
+  );
 }
 
 // ========================================
@@ -61,12 +40,12 @@ export async function handleGenerateWeightedTradeQuery(context: { getLuaClient: 
 // ========================================
 
 function getTradeSearchUrl(league: string, searchId: string): string {
-  return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${searchId}`;
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}/${searchId}`;
 }
 
 function getTradeItemUrl(league: string, searchId: string, itemId: string): string {
   // Individual items can be highlighted in the search results
-  return `https://www.pathofexile.com/trade/search/${encodeURIComponent(league)}/${searchId}#${itemId}`;
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}/${searchId}#${itemId}`;
 }
 
 // The MCP schema exposes `mods` with `stat_id` while the handler internally
@@ -118,7 +97,7 @@ export async function handleSearchTradeItems(
       item_type,
       min_price,
       max_price,
-      price_currency = 'chaos',
+      price_currency,
       online_only = true,
       online_status,
       rarity,
@@ -132,6 +111,10 @@ export async function handleSearchTradeItems(
 
     // Build the query
     const builder = new TradeQueryBuilder();
+
+    if (min_links) {
+      throw new Error('PoE2 items have no links; use support gems');
+    }
 
     if (item_name) {
       builder.withName(item_name);
@@ -370,58 +353,27 @@ export async function handleGetLeagues(
 // ========================================
 
 /**
- * Fetch and map currency rates from poe.ninja
- * Maps full currency names to short names used by trade API
+ * Fetch value rates (primary per unit) and the feed's primary name.
+ *
+ * poe.ninja PoE2 publishes "units per 1 primary"; the analyzer multiplies the
+ * price by "primary per unit", so the map is inverted once, here.
  */
-async function getCurrencyRatesMap(ninjaClient: PoeNinjaClient | undefined, league: string): Promise<Map<string, number>> {
-  if (!ninjaClient) {
-    return new Map();
-  }
-
+async function getEconomyContext(
+  ninjaClient: PoeNinjaClient | undefined,
+  league: string,
+): Promise<{ primary: string; valueRates: Map<string, number> }> {
+  if (!ninjaClient) return { primary: 'primary', valueRates: new Map() };
   try {
-    const rates = await ninjaClient.getCurrencyExchangeMap(league);
-
-    // Map poe.ninja names to trade API currency names
-    const mappedRates = new Map<string, number>();
-
-    // Common currency mappings
-    const nameMap: Record<string, string[]> = {
-      'Divine Orb': ['divine', 'div'],
-      'Chaos Orb': ['chaos', 'c'],
-      'Exalted Orb': ['exalted', 'exa', 'ex'],
-      'Mirror of Kalandra': ['mirror'],
-      'Orb of Alchemy': ['alchemy', 'alch'],
-      'Orb of Fusing': ['fusing', 'fuse'],
-      'Orb of Regret': ['regret'],
-      'Gemcutter\'s Prism': ['gcp'],
-      'Chromatic Orb': ['chrome', 'chromatic'],
-      'Jeweller\'s Orb': ['jewellers', 'jew'],
-      'Orb of Alteration': ['alt', 'alteration'],
-      'Vaal Orb': ['vaal'],
-      'Cartographer\'s Chisel': ['chisel'],
-      'Blessed Orb': ['blessed'],
-      'Orb of Scouring': ['scouring', 'scour'],
-    };
-
-    // Add mappings
-    for (const [fullName, chaosValue] of rates.entries()) {
-      // Add the full name
-      mappedRates.set(fullName, chaosValue);
-
-      // Add short name mappings
-      for (const [key, aliases] of Object.entries(nameMap)) {
-        if (fullName === key) {
-          for (const alias of aliases) {
-            mappedRates.set(alias, chaosValue);
-          }
-        }
-      }
+    const overview = await ninjaClient.getEconomyOverview(league);
+    const unitsPerPrimary = await ninjaClient.getExchangeMap(league);
+    const valueRates = new Map<string, number>();
+    for (const [currency, units] of unitsPerPrimary.entries()) {
+      if (units > 0) valueRates.set(currency, 1 / units);
     }
-
-    return mappedRates;
+    return { primary: overview.primary, valueRates };
   } catch (error) {
     console.error('[Trade] Failed to fetch currency rates from poe.ninja:', error);
-    return new Map();
+    return { primary: 'primary', valueRates: new Map() };
   }
 }
 
@@ -431,11 +383,11 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
   output += `🔗 ${getTradeSearchUrl(league, searchId)}\n\n`;
 
   // Fetch real-time currency rates from poe.ninja
-  const currencyRates = await getCurrencyRatesMap(ninjaClient, league);
+  const { primary, valueRates } = await getEconomyContext(ninjaClient, league);
 
   // Analyze items for cost/benefit with real rates
   const analyzer = new CostBenefitAnalyzer();
-  const analyses = analyzer.analyzeAndRank(items, currencyRates);
+  const analyses = analyzer.analyzeAndRank(items, valueRates);
 
   for (let i = 0; i < analyses.length; i++) {
     const analysis = analyses[i];
@@ -472,8 +424,8 @@ async function formatSearchResults(items: ItemListing[], totalResults: number, l
 
     if (price) {
       output += `   Price: ${price.amount} ${price.currency}`;
-      if (analysis.priceInChaos > 0 && price.currency !== 'chaos') {
-        output += ` (~${analysis.priceInChaos.toFixed(0)} chaos)`;
+      if (analysis.priceInPrimary > 0) {
+        output += ` (≈ ${analysis.priceInPrimary.toFixed(2)} ${primary})`;
       }
       output += `\n`;
     } else {

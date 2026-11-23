@@ -1,5 +1,6 @@
 import type { PoBLuaApiClient, SocketGroupEntry } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { notSupported } from "../utils/notSupported.js";
 
 interface JewelAdvisorContext {
   getLuaClient: () => PoBLuaApiClient | null;
@@ -82,6 +83,7 @@ function detectActiveAuras(groups: SocketGroupEntry[]): string[] {
 }
 
 export async function handleSuggestWatchersEye(context: JewelAdvisorContext) {
+  if ((process.env.POB_GAME ?? 'poe2') === 'poe2') return notSupported('suggest_watchers_eye', "Watcher's Eye is not in PoB2 0.23.1 data");
   return wrapHandler('suggest watchers eye', async () => {
   await context.ensureLuaClient();
   const luaClient = context.getLuaClient();

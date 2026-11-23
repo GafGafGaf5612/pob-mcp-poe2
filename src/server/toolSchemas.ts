@@ -1696,7 +1696,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     {
       name: "search_trade_items",
       truncatable: true,
-      description: "Search the Path of Exile trade site for items with filters. Returns matching items with prices, stats, and seller information. Default limit is 5 items to minimize token usage. REQUIRES: POE_TRADE_ENABLED environment variable set to true.",
+      description: "Search the Path of Exile 2 trade site (trade2) for items with filters. Returns matching items with prices in their listed currency plus a conversion into the poe.ninja primary currency. PoE2 has no gem links; min_links is rejected. Default limit is 5 items. REQUIRES: POE_TRADE_ENABLED=true.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1722,7 +1722,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
           },
           price_currency: {
             type: "string",
-            description: "Currency for price filter (default: 'chaos'). Options: 'chaos', 'divine', 'exalted'",
+            description: "Optional price currency id (e.g. 'exalted', 'divine', 'chaos'). Omit for Exalted Orb Equivalent (trade2's default). 'chaos' means Chaos Orb, not Exalted.",
           },
           item_rarity: {
             type: "string",
@@ -1730,7 +1730,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
           },
           min_links: {
             type: "number",
-            description: "Minimum number of links (for weapons/armor)",
+            description: "PoE2 has no gem links; this field is rejected. Use support-gem filters instead.",
           },
           corrupted: {
             type: "boolean",
@@ -1795,7 +1795,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     },
     {
       name: "get_leagues",
-      description: "Get list of currently active Path of Exile leagues. Use this to find the correct league name before searching trade or prices. REQUIRES: POE_TRADE_ENABLED environment variable set to true.",
+      description: "Get list of currently active Path of Exile 2 leagues from trade2 (realm poe2). Use this to find the exact league name before searching trade or prices. REQUIRES: POE_TRADE_ENABLED=true.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -1803,7 +1803,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     },
     {
       name: "search_stats",
-      description: "Search for item stat/mod IDs to use in trade searches. Use this to find the correct stat_id values for mods you want to filter by. REQUIRES: POE_TRADE_ENABLED environment variable set to true.",
+      description: "Search the PoE2 trade2 stat feed for stat/mod IDs to use in trade searches. Returns the exact trade id, for example pseudo.pseudo_total_life, rune.stat_3299347043. REQUIRES: POE_TRADE_ENABLED=true.",
       inputSchema: {
         type: "object",
         properties: {
@@ -2078,7 +2078,7 @@ export function getPoeNinjaToolSchemas(): ToolSchema[] {
   return [
     {
       name: "get_currency_rates",
-      description: "Get current currency exchange rates from poe.ninja. Returns real-time market prices for all currencies in Chaos Orb equivalent. Updated every 5 minutes from live trading data. IMPORTANT: Use the EXACT league name the user specifies - do not substitute or guess.",
+      description: "Get current PoE2 currency exchange rates from poe.ninja. Rates are quoted as units per 1 primary currency (the feed names its primary; it is Divine in the current league data). The feed publishes one rate per currency, not a bid/ask spread. REQUIRES nothing beyond network access.",
       inputSchema: {
         type: "object",
         properties: {
@@ -2092,7 +2092,7 @@ export function getPoeNinjaToolSchemas(): ToolSchema[] {
     },
     {
       name: "find_arbitrage",
-      description: "Find currency arbitrage opportunities - profitable trading loops where you can trade currencies in a circle and end up with more than you started. Uses real-time poe.ninja rates to identify market inefficiencies. Perfect for making passive income through currency trading. IMPORTANT: Use the EXACT league name the user specifies - do not substitute or guess.",
+      description: "PoE2: not supported. The poe.ninja PoE2 exchange publishes a single rate per currency (no bid/ask spread), so a round trip is 1.0 by construction. Returns notSupported with the reason.",
       inputSchema: {
         type: "object",
         properties: {
@@ -2110,7 +2110,7 @@ export function getPoeNinjaToolSchemas(): ToolSchema[] {
     },
     {
       name: "calculate_trading_profit",
-      description: "Calculate the profit/loss from a specific trading chain. Useful for testing your own trading strategies or validating arbitrage opportunities before executing them. Shows step-by-step conversion rates. IMPORTANT: Use the EXACT league name the user specifies - do not substitute or guess.",
+      description: "Calculate the profit/loss from a specific trading chain using poe.ninja's PoE2 single-rate quotes. This is a rate conversion, not an executable spread. Use the EXACT league name the user specifies.",
       inputSchema: {
         type: "object",
         properties: {
