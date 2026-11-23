@@ -98,6 +98,7 @@ export interface PoBItemEntry {
 
 /** One tree <Spec> element (both the single and array variants share it). */
 export interface TreeSpec {
+  id?: string;
   title?: string;
   URL?: string;
   nodes?: string;

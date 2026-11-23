@@ -329,12 +329,33 @@ export class TreeService {
     total: number;
     available: number;
   } {
+    const specs = build.Tree?.Spec;
+    const specList = Array.isArray(specs) ? specs : specs ? [specs] : [];
+    const activeSpecId = build.Tree?.activeSpec;
+    const spec = specList.find((entry) => entry.id === activeSpecId) ?? specList[0];
+    const treeVersion = spec?.treeVersion ?? build.Build?.targetVersion ?? "";
+
+    if (/^0_/.test(treeVersion)) {
+      // PoE2: common and weapon-set nodes share one pool, and the budget is
+      // 99 + QuestRewards (24) + ExtraPoints from Build.lua:1003. ExtraPoints
+      // is not persisted in XML, so this is the base budget, not a ceiling
+      // for builds carrying a passive-point item.
+      const countNodes = (value: string | undefined): number =>
+        value ? value.split(",").filter((id) => id.trim().length > 0).length : 0;
+      const weaponSet1 = countNodes(spec?.WeaponSet1?.nodes);
+      const weaponSet2 = countNodes(spec?.WeaponSet2?.nodes);
+      const common = Math.max(0, allocatedCount - Math.min(weaponSet1, weaponSet2));
+      return {
+        total: common,
+        available: 99 + 24,
+      };
+    }
+
     const level = parseInt(build.Build?.level || "1");
 
-    // Base points: 1 per level starting at level 2
-    // Plus quest rewards: approximately 22-24 points
+    // PoE1 fallback: base points plus approximately 22 quest points.
     const basePoints = Math.max(0, level - 1);
-    const questPoints = 22; // Approximate
+    const questPoints = 22;
     const available = basePoints + questPoints;
 
     return {

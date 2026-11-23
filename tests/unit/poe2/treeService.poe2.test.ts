@@ -16,4 +16,22 @@ describe("TreeService on the PoE2 0_5 tree", () => {
     expect(ranger?.integerId).toBe(2);
     expect(ranger?.startNodeId).toBe(50459);
   });
+
+  test("uses the PoE2 common-point budget, not the PoE1 level formula", () => {
+    const service = new TreeService({} as never);
+    const build = {
+      Build: { level: "93" },
+      Tree: {
+        Spec: {
+          treeVersion: "0_5",
+          nodes: "1,2,3,4",
+          WeaponSet1: { nodes: "1,2" },
+          WeaponSet2: { nodes: "1,2" },
+        },
+      },
+    } as never;
+    const points = service.calculatePassivePoints(build, 4);
+    expect(points.total).toBe(2);
+    expect(points.available).toBe(123);
+  });
 });
