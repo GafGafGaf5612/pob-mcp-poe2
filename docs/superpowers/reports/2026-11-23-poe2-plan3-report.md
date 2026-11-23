@@ -7,16 +7,16 @@
 
 ## 1. Result
 
-All 113 advertised MCP tools answer. The parity run has **90 `ok`, 15 `notSupported`, 8 skipped, 0 errors**.
-Every skipped tool is a network/import or lifecycle tool that is exercised by another gate
-(§6). No tool throws an unexpected error on the PoE2 reference build.
+All 113 advertised MCP tools are classified: the parity run has **90 `ok`, 15 `notSupported`,
+8 skipped, 0 errors**, and every skipped tool is a network/import or lifecycle tool covered by
+another gate (§6). No tool throws an unexpected error on the PoE2 reference build.
 
 ```
 npm run test:poe2  ->  PASS
 {"ok":90,"notSupported":15,"skipped":8}
 ```
 
-Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final2.log`,
+Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final5.log`,
 `builds/2026-11-23_poe2-port/logs/parity.json`.
 
 ## 2. Tree data and tree tools
@@ -86,9 +86,13 @@ Equipping the reference's own Bombard Crossbow raises `CombinedDPS` **0 → 1135
 | Ammo Conservation I | Double Barrel I | 1135 → 1190 | +4.9% |
 | Ammo Conservation III | Double Barrel I | 1135 → 1181 | +4.0% |
 
-Evidence: `logs/gems-damage-probe2.log`, `tests/unit/poe2/skillGems.poe2.test.ts`.
-`compare_gem_setups` measures each setup the same way; `find_optimal_links` and
-`optimize_skill_links` say gem group/support slots, not links.
+Evidence: `logs/gems-damage-probe2.log`, `tests/unit/poe2/skillGems.poe2.test.ts`, and the
+live gate `tests/poe2/gems.mjs` (`PASS gems: Ammo Conservation II 1135 -> 1197, group restored`).
+`analyze_skill_links` now rates a compatible PoE2 support `good`/`excellent` from its tags
+instead of the PoE1 archetype list (an incompatible one is `poor`), and no longer emits the
+PoE1 "missing recommended support" advice. `compare_gem_setups` measures each setup the
+same way; `find_optimal_links` and `optimize_skill_links` say gem group/support slots, not
+links.
 
 ## 5. Anointment
 
@@ -133,16 +137,17 @@ generate-gems05: up to date (966 gems)
 PASS boot
 PASS reference: tree=152 (spec 152, sets 24/24), items=113, groups=13, Life=2807, EHP=10378.47467312, Spirit=100
 PASS points: common=117/123, weaponSets=24/24 of 24, asc=8/8, secondary=0/8
+PASS gems: Ammo Conservation II 1135 -> 1197, group restored (6 gems)
 leagues: 6, Forbidden Rites present
-search: total=173
-import: Life 1187 -> 1320
+search: total=179
+import: Life 1187 -> 1404
 economy: primary=divine secondary=chaos 1 divine = 13.4210 chaos
 runed lot: Paragon Greathelm, runes=["Greater Body Rune"]
 PASS trade2
 {"ok":90,"notSupported":15,"skipped":8}
 ```
 
-Full Jest: **610 passed / 9 failed / 34 skipped** (653 tests, 4 failed suites). The four
+Full Jest: **611 passed / 9 failed / 34 skipped** (654 tests, 4 failed suites). The four
 suites (`simulateHandler`, `ailmentHandler`, `connectNodesHandler`, `luaReloadBuild`) are
 the same Windows/locale failures present at the Plan 2 baseline; no Plan 3 suite failed.
 New Plan 3 suites: `treeService.poe2`, `treeHandlers.poe2`, `pointsBudget.poe2`,

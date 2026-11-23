@@ -484,6 +484,10 @@ function M.get_tree()
   local used, ascUsed, secondaryAscUsed, socketsUsed, weaponSet1Used, weaponSet2Used =
     spec:CountAllocNodes()
   local output = build.calcsTab and build.calcsTab.mainOutput or nil
+  if not output and build.calcsTab then
+    M.get_main_output()
+    output = build.calcsTab.mainOutput
+  end
   local extraPoints = tonumber(output and output.ExtraPoints) or 0
   local extraWeaponSetPoints = tonumber(output and output.PassivePointsToWeaponSetPoints) or 0
   local maxWeaponSets = tonumber(build.maxWeaponSets) or 0
@@ -1350,18 +1354,23 @@ function M.simulate_gems(params)
     for k, v in pairs(t) do copy[k] = v end
     return copy
   end
-  local baseOut = M.get_main_output()
-  if not baseOut then return nil, 'no base output' end
-  local base = M.sanitize_for_json(copyStats(baseOut))
-  socketGroup.gemList = replacement
-  if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(socketGroup) end
-  local afterOut = M.get_main_output()
+  -- Restore the original group even if processing or the calculation errors:
+  -- a failed suggestion must not leave the loaded build with swapped gems.
+  local ok, result = pcall(function()
+    local baseOut = M.get_main_output()
+    if not baseOut then error('no base output') end
+    local base = M.sanitize_for_json(copyStats(baseOut))
+    socketGroup.gemList = replacement
+    if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(socketGroup) end
+    local afterOut = M.get_main_output()
+    if not afterOut then error('no output for the replacement gems') end
+    return { base = base, output = M.sanitize_for_json(copyStats(afterOut)) }
+  end)
   socketGroup.gemList = original
-  if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(socketGroup) end
-  M.get_main_output()
-  if not afterOut then return nil, 'no output for the replacement gems' end
-
-  return { base = base, output = M.sanitize_for_json(copyStats(afterOut)) }
+  if build.skillsTab.ProcessSocketGroup then pcall(function() build.skillsTab:ProcessSocketGroup(socketGroup) end) end
+  pcall(function() M.get_main_output() end)
+  if not ok then return nil, tostring(result) end
+  return result
 end
 
 -- params: { groupIndex: number, gemIndex: number, level: number }
