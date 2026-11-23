@@ -28,8 +28,8 @@ Result: **EXIT 0**
 ```
 PASS boot: Life=65, Mana=50, Spirit=100; capabilities game=poe2,
            pobVersion=0.23.1, treeVersion=0_5;
-           Witch/Infernalist mapping ok;
-           Lightning Arrow + Rapid Attacks I TotalDPS=223.97
+           Witch/Infernalist mapping ok; unknown class rejected;
+           Lightning Arrow + Rapid Attacks I TotalDPS=229.9341096
 setTree round-trip: Life=2807 EHP=10378.47467312
 weapon-set delta: Life=2807 EHP=10378.47467312
 PASS reference: tree=152 (spec 152, sets 24/24), items=113, groups=13,
@@ -53,8 +53,12 @@ Source JSON (counts from the file, not from PoB):
 - gem tabs: **13** (11 skill-set entries; some entries contain two tabs)
 - jewels: **5**
 
-PoB2 after import (`reference.xml`, SHA256
-`68A56A48AA732E024A9289C8A78A7E4DC5CA714C6C6EEE6CE094F2698D351687`, 40 245 bytes):
+PoB2 after import (`reference.xml`, 40 245 bytes):
+
+> The file's SHA256 is **not stable across imports**: PoB2 writes XML attributes in
+> Lua table order, so two imports of the same character differ in attribute order
+> (verified: `FC4B03…` vs `FB187A…`, byte comparison; the parsed content is the same).
+> The gate therefore pins the parsed numbers, not the file hash.
 
 - `<Spec nodes>`: **152** (102 common + 24 + 24 + class/ascendancy starts)
 - `<WeaponSet1>`: **24**, `<WeaponSet2>`: **24**
