@@ -147,7 +147,7 @@ PASS trade2
 {"ok":90,"notSupported":15,"skipped":8}
 ```
 
-Full Jest: **611 passed / 9 failed / 34 skipped** (654 tests, 4 failed suites). The four
+Full Jest: **613 passed / 9 failed / 34 skipped** (656 tests, 4 failed suites). The four
 suites (`simulateHandler`, `ailmentHandler`, `connectNodesHandler`, `luaReloadBuild`) are
 the same Windows/locale failures present at the Plan 2 baseline; no Plan 3 suite failed.
 New Plan 3 suites: `treeService.poe2`, `treeHandlers.poe2`, `pointsBudget.poe2`,
