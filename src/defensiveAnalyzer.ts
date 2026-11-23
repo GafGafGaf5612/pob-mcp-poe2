@@ -23,10 +23,13 @@ import type { StatsExport } from "./pobLuaBridge.js";
 export const DEFENSIVE_STAT_FIELDS: readonly string[] = [
   'Life', 'EnergyShield', 'Mana', 'Ward', 'Armour', 'Evasion',
   'LifeRegen', 'LifeLeechGainRate', 'ManaRegen', 'ManaLeechGainRate', 'ESRecharge',
-  'BlockChance', 'SpellBlockChance', 'AttackDodgeChance', 'SpellDodgeChance',
-  'SpellSuppressionChance', 'EffectiveSpellSuppressionChance',
+  'BlockChance', 'EffectiveBlockChance', 'BlockChanceMax', 'SpellBlockChance',
+  'DeflectChance', 'DeflectionRating', 'EvadeChance', 'AverageEvadeChance',
+  'Spirit', 'SpiritReserved', 'SpiritUnreserved',
   'PhysicalDamageReduction', 'EnduranceChargesMax', 'TotalEHP',
   'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
+  'FireResistMax', 'ColdResistMax', 'LightningResistMax', 'ChaosResistMax',
+  'MissingFireResist', 'MissingColdResist', 'MissingLightningResist', 'MissingChaosResist',
   'FireResistOverCap', 'ColdResistOverCap', 'LightningResistOverCap', 'ChaosResistOverCap',
   'PhysicalMaximumHitTaken', 'FireMaximumHitTaken', 'ColdMaximumHitTaken',
   'LightningMaximumHitTaken', 'ChaosMaximumHitTaken',
@@ -70,17 +73,25 @@ interface DefensiveAnalysis {
   avoidance: AvoidanceAnalysis;
   mitigation: MitigationAnalysis;
   sustain: SustainAnalysis;
+  spirit: SpiritAnalysis;
   recommendations: Recommendation[];
   overallScore: 'excellent' | 'good' | 'fair' | 'poor' | 'critical';
   defensiveLayerCount: number;
   defensiveLayerSummary: string[];
 }
 
+interface SpiritAnalysis {
+  total: number;
+  reserved: number;
+  unreserved: number;
+  status: 'healthy' | 'tight' | 'over-reserved';
+}
+
 interface ResistanceAnalysis {
-  fire: { value: number; status: 'capped' | 'overcapped' | 'uncapped' };
-  cold: { value: number; status: 'capped' | 'overcapped' | 'uncapped' };
-  lightning: { value: number; status: 'capped' | 'overcapped' | 'uncapped' };
-  chaos: { value: number; status: 'good' | 'low' | 'dangerous' };
+  fire: { value: number; status: 'capped' | 'overcapped' | 'uncapped'; missing: number };
+  cold: { value: number; status: 'capped' | 'overcapped' | 'uncapped'; missing: number };
+  lightning: { value: number; status: 'capped' | 'overcapped' | 'uncapped'; missing: number };
+  chaos: { value: number; status: 'good' | 'low' | 'dangerous'; missing: number };
   allCapped: boolean;
 }
 
@@ -94,12 +105,13 @@ interface LifePoolAnalysis {
 }
 
 interface AvoidanceAnalysis {
-  spellSuppression: number;
-  dodge: number;
-  spellDodge: number;
-  block: number;
+  evadeChance: number;
+  deflectChance: number;
+  blockChance: number;
+  effectiveBlockChance: number;
+  blockChanceMax: number;
   evasionRating: number;
-  estimatedEvadeChance: number;
+  armour: number;
   hasSignificantAvoidance: boolean;
   summary: string;
 }
@@ -140,6 +152,7 @@ export function analyzeDefenses(stats: StatsExport): DefensiveAnalysis {
   const avoidance = analyzeAvoidance(stats);
   const mitigation = analyzeMitigation(stats);
   const sustain = analyzeSustain(stats);
+  const spirit = analyzeSpirit(stats);
 
   const recommendations: Recommendation[] = [];
   recommendations.push(...generateBindingConstraintRecommendations(maxHits));
@@ -148,6 +161,25 @@ export function analyzeDefenses(stats: StatsExport): DefensiveAnalysis {
   recommendations.push(...generateAvoidanceRecommendations(avoidance));
   recommendations.push(...generateMitigationRecommendations(mitigation));
   recommendations.push(...generateSustainRecommendations(sustain));
+  if (spirit.status === 'over-reserved') {
+    recommendations.push({
+      priority: 'critical',
+      category: 'sustain',
+      issue: `Spirit is over-reserved: ${spirit.unreserved} unreserved of ${spirit.total}`,
+      solutions: [
+        'Disable or replace the most expensive Spirit reservation',
+        'Add Spirit on gear or the passive tree',
+      ],
+      impact: 'A negative Spirit pool means at least one reservation is not actually paid',
+    });
+  } else if (spirit.status === 'tight') {
+    recommendations.push({
+      priority: 'low',
+      category: 'sustain',
+      issue: 'Spirit is fully reserved (0 unreserved)',
+      solutions: ['Leave a small Spirit buffer before adding another reservation'],
+    });
+  }
 
   // Evaluate defensive layers
   const avoidanceLayer = avoidance.hasSignificantAvoidance;
@@ -161,7 +193,7 @@ export function analyzeDefenses(stats: StatsExport): DefensiveAnalysis {
     `${avoidanceLayer ? '✓' : '✗'} Avoidance: ${avoidance.summary}`
   );
   defensiveLayerSummary.push(
-    `${mitigationLayer ? '✓' : '✗'} Mitigation: ${mitigation.overall} (armour ${mitigation.armour.value.toLocaleString()}, PDR ${mitigation.physicalDamageReduction}%)`
+    `${mitigationLayer ? '✓' : '✗'} Mitigation: ${mitigation.overall} (armour ${mitigation.armour.value.toLocaleString()}, block ${mitigation.block.value}%)`
   );
   defensiveLayerSummary.push(
     `${recoveryLayer ? '✓' : '✗'} Recovery: ${sustain.overall} (regen ${sustain.lifeRegen.percentOfMax.toFixed(1)}%/s${sustain.hasLeech ? ', has leech' : ''})`
@@ -173,8 +205,8 @@ export function analyzeDefenses(stats: StatsExport): DefensiveAnalysis {
       category: 'layers',
       issue: `Only ${defensiveLayerCount} of 3 defensive layers active (avoidance / mitigation / recovery)`,
       solutions: [
-        'Avoidance: add evasion, spell suppression (100% chance cap), dodge, or block',
-        'Mitigation: add armour (Determination aura), endurance charges, or physical reduction',
+        'Avoidance: add evasion, deflection, or block',
+        'Mitigation: add armour, block, or physical damage reduction',
         'Recovery: add life regeneration, life leech, or gain-on-hit',
       ],
       impact: 'Builds with only one defensive layer are fragile — a single mechanic bypass kills you',
@@ -195,6 +227,7 @@ export function analyzeDefenses(stats: StatsExport): DefensiveAnalysis {
     avoidance,
     mitigation,
     sustain,
+    spirit,
     recommendations,
     overallScore,
     defensiveLayerCount,
@@ -310,6 +343,14 @@ function generateBindingConstraintRecommendations(maxHits: MaxHitAnalysis): Reco
   }];
 }
 
+function analyzeSpirit(stats: StatsExport): SpiritAnalysis {
+  const total = statNum(stats, 'Spirit');
+  const reserved = statNum(stats, 'SpiritReserved');
+  const unreserved = statNum(stats, 'SpiritUnreserved');
+  const status = unreserved < 0 ? 'over-reserved' : unreserved === 0 ? 'tight' : 'healthy';
+  return { total, reserved, unreserved, status };
+}
+
 function analyzeResistances(stats: StatsExport): ResistanceAnalysis {
   const getStat = (key: string): number => statNum(stats, key);
 
@@ -318,24 +359,40 @@ function analyzeResistances(stats: StatsExport): ResistanceAnalysis {
   const lightning = getStat('LightningResist');
   const chaos = getStat('ChaosResist');
 
-  const getResistStatus = (value: number) => {
-    if (value > 75) return 'overcapped' as const;
-    if (value >= 75) return 'capped' as const;
-    return 'uncapped' as const;
+  // PoB2 exports the exact deficit to the raised cap; the base cap is 75 for
+  // every resistance (data.characterConstants base_maximum_all_resistances_%).
+  const missingFor = (type: string, value: number, cap: number): number => {
+    const exported = getStat(`Missing${type}Resist`);
+    if (exported > 0) return exported;
+    const total = getStat(`${type}ResistTotal`);
+    const base = total > 0 ? total : value;
+    return Math.max(0, cap - base);
   };
 
-  const getChaosStatus = (value: number) => {
-    if (value >= 60) return 'good' as const;
-    if (value >= 0) return 'low' as const;
-    return 'dangerous' as const;
+  const capFor = (type: string): number => getStat(`${type}ResistMax`) || 75;
+
+  const statusFor = (value: number, missing: number, cap: number) => {
+    if (missing > 0) return 'uncapped' as const;
+    return value > cap ? 'overcapped' as const : 'capped' as const;
   };
+
+  const fireMissing = missingFor('Fire', fire, capFor('Fire'));
+  const coldMissing = missingFor('Cold', cold, capFor('Cold'));
+  const lightningMissing = missingFor('Lightning', lightning, capFor('Lightning'));
+  const chaosMissing = missingFor('Chaos', chaos, capFor('Chaos'));
+
+  const chaosStatus = chaosMissing === 0 && chaos >= 60
+    ? 'good' as const
+    : chaos >= 0
+      ? 'low' as const
+      : 'dangerous' as const;
 
   return {
-    fire: { value: fire, status: getResistStatus(fire) },
-    cold: { value: cold, status: getResistStatus(cold) },
-    lightning: { value: lightning, status: getResistStatus(lightning) },
-    chaos: { value: chaos, status: getChaosStatus(chaos) },
-    allCapped: fire >= 75 && cold >= 75 && lightning >= 75,
+    fire: { value: fire, status: statusFor(fire, fireMissing, capFor('Fire')), missing: fireMissing },
+    cold: { value: cold, status: statusFor(cold, coldMissing, capFor('Cold')), missing: coldMissing },
+    lightning: { value: lightning, status: statusFor(lightning, lightningMissing, capFor('Lightning')), missing: lightningMissing },
+    chaos: { value: chaos, status: chaosStatus, missing: chaosMissing },
+    allCapped: fireMissing === 0 && coldMissing === 0 && lightningMissing === 0,
   };
 }
 
@@ -389,50 +446,34 @@ function analyzeLifePool(stats: StatsExport): LifePoolAnalysis {
 function analyzeAvoidance(stats: StatsExport): AvoidanceAnalysis {
   const getStat = (key: string): number => statNum(stats, key);
 
-  const spellSuppression = getStat('EffectiveSpellSuppressionChance') || getStat('SpellSuppressionChance');
-  const dodge = getStat('DodgeChance') || getStat('AttackDodgeChance');
-  const spellDodge = getStat('SpellDodgeChance');
-  const block = getStat('BlockChance');
+  const evadeChance = getStat('EvadeChance') || getStat('AverageEvadeChance');
+  const deflectChance = getStat('DeflectChance');
+  const blockChance = getStat('BlockChance');
+  const effectiveBlockChance = getStat('EffectiveBlockChance');
+  const blockChanceMax = getStat('BlockChanceMax');
   const evasionRating = getStat('Evasion');
-
-  // Rough evade chance estimate: evasion / (evasion + attacker_accuracy)
-  // At high tier content, attacker accuracy is roughly 5000–10000
-  // This is a simplified estimate — PoB computes this more precisely
-  const estimatedEvadeChance = evasionRating > 0
-    ? Math.min(75, Math.round((evasionRating / (evasionRating + 7500)) * 100))
-    : 0;
+  const armour = getStat('Armour');
 
   const parts: string[] = [];
-  if (spellSuppression >= 100) parts.push(`spell suppression ${spellSuppression}%`);
-  else if (spellSuppression > 0) parts.push(`partial suppression ${spellSuppression}%`);
-  if (estimatedEvadeChance >= 20) parts.push(`~${estimatedEvadeChance}% evade`);
-  if (dodge >= 20) parts.push(`${dodge}% dodge`);
-  if (spellDodge >= 20) parts.push(`${spellDodge}% spell dodge`);
-  if (block >= 30) parts.push(`${block}% block`);
+  if (evadeChance > 0) parts.push(`${evadeChance}% evade`);
+  if (deflectChance > 0) parts.push(`${deflectChance}% deflect`);
+  if (effectiveBlockChance > 0) parts.push(`${effectiveBlockChance}% block (max ${blockChanceMax}%)`);
 
-  // A meaningful avoidance layer means at least one solid avoidance mechanic:
-  //   - 50% spell suppression (a meaningful partial layer, not the cap)
-  //   - OR evasion giving ≥30% evade chance
-  //   - OR dodge/spell dodge ≥30%
-  //   - OR block ≥30%
   const hasSignificantAvoidance =
-    spellSuppression >= 50 ||
-    estimatedEvadeChance >= 30 ||
-    dodge >= 30 ||
-    spellDodge >= 30 ||
-    block >= 30;
-
-  const summary = parts.length > 0 ? parts.join(', ') : 'none';
+    evadeChance >= 30 ||
+    deflectChance >= 15 ||
+    effectiveBlockChance >= 30;
 
   return {
-    spellSuppression,
-    dodge,
-    spellDodge,
-    block,
+    evadeChance,
+    deflectChance,
+    blockChance,
+    effectiveBlockChance,
+    blockChanceMax,
     evasionRating,
-    estimatedEvadeChance,
+    armour,
     hasSignificantAvoidance,
-    summary,
+    summary: parts.length > 0 ? parts.join(', ') : 'none',
   };
 }
 
@@ -447,18 +488,18 @@ function analyzeMitigation(stats: StatsExport): MitigationAnalysis {
   const enduranceCharges = Math.round(getStat('EnduranceChargesMax') || 0);
 
   const getArmourEffectiveness = (value: number): string => {
-    if (value >= 30000) return 'excellent (~40-50% phys reduction)';
-    if (value >= 15000) return 'good (~25-35% phys reduction)';
-    if (value >= 5000) return 'moderate (~10-20% phys reduction)';
-    if (value >= 1000) return 'minimal (~3-8% phys reduction)';
+    if (value >= 30000) return 'excellent';
+    if (value >= 15000) return 'good';
+    if (value >= 5000) return 'moderate';
+    if (value >= 1000) return 'minimal';
     return 'negligible';
   };
 
   const getEvasionEffectiveness = (value: number): string => {
-    if (value >= 30000) return 'excellent (~50-60% evade chance)';
-    if (value >= 15000) return 'good (~35-45% evade chance)';
-    if (value >= 5000) return 'moderate (~20-30% evade chance)';
-    if (value >= 1000) return 'minimal (~5-15% evade chance)';
+    if (value >= 30000) return 'excellent';
+    if (value >= 15000) return 'good';
+    if (value >= 5000) return 'moderate';
+    if (value >= 1000) return 'minimal';
     return 'negligible';
   };
 
@@ -470,10 +511,10 @@ function analyzeMitigation(stats: StatsExport): MitigationAnalysis {
     return 'none';
   };
 
-  // Mitigation layer: meaningful if armour provides significant PDR, or endurance charges, or high block
+  // Mitigation layer: meaningful armour/evasion, block, or endurance charges.
   let overall: MitigationAnalysis['overall'];
-  const hasStrongMitigation = physicalDamageReduction >= 30 || enduranceCharges >= 3 || block >= 40;
-  const hasModerateMitigation = physicalDamageReduction >= 15 || armour >= 10000 || evasion >= 10000 || block >= 20;
+  const hasStrongMitigation = enduranceCharges >= 3 || block >= 40;
+  const hasModerateMitigation = armour >= 10000 || evasion >= 10000 || block >= 20;
 
   if (hasStrongMitigation && (armour >= 15000 || block >= 40)) {
     overall = 'excellent';
@@ -559,27 +600,23 @@ function analyzeSustain(stats: StatsExport): SustainAnalysis {
 
 function generateResistanceRecommendations(analysis: ResistanceAnalysis): Recommendation[] {
   const recs: Recommendation[] = [];
-  const uncappedVals: Array<{ label: string; value: number }> = [];
-  if (analysis.fire.status === 'uncapped') uncappedVals.push({ label: 'Fire', value: analysis.fire.value });
-  if (analysis.cold.status === 'uncapped') uncappedVals.push({ label: 'Cold', value: analysis.cold.value });
-  if (analysis.lightning.status === 'uncapped') uncappedVals.push({ label: 'Lightning', value: analysis.lightning.value });
+  const uncappedVals: Array<{ label: string; value: number; missing: number }> = [];
+  if (analysis.fire.status === 'uncapped') uncappedVals.push({ label: 'Fire', value: analysis.fire.value, missing: analysis.fire.missing });
+  if (analysis.cold.status === 'uncapped') uncappedVals.push({ label: 'Cold', value: analysis.cold.value, missing: analysis.cold.missing });
+  if (analysis.lightning.status === 'uncapped') uncappedVals.push({ label: 'Lightning', value: analysis.lightning.value, missing: analysis.lightning.missing });
 
   if (uncappedVals.length > 0) {
-    // Work from the numeric values directly — re-parsing the display string
-    // dropped decimals (Fire 62.5% read as 0 → "need +75%" instead of +12.5).
-    const uncapped = uncappedVals.map((v) => `${v.label} (${v.value}%)`);
-    const needed = uncappedVals.map((v) => 75 - v.value);
-    const gap = Math.max(...needed);
+    const uncapped = uncappedVals.map((v) => `${v.label} (${v.value}%, +${v.missing} needed)`);
+    const gap = Math.max(...uncappedVals.map((v) => v.missing));
     const gapText = Number.isInteger(gap) ? String(gap) : gap.toFixed(1);
     recs.push({
       priority: 'critical',
       category: 'resistance',
       issue: `Uncapped resistances: ${uncapped.join(', ')}`,
       solutions: [
-        `Need +${gapText}% total to cap all`,
-        'Check gear for resistance upgrades',
-        'Consider passive tree nodes (Diamond Skin, prismatic nodes)',
-        'Use Purity auras if desperate',
+        `Need up to +${gapText}% to cap them`,
+        'Check gear and rune sockets for resistance upgrades',
+        'Take resistance nodes on the passive tree',
       ],
       impact: 'Uncapped resists = taking significantly more elemental damage',
     });
@@ -591,17 +628,16 @@ function generateResistanceRecommendations(analysis: ResistanceAnalysis): Recomm
       category: 'resistance',
       issue: `Chaos Resistance: ${analysis.chaos.value}% (negative)`,
       solutions: [
-        'Allocate chaos resist nodes if convenient',
-        'Upgrade gear with chaos resist when possible',
-        'Amethyst flask can help in chaos damage zones',
+        'Allocate chaos resistance nodes if convenient',
+        'Upgrade gear with chaos resistance when possible',
       ],
-      impact: 'Negative chaos resist amplifies chaos damage taken',
+      impact: 'Negative chaos resistance amplifies chaos damage taken',
     });
   } else if (analysis.chaos.status === 'low') {
     recs.push({
       priority: 'low',
       category: 'resistance',
-      issue: `Chaos Resistance: ${analysis.chaos.value}% (could be better)`,
+      issue: `Chaos Resistance: ${analysis.chaos.value}% (${analysis.chaos.missing} short of cap)`,
       solutions: ['Consider upgrading when convenient', '30–60% chaos resist is comfortable'],
     });
   }
@@ -644,24 +680,20 @@ function generateAvoidanceRecommendations(analysis: AvoidanceAnalysis): Recommen
     recs.push({
       priority: 'medium',
       category: 'avoidance',
-      issue: 'No significant avoidance layer (no evasion, spell suppression, dodge, or block)',
+      issue: 'No significant avoidance layer (low evade, deflect, or block)',
       solutions: [
-        'Evasion: equip evasion-based armour and run Grace aura',
-        'Spell Suppression: reach 100% chance to reliably reduce spell-hit damage — available on tree (Shadow/Ranger side)',
-        'Block: use a shield or staff and invest in block nodes',
-        'Dodge: Acrobatics keystone gives 30% attack/spell dodge (but disables block)',
+        'Evasion: equip evasion bases and take evasion nodes',
+        'Deflection: add deflection rating from gear and nodes',
+        'Block: use a shield or focus and invest in block nodes',
       ],
       impact: 'Without avoidance, every hit lands at full effect — requires pure mitigation + recovery to survive',
     });
-  } else if (analysis.spellSuppression > 0 && analysis.spellSuppression < 100) {
+  } else if (analysis.deflectChance > 0 && analysis.deflectChance < 30) {
     recs.push({
       priority: 'low',
       category: 'avoidance',
-      issue: `Spell suppression is ${analysis.spellSuppression}% — not at 100% chance cap`,
-      solutions: [
-        'Cap spell suppression chance at 100% for reliable suppression',
-        'Additional suppression nodes or gear can reach the cap',
-      ],
+      issue: `Deflect chance is ${analysis.deflectChance}%`,
+      solutions: ['Add deflection rating if the gear slots are available'],
     });
   }
   return recs;
@@ -677,10 +709,9 @@ function generateMitigationRecommendations(
       category: 'mitigation',
       issue: 'No meaningful physical damage mitigation',
       solutions: [
-        'Run Determination (armour) or Grace (evasion) aura',
-        'Look for armour/evasion on gear',
-        'Endurance charges provide flat physical mitigation (4% per charge)',
-        'Consider block if using shield or staff',
+        'Look for armour, evasion or deflection on gear',
+        'Take defensive nodes near your class start',
+        'Consider block if using a shield or focus',
       ],
       impact: 'No mitigation = taking full physical damage from hits',
     });
@@ -929,25 +960,19 @@ export function formatDefensiveAnalysis(analysis: DefensiveAnalysis): string {
   if (analysis.lifePool.energyShield > 0) {
     output += `Energy Shield: ${analysis.lifePool.energyShield.toLocaleString()}\n`;
   }
-  output += `Total: ${analysis.lifePool.total.toLocaleString()} (${analysis.lifePool.status})\n\n`;
+  output += `Total: ${analysis.lifePool.total.toLocaleString()} (${analysis.lifePool.status})\n`;
+  output += `Spirit: ${analysis.spirit.total} (reserved ${analysis.spirit.reserved}, unreserved ${analysis.spirit.unreserved}) — ${analysis.spirit.status}\n\n`;
 
   // Avoidance
   output += '**Avoidance Layer:**\n';
-  if (analysis.avoidance.spellSuppression > 0) {
-    const suppIcon = analysis.avoidance.spellSuppression >= 100 ? '✓' : '⚠';
-    output += `${suppIcon} Spell Suppression: ${analysis.avoidance.spellSuppression}%${analysis.avoidance.spellSuppression >= 100 ? ' (capped)' : ' (below 100% chance cap)'}\n`;
+  if (analysis.avoidance.evadeChance > 0) {
+    output += `  Evasion: ${analysis.avoidance.evasionRating.toLocaleString()} (${analysis.avoidance.evadeChance}% evade)\n`;
   }
-  if (analysis.avoidance.estimatedEvadeChance > 0) {
-    output += `  Evasion: ${analysis.avoidance.evasionRating.toLocaleString()} (~${analysis.avoidance.estimatedEvadeChance}% evade)\n`;
+  if (analysis.avoidance.deflectChance > 0) {
+    output += `  Deflect: ${analysis.avoidance.deflectChance}%\n`;
   }
-  if (analysis.avoidance.dodge > 0) {
-    output += `  Dodge: ${analysis.avoidance.dodge}%\n`;
-  }
-  if (analysis.avoidance.spellDodge > 0) {
-    output += `  Spell Dodge: ${analysis.avoidance.spellDodge}%\n`;
-  }
-  if (analysis.avoidance.block > 0) {
-    output += `  Block: ${analysis.avoidance.block}%\n`;
+  if (analysis.avoidance.effectiveBlockChance > 0) {
+    output += `  Block: ${analysis.avoidance.effectiveBlockChance}% (cap ${analysis.avoidance.blockChanceMax}%)\n`;
   }
   if (!analysis.avoidance.hasSignificantAvoidance) {
     output += `  ⚠ No significant avoidance — all hits land at full effect\n`;
@@ -957,11 +982,8 @@ export function formatDefensiveAnalysis(analysis: DefensiveAnalysis): string {
   // Mitigation
   output += '**Mitigation Layer:**\n';
   output += `Armour: ${analysis.mitigation.armour.value.toLocaleString()} — ${analysis.mitigation.armour.effectiveness}\n`;
-  if (analysis.mitigation.physicalDamageReduction > 0) {
-    output += `Physical Damage Reduction: ${analysis.mitigation.physicalDamageReduction}%\n`;
-  }
   if (analysis.mitigation.enduranceCharges > 0) {
-    output += `Endurance Charges: ${analysis.mitigation.enduranceCharges} (${analysis.mitigation.enduranceCharges * 4}% phys reduction)\n`;
+    output += `Endurance Charges: ${analysis.mitigation.enduranceCharges}\n`;
   }
   output += `Block: ${analysis.mitigation.block.value}% — ${analysis.mitigation.block.effectiveness}\n`;
   if (analysis.mitigation.spellBlock.value > 0) {

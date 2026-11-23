@@ -102,8 +102,8 @@ describe('handleAnalyzeDefenses', () => {
     const text = textOf(await handleAnalyzeDefenses(context(client), 'occ-vortex'));
 
     expect(text).toContain('Binding Constraint');
-    expect(text).toContain('Physical    18,642  ← BINDING');
-    expect(text).toContain('Chaos       39,580');
+    expect(text).toMatch(/Physical\s+18[.,]642\s+← BINDING/);
+    expect(text).toMatch(/Chaos\s+39[.,]580/);
   });
 
   it('does not sweep unless asked', async () => {
@@ -128,9 +128,9 @@ describe('handleAnalyzeDefenses', () => {
 
     expect(text).toContain('Chaos Resistance Sweep');
     expect(text).toContain('Stop at +10%');
-    expect(text).toContain('+11,083 to the lowest resisted max hit');
+    expect(text).toMatch(/\+11[.,]083 to the lowest resisted max hit/);
     // Physical is still the overall floor, and no resistance touches it.
-    expect(text).toContain('Physical still owns the overall floor at 18,642');
+    expect(text).toMatch(/Physical still owns the overall floor at 18[.,]642/);
     expect(simulated.length).toBeGreaterThan(1);
   });
 

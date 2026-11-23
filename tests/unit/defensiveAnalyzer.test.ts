@@ -106,25 +106,25 @@ describe('analyzeDefenses', () => {
     const analysis = analyzeDefenses(OCC_VORTEX);
     const binding = analysis.recommendations.find((rec) => rec.category === 'binding');
 
-    expect(binding?.issue).toContain('Physical at 18,642 max hit');
+    expect(binding?.issue).toMatch(/Physical at 18[.,]642 max hit/);
     expect(binding?.solutions.join(' ')).toContain('no amount of it moves the physical max hit');
-    expect(binding?.solutions.join(' ')).toContain('Chaos is the weakest of them at 39,580');
+    expect(binding?.solutions.join(' ')).toMatch(/Chaos is the weakest of them at 39[.,]580/);
   });
 
   it('tells a build to raise the resistance that owns the floor', () => {
     const chaosFloor = { ...OCC_VORTEX, PhysicalMaximumHitTaken: 99999 };
     const binding = analyzeDefenses(chaosFloor).recommendations.find((rec) => rec.category === 'binding');
 
-    expect(binding?.issue).toContain('Chaos at 39,580 max hit');
+    expect(binding?.issue).toMatch(/Chaos at 39[.,]580 max hit/);
     expect(binding?.solutions.join(' ')).toContain('+7% Chaos resistance reaches the 75% cap');
-    expect(binding?.solutions.join(' ')).toContain('stops paying once it passes Fire at 63,711');
+    expect(binding?.solutions.join(' ')).toMatch(/stops paying once it passes Fire at 63[.,]711/);
   });
 
   it('prints the per-type table and explains why capped types tie', () => {
     const text = formatDefensiveAnalysis(analyzeDefenses(OCC_VORTEX));
 
-    expect(text).toContain('Physical    18,642  ← BINDING');
-    expect(text).toContain('Chaos       39,580 [68% resist]  2.12x the floor');
+    expect(text).toMatch(/Physical\s+18[.,]642\s+← BINDING/);
+    expect(text).toMatch(/Chaos\s+39[.,]580 \[68% resist\]\s+2\.12x the floor/);
     expect(text).toContain('+30% overcap credited as nothing');
     expect(text).toContain('Fire, Cold, Lightning sit at the resistance cap');
     expect(text).toContain('averaged across damage types');
@@ -201,17 +201,20 @@ describe('DEFENSIVE_STAT_FIELDS', () => {
 });
 
 
-describe('spell suppression reporting', () => {
-  it.each([1, 49, 50, 99, 100])('reports the actual chance cap at %s%%', chance => {
-    const analysis = analyzeDefenses({ Life: 6000, SpellSuppressionChance: chance });
+describe('PoE2 avoidance reporting', () => {
+  it('reports evade, deflect and block values', () => {
+    const analysis = analyzeDefenses({
+      Life: 6000,
+      EvadeChance: 40,
+      DeflectChance: 20,
+      EffectiveBlockChance: 30,
+      BlockChanceMax: 50,
+    });
     const output = formatDefensiveAnalysis(analysis);
-    const line = output.split('\n').find(line => line.includes('Spell Suppression:'))!;
-    if (chance === 100) expect(line).toContain('(capped)');
-    else {
-      expect(line).toContain('(below 100% chance cap)');
-      expect(analysis.recommendations.flatMap(item => item.solutions).join(' ')).toContain('100%');
-    }
-    expect(output).not.toContain('50% cap');
+    expect(output).toContain('40% evade');
+    expect(output).toContain('Deflect: 20%');
+    expect(output).toContain('Block: 30% (cap 50%)');
+    expect(output.toLowerCase()).not.toContain('spell suppression');
   });
 });
 
@@ -220,7 +223,7 @@ describe('resistance gap arithmetic (decimals)', () => {
     const analysis = analyzeDefenses({ FireResist: 62.5, ColdResist: 75, LightningResist: 75, ChaosResist: 75, Life: 5000 });
     const resistRec = analysis.recommendations.find((r) => r.category === 'resistance');
     expect(resistRec).toBeDefined();
-    expect(resistRec!.solutions[0]).toBe('Need +12.5% total to cap all');
+    expect(resistRec!.solutions[0]).toBe('Need up to +12.5% to cap them');
   });
 });
 
