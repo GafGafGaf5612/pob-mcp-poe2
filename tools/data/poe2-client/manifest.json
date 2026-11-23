@@ -1,0 +1,86 @@
+{
+  "game": "poe2",
+  "source": "Steam Bundles2",
+  "clientRoot": "D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2",
+  "indexSha256": "47c172b3aa044ce79409f5b719d57e9048e6f6ae1368f34a3ea6e583a1c94402",
+  "tables": [
+    {
+      "path": "data/balance/baseitemtypes.datc64",
+      "file": "baseitemtypes.datc64",
+      "size": 2828102,
+      "sha256": "4773e9295ef988a709bcbd1b8274b9e90d1d23d01a9fa0f437cb2c2494860be7"
+    },
+    {
+      "path": "data/balance/mods.datc64",
+      "file": "mods.datc64",
+      "size": 13996633,
+      "sha256": "7c8af1924e35ef40a261afcbfd6ff4d1a61b738d1c73389afc0bbf6c4a63ab0b"
+    },
+    {
+      "path": "data/balance/stats.datc64",
+      "file": "stats.datc64",
+      "size": 5285186,
+      "sha256": "4026fed8bc9a4e26c06a07a7563b53dbd4b79d47b1086191f6b70f357523008f"
+    },
+    {
+      "path": "data/balance/tags.datc64",
+      "file": "tags.datc64",
+      "size": 107936,
+      "sha256": "26d1167906b91339240a817259ee3cb31b60b6cb8accec1a926919d139f257a2"
+    },
+    {
+      "path": "data/balance/worldareas.datc64",
+      "file": "worldareas.datc64",
+      "size": 429258,
+      "sha256": "376256b188f7e6495f87e5ff4750b6b7a8fc0aa293d1ed032f3a7d19e3043938"
+    },
+    {
+      "path": "data/balance/monsterresistances.datc64",
+      "file": "monsterresistances.datc64",
+      "size": 12356,
+      "sha256": "835de53bf98e568f46b77d5b031c7d75d89943031ec47131aa549e88e87cb536"
+    },
+    {
+      "path": "data/balance/monstertypes.datc64",
+      "file": "monstertypes.datc64",
+      "size": 173242,
+      "sha256": "f046eb06092e7422eb20ddabc949cdca30ec538a491bf618be94c263e2f12d36"
+    },
+    {
+      "path": "data/balance/monstervarieties.datc64",
+      "file": "monstervarieties.datc64",
+      "size": 4783142,
+      "sha256": "dc2fe21fb36d0677883b921a66e7fd74861ff58632024a23ee23dbabbf6bbfc4"
+    },
+    {
+      "path": "data/balance/defaultmonsterstats.datc64",
+      "file": "defaultmonsterstats.datc64",
+      "size": 9596,
+      "sha256": "2c5bb67cc64294785f72b0ded90209b474f824b5d70e69871d73602945fb0ad9"
+    },
+    {
+      "path": "data/balance/monstermapdifficulty.datc64",
+      "file": "monstermapdifficulty.datc64",
+      "size": 2112,
+      "sha256": "311b40cf5c837e81d4a245204c4f0ac47bb848f98998ddc4cc1a03880a69998d"
+    },
+    {
+      "path": "data/balance/monstermapbossdifficulty.datc64",
+      "file": "monstermapbossdifficulty.datc64",
+      "size": 9372,
+      "sha256": "3289e6712ce682f4a5bc5b6552e5d3e47895ebcfb3a780f2a543377a78dc84ee"
+    },
+    {
+      "path": "data/balance/skillgems.datc64",
+      "file": "skillgems.datc64",
+      "size": 392644,
+      "sha256": "22e3e2614edc828f1bdebd38a0f7b5937fc2e60fd1774c2938bfc3c178449300"
+    },
+    {
+      "path": "data/balance/supportgems.datc64",
+      "file": "supportgems.datc64",
+      "size": 110296,
+      "sha256": "3f5ea85da2e635f3f08c21f51862ce2464df92c4fc0764e696749fd04993b5ef"
+    }
+  ]
+}

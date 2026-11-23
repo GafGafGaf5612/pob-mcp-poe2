@@ -24,3 +24,9 @@ const found = spawnSync(process.execPath, [cli, "find", "baseitemtypes.datc64", 
 assert.equal(found.status, 0, found.stderr);
 assert.match(found.stdout, /data\/balance\/baseitemtypes\.datc64/);
 console.log("PASS client CLI: find baseitemtypes.datc64");
+
+const generator = resolve("scripts/generate-client-tables.mjs");
+const check = spawnSync(process.execPath, [generator, "--check", "--client", gameRoot], { encoding: "utf8" });
+assert.equal(check.status, 0, check.stderr);
+assert.match(check.stdout, /client tables: up to date/);
+console.log("PASS client tables: up to date");
