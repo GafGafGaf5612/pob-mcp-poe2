@@ -44,7 +44,9 @@
     "test:poe2:gems": "node tests/poe2/gems.mjs",
     "test:poe2:client": "node tests/poe2/client.mjs",
     "generate:client-tables": "node scripts/generate-client-tables.mjs",
-    "generate:client-tables:check": "node scripts/generate-client-tables.mjs --check"
+    "generate:client-tables:check": "node scripts/generate-client-tables.mjs --check",
+    "generate:client-schema": "node scripts/generate-client-schema.mjs",
+    "generate:client-schema:check": "node scripts/generate-client-schema.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
