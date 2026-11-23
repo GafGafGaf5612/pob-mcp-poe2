@@ -46,7 +46,9 @@
     "generate:client-tables": "node scripts/generate-client-tables.mjs",
     "generate:client-tables:check": "node scripts/generate-client-tables.mjs --check",
     "generate:client-schema": "node scripts/generate-client-schema.mjs",
-    "generate:client-schema:check": "node scripts/generate-client-schema.mjs --check"
+    "generate:client-schema:check": "node scripts/generate-client-schema.mjs --check",
+    "generate:client-json": "node scripts/generate-client-json.mjs",
+    "generate:client-json:check": "node scripts/generate-client-json.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

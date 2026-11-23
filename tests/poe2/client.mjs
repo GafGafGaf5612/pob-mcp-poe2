@@ -92,3 +92,15 @@ const hideout = wa.rows.find((r) => r.Id === "PersonalHideout");
 assert.equal(hideout.AreaLevel, 0);
 assert.equal(hideout.IsMapArea, false);
 console.log("PASS client datc64: Tags, map difficulty, Stats ids, MonsterVarieties, WorldAreas");
+
+const jsonCheck = spawnSync(process.execPath, [resolve("scripts/generate-client-json.mjs"), "--check"], {
+  encoding: "utf8",
+});
+assert.equal(jsonCheck.status, 0, jsonCheck.stderr);
+assert.match(jsonCheck.stdout, /client json: up to date \(13 tables\)/);
+
+const { loadTable } = await import("../../tools/poe2/client/decoded.mjs");
+assert.equal(loadTable("Tags")[0].Id, "default");
+assert.equal(loadTable("MonsterMapDifficulty")[0].MapLevel, 66);
+assert.equal(loadTable("MonsterVarieties").length, 2794);
+console.log("PASS client json: 13 tables decoded");
