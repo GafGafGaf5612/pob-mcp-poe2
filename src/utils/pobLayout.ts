@@ -1,10 +1,14 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { resolvePoE2Layout } from "./pob2Environment.js";
 
 /** Where the Lua engine lives and how to reach its modules. */
 interface PoBLayout {
-  kind: "checkout" | "macos-app";
+  kind: "checkout" | "macos-app" | "poe2-release" | "poe2-checkout";
+  game: "poe1" | "poe2";
+  /** The repo-owned bridge entry for PoE2, or the PoE1 HeadlessWrapper. */
+  wrapper?: string;
   /** Directory holding HeadlessWrapper.lua; the cwd for the Lua process. */
   src: string;
   luaPath: string[];
@@ -55,6 +59,8 @@ function checkoutLayout(src: string): PoBLayout {
 
   return {
     kind: "checkout",
+    game: "poe1",
+    wrapper: path.join(src, "HeadlessWrapper.lua"),
     src,
     luaPath: [path.join(runtimeLua, "?.lua"), path.join(runtimeLua, "?", "init.lua")],
     // runtime/ first so a checkout's own modules win over luarocks
@@ -68,6 +74,8 @@ function macAppLayout(bundle: string, src: string): PoBLayout {
 
   return {
     kind: "macos-app",
+    game: "poe1",
+    wrapper: path.join(src, "HeadlessWrapper.lua"),
     src,
     // sha1 is a directory module, hence the ?/init.lua entry
     luaPath: [path.join(lua, "?.lua"), path.join(lua, "?", "init.lua")],
@@ -99,12 +107,30 @@ export function resolvePoBLayout(explicitSrc?: string): PoBLayout {
 }
 
 /** The PoB this server is configured to use: POB_PATH, else the installed app. */
-export const resolveConfiguredPoBLayout = (): PoBLayout =>
-  resolvePoBLayout(process.env.POB_PATH || process.env.POB_FORK_PATH);
+export const resolveConfiguredPoBLayout = (): PoBLayout => {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    const layout = resolvePoE2Layout(process.env.POB2_ROOT || process.env.POB_PATH);
+    return {
+      kind: layout.kind === "release" ? "poe2-release" : "poe2-checkout",
+      game: "poe2",
+      wrapper: layout.wrapper,
+      src: layout.src,
+      luaPath: layout.luaPath,
+      luaCPath: layout.luaCPath,
+    };
+  }
+  const layout = resolvePoBLayout(process.env.POB_PATH || process.env.POB_FORK_PATH);
+  return { ...layout, game: "poe1" };
+};
 
 /** Where the installed PoB actually writes builds. */
 export function defaultBuildsDirectory(): string {
   const home = os.homedir();
+  if (process.env.POB_GAME === "poe2") {
+    return process.platform === "darwin"
+      ? path.join(home, "Library", "Application Support", "Path of Building Community (PoE2)", "Builds")
+      : path.join(home, "Documents", "Path of Building (PoE2)", "Builds");
+  }
   if (process.platform !== "darwin") {
     return path.join(home, "Documents", "Path of Building", "Builds");
   }
