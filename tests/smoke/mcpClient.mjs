@@ -39,7 +39,7 @@ export function startMcpServer(env = {}) {
     // for a full minute after the smoke test already passed.
     const timer = setTimeout(() => {
       if (pending.delete(id)) reject(new Error(`timed out: ${method}`));
-    }, 60_000);
+    }, Number(process.env.MCP_REQUEST_TIMEOUT_MS ?? 60_000));
     timer.unref?.();
   });
 

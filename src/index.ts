@@ -260,13 +260,11 @@ class PoBMCPServer {
       // Add skill gem analysis tools
       tools.push(...getSkillGemToolSchemas());
 
-      // Add Trade API tools if enabled
+      // Add Trade API tools if enabled. `find_weighted_trade_items` stays
+      // listed even without a session: in PoE2 it is a notSupported stub, and
+      // the 113-name contract is what clients discover before calling tools.
       if (this.tradeClient) {
-        // Weighted search needs the Lua bridge (query generation) and an
-        // authenticated session (the Trade API rejects anonymous weighted sums)
-        const weightedAvailable = Boolean(process.env.POE_SESSION_ID)
-          && this.luaClientManager.isEnabled();
-        tools.push(...getTradeToolSchemas().filter((tool) => tool.name !== 'find_weighted_trade_items' || weightedAvailable));
+        tools.push(...getTradeToolSchemas());
       }
 
       // Add poe.ninja API tools (always available)
