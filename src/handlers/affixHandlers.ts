@@ -23,7 +23,7 @@ export async function handleClassifyItemAffixes(args: { mod_lines: string[] }) {
   if ((process.env.POB_GAME ?? "poe2") === "poe2") {
     return notSupported(
       "classify_item_affixes",
-      "PoB2 0.23.1 has no Data/ModMaster.lua or PoE2 affix catalogue, so mod lines cannot be classified",
+      "PoB2 0.23.1 ships no Data/ModMaster.lua, which the ported affix query reads; PoE2 ModItem/Essence tables are not wired",
     );
   }
   return wrapHandler("classify item affixes", async () => {
@@ -74,7 +74,7 @@ export async function handleListCraftableMods(args: {
   if ((process.env.POB_GAME ?? "poe2") === "poe2") {
     return notSupported(
       "list_craftable_mods",
-      "PoB2 0.23.1 ships no Data/ModMaster.lua; PoE2 bench-craft tables are not in this build",
+      "PoB2 0.23.1 ships no Data/ModMaster.lua; the PoE2 ModItem/Essence/Rune tables are not wired into the bench-craft query",
     );
   }
   return wrapHandler("list craftable mods", async () => {

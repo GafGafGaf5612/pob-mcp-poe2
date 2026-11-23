@@ -342,8 +342,8 @@ export class TreeService {
       // for builds carrying a passive-point item.
       const countNodes = (value: string | undefined): number =>
         value ? value.split(",").filter((id) => id.trim().length > 0).length : 0;
-      const weaponSet1 = countNodes(spec?.WeaponSet1?.nodes);
-      const weaponSet2 = countNodes(spec?.WeaponSet2?.nodes);
+      const weaponSet1 = countNodes(build.Tree?.WeaponSet1?.nodes ?? spec?.WeaponSet1?.nodes);
+      const weaponSet2 = countNodes(build.Tree?.WeaponSet2?.nodes ?? spec?.WeaponSet2?.nodes);
       const common = Math.max(0, allocatedCount - Math.min(weaponSet1, weaponSet2));
       return {
         total: common,
@@ -430,6 +430,27 @@ export class TreeService {
     };
   }
 
+  /**
+   * PoB2 refuses to path through a class start or into an ascendancy the build
+   * has not chosen (PassiveSpec.lua:832-888). The graph walk must do the same,
+   * otherwise nearby/path tools leak another class's nodes.
+   */
+  private isTraversableNode(node: PassiveTreeNode | undefined, allowedAscendancies: Set<string>): boolean {
+    if (!node) return false;
+    if (node.classesStart?.length || node.isAscendancyStart) return false;
+    if (node.ascendancyName && !allowedAscendancies.has(node.ascendancyName)) return false;
+    return true;
+  }
+
+  private allowedAscendancies(allocatedNodes: Set<string>, treeData: PassiveTreeData): Set<string> {
+    const allowed = new Set<string>();
+    for (const nodeId of allocatedNodes) {
+      const ascendancy = treeData.nodes.get(nodeId)?.ascendancyName;
+      if (ascendancy) allowed.add(ascendancy);
+    }
+    return allowed;
+  }
+
   findNearbyNodes(
     allocatedNodes: Set<string>,
     treeData: PassiveTreeData,
@@ -437,6 +458,7 @@ export class TreeService {
     filter?: string
   ): Array<{ node: PassiveTreeNode; nodeId: string; distance: number; pathCost: number }> {
     const results: Array<{ node: PassiveTreeNode; nodeId: string; distance: number; pathCost: number }> = [];
+    const allowedAscendancies = this.allowedAscendancies(allocatedNodes, treeData);
 
     // BFS from all allocated nodes simultaneously (multi-source BFS).
     // This is O(V+E) — correct and optimal for unit-weight graphs, and avoids
@@ -471,13 +493,12 @@ export class TreeService {
       const neighbors = [...(currentNode.out || []), ...(currentNode.in || [])];
       for (const neighborId of neighbors) {
         if (visited.has(neighborId)) continue;
+        const neighborNode = treeData.nodes.get(neighborId);
+        if (!neighborNode || !this.isTraversableNode(neighborNode, allowedAscendancies)) continue;
         visited.add(neighborId);
 
         const neighborDist = dist + 1;
         distance.set(neighborId, neighborDist);
-
-        const neighborNode = treeData.nodes.get(neighborId);
-        if (!neighborNode) continue;
 
         // Collect unallocated notables/keystones within range
         if ((neighborNode.isNotable || neighborNode.isKeystone) && !allocatedNodes.has(neighborId)) {
@@ -511,6 +532,7 @@ export class TreeService {
     const visited = new Set<string>();
     const previous = new Map<string, string | null>();
     const queue: string[] = [];
+    const allowedAscendancies = this.allowedAscendancies(allocatedNodes, treeData);
 
     for (const nodeId of allocatedNodes) {
       if (treeData.nodes.has(nodeId)) {
@@ -533,6 +555,8 @@ export class TreeService {
       const neighbors = [...(currentNode.out || []), ...(currentNode.in || [])];
       for (const neighborId of neighbors) {
         if (visited.has(neighborId)) continue;
+        const neighborNode = treeData.nodes.get(neighborId);
+        if (!neighborNode || !this.isTraversableNode(neighborNode, allowedAscendancies)) continue;
         visited.add(neighborId);
         previous.set(neighborId, currentId);
         queue.push(neighborId);
@@ -864,8 +888,11 @@ export class TreeService {
       // Categorize nodes
       const { keystones, notables, jewels, normal } = this.categorizeNodes(allocatedNodes);
 
-      // Calculate points (exclude ascendancy nodes - they use separate point pool)
-      const nonAscendancyNodes = allocatedNodes.filter(node => !node.ascendancyName);
+      // Calculate points (exclude ascendancy nodes and free class starts;
+      // PoB2 CountAllocNodes does the same before spending the common pool).
+      const nonAscendancyNodes = allocatedNodes.filter(node =>
+        !node.ascendancyName && !node.classesStart?.length && !node.isAscendancyStart,
+      );
       const points = this.calculatePassivePoints(build, nonAscendancyNodes.length);
 
       // Detect archetype

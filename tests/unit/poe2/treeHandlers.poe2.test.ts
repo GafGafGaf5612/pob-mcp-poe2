@@ -41,6 +41,18 @@ describe("PoE2 0_5 tree handlers", () => {
     expect(text).toContain("Wasting [51213]");
   });
 
+  test("nearby and pathing do not cross class starts or foreign ascendancies", async () => {
+    const service = new TreeService({} as never);
+    const tree = await service.getTreeData("0_5");
+    const nearby = service.findNearbyNodes(new Set(["50459"]), tree, 3);
+    expect(nearby.every((entry) =>
+      !entry.node.classesStart?.length &&
+      !entry.node.isAscendancyStart &&
+      !entry.node.ascendancyName,
+    )).toBe(true);
+    expect(service.findShortestPaths(new Set(["50459"]), "3987", tree)).toHaveLength(0);
+  });
+
   test("connect_nodes rejects a class start as a target", async () => {
     const result = await handleConnectNodes(context() as never, undefined, [String(CLASS_START)], false);
     expect((result as { isError?: boolean }).isError).toBe(true);

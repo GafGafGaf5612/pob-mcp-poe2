@@ -2,6 +2,7 @@ import { handleClassifyItemAffixes, handleListCraftableMods } from "../../../src
 import { handlePlanLeveling } from "../../../src/handlers/levelingHandlers";
 import { handleCreateBudgetBuild } from "../../../src/handlers/advancedOptimizationHandlers";
 import { handleCheckBossReadiness } from "../../../src/handlers/bossReadinessHandlers";
+import { handleGemUpgradePath } from "../../../src/handlers/skillGemHandlers";
 
 const notSupported = (result: { content: Array<{ text: string }> }) =>
   result.content[0].text.startsWith("notSupported:");
@@ -30,5 +31,11 @@ describe("PoE1-only tools answer notSupported on PoE2", () => {
     expect(budget.content[0].text).toContain("Exalted");
     expect(notSupported(boss)).toBe(true);
     expect(boss.content[0].text).toContain("PoE1 bosses");
+  });
+
+  test("gem upgrade advice names the PoE1 level/corruption model", async () => {
+    const result = await handleGemUpgradePath({} as never, {});
+    expect(result.content[0].text).toContain("notSupported: gem_upgrade_path");
+    expect(result.content[0].text).toContain("PoE2 supports cap at level 1");
   });
 });

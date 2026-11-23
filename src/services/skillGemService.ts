@@ -100,7 +100,13 @@ export class SkillGemService {
     const support = this.gems05ByName.get(supportName);
     const skill = this.gems05ByName.get(skillName);
     if (!support || !skill || !support.tags.includes("support")) return false;
-    const required = support.tags.filter((tag) => tag !== "support");
+    // Damage-type tags on a support (physical/fire/cold/lightning/chaos) say
+    // what it scales, not that the active skill must carry that tag: Bleed I
+    // is tagged physical yet supports any Crossbow Shot hit. The engine
+    // measurement (`simulate_gems`) is the final authority; here we gate on the
+    // non-damage tags (attack/spell/minion/projectile/...).
+    const damageTags = new Set(["physical", "fire", "cold", "lightning", "chaos"]);
+    const required = support.tags.filter((tag) => tag !== "support" && !damageTags.has(tag));
     return required.every((tag) => skill.tags.includes(tag));
   }
 

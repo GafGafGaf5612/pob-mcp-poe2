@@ -17,10 +17,20 @@ interface TradeContext {
 }
 
 export async function handleFindWeightedTradeItems(context: TradeContext & { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { league: string; slot: string; options?: Record<string, unknown>; limit?: number }) {
-  return notSupported(
-    'find_weighted_trade_items',
-    "PoE2 trade2 has no weighted-sum search; PoB2's TradeQueryGenerator emits a PoE1 query",
-  );
+  return wrapHandler('find weighted trade items', async () => {
+    await context.ensureLuaClient();
+    const luaClient = context.getLuaClient();
+    if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');
+    const { query, warning } = await luaClient.generateWeightedTradeQuery(args.slot, args.options);
+    const searchResult = await context.tradeClient.searchItems(args.league, query as TradeQuery);
+    if (!searchResult.result?.length) {
+      return { content: [{ type: 'text' as const, text: `No weighted items found in ${args.league}.${warning ? ` (${warning})` : ''}` }] };
+    }
+    const ids = searchResult.result.slice(0, Math.min(args.limit ?? 5, 10));
+    const items = await context.tradeClient.fetchItems(ids, searchResult.id);
+    const output = await formatSearchResults(items, searchResult.total, args.league, searchResult.id, context.ninjaClient);
+    return { content: [{ type: 'text' as const, text: output }] };
+  });
 }
 
 /**
@@ -29,10 +39,19 @@ export async function handleFindWeightedTradeItems(context: TradeContext & { get
  * The bridge already returns the full body ({ query, sort, engine }).
  */
 export async function handleGenerateWeightedTradeQuery(context: { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { slot: string; league?: string; options?: Record<string, unknown> }) {
-  return notSupported(
-    'generate_weighted_trade_query',
-    "PoE2 trade2 has no weighted-sum search; PoB2's TradeQueryGenerator emits a PoE1 query",
-  );
+  return wrapHandler('generate weighted trade query', async () => {
+    await context.ensureLuaClient();
+    const luaClient = context.getLuaClient();
+    if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');
+    const result = await luaClient.generateWeightedTradeQuery(args.slot, args.options);
+    return {
+      content: [{
+        type: 'text' as const,
+        text: `=== Weighted Trade Query (${args.slot}) ===\n${JSON.stringify(result.query, null, 2)}` +
+          (result.warning ? `\n\nWarning: ${result.warning}` : ''),
+      }],
+    };
+  });
 }
 
 // ========================================

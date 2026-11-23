@@ -1336,6 +1336,7 @@ function M.simulate_gems(params)
       end
     end
     if not gemData then return nil, lookupErr or ('unknown gem: ' .. gem.nameSpec) end
+    gem.level = tonumber(gemData.naturalMaxLevel) or level
     gem.gemId = gemData.id
     gem.skillId = gemData.grantedEffectId or (gemData.grantedEffect and gemData.grantedEffect.id)
     gem.gemData = gemData

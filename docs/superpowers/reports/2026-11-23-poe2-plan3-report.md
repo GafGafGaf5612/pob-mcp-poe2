@@ -7,16 +7,16 @@
 
 ## 1. Result
 
-All 113 advertised MCP tools are classified: the parity run has **90 `ok`, 15 `notSupported`,
-8 skipped, 0 errors**, and every skipped tool is a network/import or lifecycle tool covered by
+All 113 advertised MCP tools are classified: the parity run has **91 `ok`, 13 `notSupported`,
+9 skipped, 0 errors**, and every skipped tool is a network/import or lifecycle tool covered by
 another gate (§6). No tool throws an unexpected error on the PoE2 reference build.
 
 ```
 npm run test:poe2  ->  PASS
-{"ok":90,"notSupported":15,"skipped":8}
+{"ok":91,"notSupported":13,"skipped":9}
 ```
 
-Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final6.log`,
+Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final8.log`,
 `builds/2026-11-23_poe2-port/logs/parity.json`.
 
 ## 2. Tree data and tree tools
@@ -36,7 +36,8 @@ Evidence: `builds/2026-11-23_poe2-port/logs/plan3-final6.log`,
 `search_tree_nodes`, `get_nearby_nodes`, `find_path_to_node`, `connect_nodes`, `compare_trees`,
 `refresh_tree_data`, `save_tree`, `suggest_masteries` and `get_passive_upgrades` run on `0_5`.
 `connect_nodes` now identifies class starts by `classesStart`/`isAscendancyStart` instead of
-PoE1 class names, and rejects a class start as a target
+PoE1 class names, and rejects a class start as a target. Nearby and pathing also refuse to
+cross a class start or enter an ascendancy the build has not allocated
 (`tests/unit/poe2/treeHandlers.poe2.test.ts`).
 
 **Ruling:** plan target 65193 is anoint-only: it sits in an isolated 3-node group
@@ -60,9 +61,10 @@ PASS points: common=117/123, weaponSets=24/24 of 24, asc=8/8, secondary=0/8
   print the used/budget line. A synthetic 123-common/8-ascendancy test is green; a 124th
   common point or a 9th ascendancy point is flagged (`tests/unit/poe2/pointsBudget.poe2.test.ts`).
 - `TreeService.calculatePassivePoints` no longer applies the PoE1 `level - 1 + 22` formula to
-  a `0_*` spec: it subtracts the smaller weapon-set count and reports the 123 base budget, so
-  `compare_trees`/analysis point totals agree with `get_tree`
-  (`tests/unit/poe2/treeService.poe2.test.ts`).
+  a `0_*` spec: it reads `<Tree><WeaponSet1/2>`, subtracts the smaller weapon-set count,
+  excludes class starts, and reports the 123 base budget, so `compare_trees`/analysis point
+  totals agree with `get_tree` (`tests/unit/poe2/treeService.poe2.test.ts`). ExtraPoints from
+  items is not in XML; the reported budget is the base 123, not a ceiling.
 
 Every suggestion carries a measured `DPS: before → after` and `EHP: before → after` from
 the engine (`calcWith`), plus path cost. On the reference (no usable weapon) the measured
@@ -94,7 +96,9 @@ Evidence: `logs/gems-damage-probe2.log`, `tests/unit/poe2/skillGems.poe2.test.ts
 live gate `tests/poe2/gems.mjs` (`PASS gems: Ammo Conservation II 1135 -> 1197, group restored`).
 `analyze_skill_links` now rates a compatible PoE2 support `good`/`excellent` from its tags
 instead of the PoE1 archetype list (an incompatible one is `poor`), and no longer emits the
-PoE1 "missing recommended support" advice. `compare_gem_setups` measures each setup the
+PoE1 "missing recommended support" advice. Damage-type tags on a support (`physical`, `fire`,
+…) are treated as scaling tags, not as hard requirements: Bleed I / Armour Break I / Brutality
+III are valid on Crossbow Shot, and the engine measurement is the final authority. `compare_gem_setups` measures each setup the
 same way; `find_optimal_links` and `optimize_skill_links` say gem group/support slots, not
 links.
 
@@ -108,29 +112,34 @@ Mental Perseverance with **+1153.17 EHP**. Recipes are labelled as distilled Emo
 
 ## 6. `notSupported` and skipped tools
 
-`notSupported` (15), each with a data-specific reason:
+`notSupported` (13), each with a data-specific reason:
 
 | Tool | Reason |
 |---|---|
 | `analyze_build_cluster_jewels`, `analyze_cluster_jewels`, `search_cluster_jewels` | PoE2 has no cluster jewels |
 | `check_boss_readiness` | thresholds are PoE1 bosses (Shaper, Sirus, Maven) |
-| `classify_item_affixes`, `list_craftable_mods` | PoB2 0.23.1 has no `Data/ModMaster.lua` / PoE2 affix catalogue |
+| `classify_item_affixes`, `list_craftable_mods` | PoB2 0.23.1 has no `Data/ModMaster.lua`; PoE2 ModItem/Essence/Rune tables are not wired |
 | `create_budget_build` | PoE1 Chaos/Tabula/6-link budget model |
 | `find_arbitrage` | PoE2 poe.ninja publishes one rate per currency (no spread) |
-| `find_weighted_trade_items`, `generate_weighted_trade_query` | PoE2 trade2 has no weighted-sum search; PoB2's generator emits a PoE1 query |
+| `gem_upgrade_path` | PoE1 level-20/Hillock/21-20 advice; PoE2 supports cap at level 1 |
 | `generate_shopping_list` | mixed Exalted/Divine/Chaos budget; Exalted model not wired |
-| `lua_get_timeless_jewels` | PoE2 has no timeless jewels |
 | `plan_leveling` | PoE1 acts/Merveil/Dominus and PoE1 starter links |
 | `suggest_crafting` | PoE1 poedb/Chaos crafting data; no PoE2 crafting-data source |
 | `suggest_watchers_eye` | Watcher's Eye is not in PoB2 0.23.1 data |
 
-Skipped by the parity harness (8): `search_trade_items`, `get_item_price`,
-`compare_trade_items`, `find_resistance_gear`, `lua_import_pobb` (network/session),
-`lua_start`, `lua_stop` (boot gate) and `lua_import_code` (no valid code fixture).
-The trade2 gate exercises live search/fetch/import/economy and a runed lot; the boot gate
-exercises Lua start/stop. `get_item_price`, `compare_trade_items` and `find_resistance_gear`
-share the same trade2 search path but are not independently exercised here. These are not
-reported as `ok` because parity deliberately does not print or use the user session.
+`generate_weighted_trade_query` now calls the existing PoB2 `TradeQueryGenerator` bridge
+action and returns its query. `find_weighted_trade_items` uses that query through trade2 and
+is skipped by parity only because it needs the user session.
+
+Skipped by the parity harness (9): `search_trade_items`, `get_item_price`,
+`compare_trade_items`, `find_resistance_gear`, `find_weighted_trade_items`,
+`lua_import_pobb` (network/session), `lua_start`, `lua_stop` (boot gate) and
+`lua_import_code` (no valid code fixture). The trade2 gate exercises live
+search/fetch/import/economy and a runed lot; the boot gate exercises Lua start/stop.
+`get_item_price`, `compare_trade_items`, `find_resistance_gear` and
+`find_weighted_trade_items` share the trade2 search path but are not independently exercised
+here. These are not reported as `ok` because parity deliberately does not print or use the
+user session.
 
 ## 7. Verification
 
@@ -144,22 +153,51 @@ PASS reference: tree=152 (spec 152, sets 24/24), items=113, groups=13, Life=2807
 PASS points: common=117/123, weaponSets=24/24 of 24, asc=8/8, secondary=0/8
 PASS gems: Ammo Conservation II 1135 -> 1197, group restored (6 gems)
 leagues: 6, Forbidden Rites present
-search: total=182
-import: Life 1187 -> 1406
+search: total=206
+import: Life 1187 -> 1254
 economy: primary=divine secondary=chaos 1 divine = 13.4192 chaos
 runed lot: Paragon Greathelm, runes=["Greater Body Rune"]
 PASS trade2
-{"ok":90,"notSupported":15,"skipped":8}
+{"ok":91,"notSupported":13,"skipped":9}
 ```
 
-Full Jest: **613 passed / 9 failed / 34 skipped** (656 tests, 4 failed suites). The four
+Full Jest: **616 passed / 9 failed / 34 skipped** (659 tests, 4 failed suites). The four
 suites (`simulateHandler`, `ailmentHandler`, `connectNodesHandler`, `luaReloadBuild`) are
 the same Windows/locale failures present at the Plan 2 baseline; no Plan 3 suite failed.
 New Plan 3 suites: `treeService.poe2`, `treeHandlers.poe2`, `pointsBudget.poe2`,
 `skillGems.poe2`, `anoint.poe2`, `notSupportedHandlers.poe2`, `bannedTokens.poe2`.
 The legacy `honestParameters` mock needed an unmeasured fallback and is green again.
 
-## 8. Rulings / deviations
+## 8. Review fixes
+
+An independent review of the branch raised Critical/Important items; all are addressed:
+
+1. **Tree path/nearby crossed class starts and foreign ascendancies.** PoB2 refuses those
+   edges (`PassiveSpec.lua:832-888`). `TreeService.findNearbyNodes`/`findShortestPaths` now
+   skip `classesStart`, `isAscendancyStart` and ascendancies not present in the allocated set.
+   Test: from Ranger start 50459, no Deadeye/Pathfinder notable is offered and the path to
+   Deadeye node 3987 is empty (`tests/unit/poe2/treeHandlers.poe2.test.ts`).
+2. **Support measurement reloaded the on-disk XML.** It now uses `loadBuildIfDifferent` and
+   the live `getSkills()` active set/group index, so unsaved items/nodes are not discarded
+   and the measured group is the one on screen.
+3. **Tag gating rejected physical supports.** Damage-type tags are scaling tags, not
+   requirements; Bleed I / Armour Break I / Brutality III now pass the tag gate for Crossbow
+   Shot, and `simulate_gems` remains the authority.
+4. **Point totals read weapon sets from the wrong XML node.** They are `<Tree><WeaponSet1/2>`,
+   not `<Spec>` children; the reference now reports 117/123 in `compare_trees`, not 142/123.
+5. **`gem_upgrade_path` gave PoE1 advice** (level 20, Hillock, 21/20 corruption). It returns
+   `notSupported` with that reason.
+6. **Timeless jewels were called absent.** PoE2 has Heroic Tragedy/Undying Hate and PoB2 has
+   `Data/TimelessJewelData`; the guard was removed and the tool runs again.
+7. **Weighted trade was called absent.** `generate_weighted_trade_query` now calls the
+   existing PoB2 `TradeQueryGenerator` action; `find_weighted_trade_items` searches trade2
+   with that query (parity skips it only for the session).
+8. **Affix reasons overclaimed.** They now say the ported query lacks `Data/ModMaster.lua`
+   and the PoE2 ModItem/Essence/Rune tables are not wired, rather than claiming no data exists.
+9. **Parity counted a dropped node as `ok`.** `were NOT allocated` text is now an error; the
+   harness's `update_tree_delta` uses 18684, which PoB2 accepts.
+
+## 9. Rulings / deviations
 
 1. **Typed `TREE05` instead of `as const`** — a 1.9 MB literal type would slow `tsc`; the
    snapshot uses `Tree05Snapshot` interfaces. Cost if wrong: a type-level change, no runtime

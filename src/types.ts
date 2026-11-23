@@ -144,6 +144,8 @@ export interface PoBBuild {
   Tree?: {
     activeSpec?: string;
     Spec?: TreeSpec | TreeSpec[];
+    WeaponSet1?: { nodes?: string };
+    WeaponSet2?: { nodes?: string };
   };
   Skills?: {
     activeSkillSet?: string;

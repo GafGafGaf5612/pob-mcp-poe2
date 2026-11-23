@@ -3,6 +3,8 @@ import type { PoBBuild, PoBGem } from "../types.js";
 import type { SkillGemService } from "../services/skillGemService.js";
 import { toFiniteNumber, type PoBLuaApiClient, type SocketGroupEntry } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { loadBuildIfDifferent } from "../utils/namedBuild.js";
+import { notSupported } from "../utils/notSupported.js";
 
 interface SkillGemHandlerContext {
   buildService: BuildService;
@@ -25,6 +27,12 @@ function outputDps(output: Record<string, unknown> | undefined): number {
   return toFiniteNumber(output?.CombinedDPS) ?? toFiniteNumber(output?.TotalDPS) ?? 0;
 }
 
+function formatDpsChange(before: number, after: number): string {
+  if (before === 0) return `${Math.round(before)} → ${Math.round(after)} (baseline 0)`;
+  const pct = ((after - before) / before) * 100;
+  return `${Math.round(before)} → ${Math.round(after)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+}
+
 /**
  * Measure compatible supports by swapping them into the real socket group with
  * `simulate_gems`; the Lua action restores the group, so the loaded build is
@@ -40,14 +48,21 @@ async function measureSupportSuggestions(
   if (!luaClient || !context.ensureLuaClient) return null;
   await context.ensureLuaClient();
 
-  const buildData = await context.buildService.readBuild(buildName);
-  const xml = await context.buildService.readBuildXml(buildName);
-  await luaClient.loadBuildXml(xml, buildName);
+  // Keep the live build when it is already the requested one: reloading the
+  // on-disk XML would discard unsaved items/nodes the user just added.
+  if (context.pobDirectory) {
+    await loadBuildIfDifferent(luaClient, buildName, context.pobDirectory);
+  } else {
+    const xml = await context.buildService.readBuildXml(buildName);
+    await luaClient.loadBuildXml(xml, buildName);
+  }
 
-  const skills = extractSkills(buildData);
-  const skill = skills[skillIndex];
-  if (!skill) return [];
-  const names = skill.gems.map((gem) => gem.nameSpec).filter((name): name is string => Boolean(name));
+  const skillData = await luaClient.getSkills();
+  const groups = (skillData.groups ?? []) as SocketGroupEntry[];
+  const group = groups[skillIndex] ?? groups[0];
+  const names = (group?.gems ?? [])
+    .map((gem) => (typeof gem === "string" ? gem : String(gem.name ?? "")))
+    .filter(Boolean);
   const active = names[0];
   if (!active) return [];
 
@@ -60,9 +75,10 @@ async function measureSupportSuggestions(
     const replaces = supports.length >= 5 ? names[names.length - 1] : undefined;
     const next = replaces ? [...names.slice(0, names.length - 1), gem] : [...names, gem];
     try {
-      const { base, output } = await luaClient.simulateGems({ groupIndex: skillIndex + 1, gems: next });
+      const { base, output } = await luaClient.simulateGems({ groupIndex: group?.index ?? skillIndex + 1, gems: next });
       const dpsBefore = outputDps(base as unknown as Record<string, unknown>);
       const dpsAfter = outputDps(output as unknown as Record<string, unknown>);
+      if (dpsAfter <= dpsBefore) continue;
       measured.push({
         gem,
         replaces,
@@ -211,14 +227,10 @@ export async function handleSuggestSupportGems(
     } else {
       for (let i = 0; i < measured.length; i++) {
         const entry = measured[i];
-        const pct = entry.dpsBefore === 0 ? 0 : (entry.delta / entry.dpsBefore) * 100;
         measuredLines.push(`${i + 1}. ${entry.gem}`);
         if (entry.replaces) measuredLines.push(`   Replaces: ${entry.replaces}`);
         if (entry.tags.length > 0) measuredLines.push(`   Tags: ${entry.tags.filter((tag) => tag !== 'support').join(', ')}`);
-        measuredLines.push(
-          `   DPS: ${Math.round(entry.dpsBefore)} → ${Math.round(entry.dpsAfter)} ` +
-          `(${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`,
-        );
+        measuredLines.push(`   DPS: ${formatDpsChange(entry.dpsBefore, entry.dpsAfter)}`);
         measuredLines.push('');
       }
     }
@@ -324,7 +336,13 @@ export async function handleCompareGemSetups(
   const luaClient = context.getLuaClient?.();
   if (luaClient && context.ensureLuaClient) {
     await context.ensureLuaClient();
-    await luaClient.loadBuildXml(await buildService.readBuildXml(args.build_name), args.build_name);
+    if (context.pobDirectory) {
+      await loadBuildIfDifferent(luaClient, args.build_name, context.pobDirectory);
+    } else {
+      await luaClient.loadBuildXml(await buildService.readBuildXml(args.build_name), args.build_name);
+    }
+    const liveGroups = (await luaClient.getSkills()).groups ?? [];
+    const liveGroup = liveGroups[skillIndex] ?? liveGroups[0];
     const lines: string[] = [
       `=== Measured Gem Setups for ${activeSkillName} ===`,
       '',
@@ -334,15 +352,14 @@ export async function handleCompareGemSetups(
     for (const setup of args.setups) {
       try {
         const { base, output } = await luaClient.simulateGems({
-          groupIndex: skillIndex + 1,
+          groupIndex: liveGroup?.index ?? skillIndex + 1,
           gems: setup.gems,
         });
         const before = outputDps(base as unknown as Record<string, unknown>);
         const after = outputDps(output as unknown as Record<string, unknown>);
-        const pct = before === 0 ? 0 : ((after - before) / before) * 100;
         lines.push(`**${setup.name}** (${setup.gems.length} gems)`);
         lines.push(`  Gems: ${setup.gems.join(', ')}`);
-        lines.push(`  DPS: ${Math.round(before)} → ${Math.round(after)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`);
+        lines.push(`  DPS: ${formatDpsChange(before, after)}`);
         lines.push('');
       } catch (error) {
         lines.push(`**${setup.name}** — could not be measured: ${error instanceof Error ? error.message : String(error)}`);
@@ -521,9 +538,8 @@ export async function handleFindOptimalLinks(
     } else {
       for (let i = 0; i < measured.length; i++) {
         const entry = measured[i];
-        const pct = entry.dpsBefore === 0 ? 0 : (entry.delta / entry.dpsBefore) * 100;
         lines.push(`${i + 1}. ${entry.gem}` + (entry.replaces ? ` (replace ${entry.replaces})` : ''));
-        lines.push(`   DPS: ${Math.round(entry.dpsBefore)} → ${Math.round(entry.dpsAfter)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`);
+        lines.push(`   DPS: ${formatDpsChange(entry.dpsBefore, entry.dpsAfter)}`);
       }
     }
     return { content: [{ type: "text" as const, text: lines.join('\n') }] };
@@ -600,6 +616,12 @@ export async function handleGemUpgradePath(
   context: SkillGemHandlerContext,
   args: { build_name?: string; budget?: string }
 ) {
+  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+    return notSupported(
+      "gem_upgrade_path",
+      "its advice is PoE1 (level 20, Hillock bench, 21/20 Vaal corruption); PoE2 supports cap at level 1 and quality/corruption rules are not modelled here",
+    );
+  }
   if (!context.ensureLuaClient || !context.getLuaClient) {
     throw new Error('Lua bridge not configured. Use lua_load_build first.');
   }

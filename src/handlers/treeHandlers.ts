@@ -628,7 +628,9 @@ function formatTreeComparison(comparison: TreeComparison): string {
     `Build 1: ${comparison.build1.analysis.totalPoints} points`,
     `Build 2: ${comparison.build2.analysis.totalPoints} points`,
     `Difference: ${Math.abs(comparison.differences.pointDifference)} points ` +
-      (comparison.differences.pointDifference > 0 ? '(Build 1 has more)' : '(Build 2 has more)'),
+      (comparison.differences.pointDifference === 0
+        ? '(same)'
+        : comparison.differences.pointDifference > 0 ? '(Build 1 has more)' : '(Build 2 has more)'),
     '',
     '=== Archetype Comparison ===',
     comparison.differences.archetypeDifference,

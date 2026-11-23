@@ -11,10 +11,17 @@ describe("PoE2 gem data and support compatibility", () => {
     expect(rapidAttacks?.tags).toEqual(expect.arrayContaining(["support", "attack"]));
   });
 
-  test("a fire support fits a fire skill and is rejected for a lightning skill", () => {
+  test("a support is rejected when its non-damage tag does not fit the skill", () => {
     const service = new SkillGemService();
-    expect(service.isSupportCompatibleForSkill("Scouring Flame", "Fireball")).toBe(true);
-    expect(service.isSupportCompatibleForSkill("Scouring Flame", "Lightning Arrow")).toBe(false);
+    expect(service.isSupportCompatibleForSkill("Rapid Attacks I", "Crossbow Shot")).toBe(true);
+    expect(service.isSupportCompatibleForSkill("Rapid Attacks I", "Fireball")).toBe(false);
+  });
+
+  test("a physical-tagged support can support a crossbow hit", () => {
+    const service = new SkillGemService();
+    expect(service.isSupportCompatibleForSkill("Bleed I", "Crossbow Shot")).toBe(true);
+    expect(service.isSupportCompatibleForSkill("Armour Break I", "Crossbow Shot")).toBe(true);
+    expect(service.isSupportCompatibleForSkill("Brutality III", "Crossbow Shot")).toBe(true);
   });
 
   test("analysis rates a compatible PoE2 support without the PoE1 recommended list", () => {

@@ -7,7 +7,6 @@ import { buildFileName, resolveBuildFile } from "../utils/pathSanitizer.js";
 import type { BuildService } from "../services/buildService.js";
 import { computeStatWeights, type ProbeResult, type StatWeightReport, type WeightFocus } from "../services/statWeights.js";
 import { parsePobShareInput, fetchPobShareCode } from "../services/pobShareFetch.js";
-import { notSupported } from "../utils/notSupported.js";
 
 interface LuaHandlerContext {
   buildService?: Pick<BuildService, 'invalidateBuild'>;
@@ -488,12 +487,6 @@ export async function handleExportFullStats(context: LuaHandlerContext, filter?:
  */
 export async function handleLuaGetTimelessJewels(context: LuaHandlerContext, includeUnallocated = false) {
   return wrapHandler('get timeless jewels', async () => {
-    if ((process.env.POB_GAME ?? "poe2") === "poe2") {
-      return notSupported(
-        "lua_get_timeless_jewels",
-        "PoE2 has no timeless jewels, and PoB2 Data has no timeless-jewel table",
-      );
-    }
     await context.ensureLuaClient();
     const luaClient = context.getLuaClient();
     if (!luaClient) {

@@ -146,7 +146,7 @@ const args = {
   toggle_flask: { slot_name: "Flask 1", active: true },
   toggle_gem: { group_index: 1, gem_index: 1, enabled: false },
   toggle_socket_group: { group_index: 1, enabled: false },
-  update_tree_delta: { add_nodes: ["51213"] },
+  update_tree_delta: { add_nodes: ["18684"] },
   validate_build: { build_name: "reference.xml" },
   validate_gem_quality: { build_name: "reference.xml" },
   watch_status: {},
@@ -154,7 +154,7 @@ const args = {
 
 const NETWORK = new Set([
   "search_trade_items", "get_item_price", "compare_trade_items", "find_resistance_gear",
-  "lua_import_pobb",
+  "find_weighted_trade_items", "lua_import_pobb",
 ]);
 
 const SKIP = new Set([
@@ -204,6 +204,9 @@ const call = async (name, toolArgs) => {
   const text = response.result?.content?.[0]?.text ?? "";
   if (text.startsWith("notSupported:")) return { name, status: "notSupported", text };
   if (response.error || response.result?.isError) return { name, status: "error", text: text || JSON.stringify(response.error) };
+  // A tool that says it did the work but dropped the requested node is a
+  // failure, not an "ok" with a warning buried in the text.
+  if (/\bwere NOT allocated\b/i.test(text)) return { name, status: "error", text };
   return { name, status: "ok", text: text.slice(0, 200) };
 };
 

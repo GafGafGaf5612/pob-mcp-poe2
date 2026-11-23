@@ -22,11 +22,11 @@ describe("TreeService on the PoE2 0_5 tree", () => {
     const build = {
       Build: { level: "93" },
       Tree: {
+        WeaponSet1: { nodes: "1,2" },
+        WeaponSet2: { nodes: "1,2" },
         Spec: {
           treeVersion: "0_5",
           nodes: "1,2,3,4",
-          WeaponSet1: { nodes: "1,2" },
-          WeaponSet2: { nodes: "1,2" },
         },
       },
     } as never;
