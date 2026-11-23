@@ -1,0 +1,95 @@
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
+
+const logDir = resolve("builds/2026-11-23_poe2-port/logs");
+mkdirSync(logDir, { recursive: true });
+const logFile = join(logDir, "reference.log");
+const log = (message) => {
+  console.log(message);
+  appendFileSync(logFile, message + "\n");
+};
+
+const referenceDir = resolve("builds/2026-11-23_poe2-port/reference");
+const referenceXml = join(referenceDir, "reference.xml");
+if (!existsSync(referenceXml)) {
+  const generated = spawnSync(process.execPath, ["tools/poe2/import-character.mjs"], { stdio: "inherit" });
+  if (generated.status !== 0) throw new Error("reference fixture generation failed");
+}
+
+const expected = JSON.parse(readFileSync(join(referenceDir, "reference.expected.json"), "utf8"));
+const xml = readFileSync(referenceXml, "utf8");
+
+assert.equal(expected.source.commonPassives, 102);
+assert.equal(expected.source.weaponSet1, 24);
+assert.equal(expected.source.weaponSet2, 24);
+assert.equal(expected.source.equipment, 15);
+assert.equal(expected.source.gemTabs, 11);
+assert.equal(expected.tree.specNodes, 152);
+assert.equal(expected.tree.weaponSet1, 24);
+assert.equal(expected.tree.weaponSet2, 24);
+
+const root =
+  process.env.POB2_ROOT ||
+  join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
+if (!existsSync(root)) {
+  log(`SKIP: PoB2 install not found: ${root}`);
+  process.exit(0);
+}
+
+const client = new PoBLuaApiClient({
+  cwd: root,
+  cmd: process.env.POB_CMD || "E:\\pob-mcp\\tools\\luajit\\luajit.exe",
+  args: [resolve("lua/vanilla_stdio_bridge.lua")],
+  env: { POB_GAME: "poe2", POB2_ROOT: root },
+  timeoutMs: 180000,
+});
+
+const statsFields = ["Life", "Mana", "Spirit", "TotalEHP", "TotalDPS", "DeflectChance"];
+
+try {
+  await client.start();
+  await client.loadBuildXml(xml, "reference");
+  const info = await client.getBuildInfo();
+  const tree = await client.getTree();
+  const items = await client.getItems();
+  const skills = await client.getSkills();
+  const stats = await client.getStats(statsFields);
+
+  assert.equal(info.className, "Mercenary");
+  assert.equal(info.ascendClassName, "Gemling Legionnaire");
+  assert.equal(info.level, 93);
+  assert.equal(tree.treeVersion, "0_5");
+  assert.equal(tree.nodes.length, expected.tree.nodes);
+  assert.equal(items.length, expected.items);
+  assert.equal(skills.groups.length, expected.groups);
+  assert.ok(stats.Life > 0, `Life: ${stats.Life}`);
+  assert.ok(stats.TotalEHP > 0, `TotalEHP: ${stats.TotalEHP}`);
+  assert.ok(stats.Spirit > 0, `Spirit: ${stats.Spirit}`);
+
+  const roundTrip = join(referenceDir, "round-trip.xml");
+  await client.saveBuild(roundTrip, true);
+  await client.loadBuildXml(readFileSync(roundTrip, "utf8"), "reference-round-trip");
+  const after = await client.getStats(statsFields);
+  for (const field of statsFields) {
+    const beforeValue = Number(stats[field]);
+    const afterValue = Number(after[field]);
+    if (!Number.isFinite(beforeValue) || !Number.isFinite(afterValue)) continue;
+    const scale = Math.max(1, Math.abs(beforeValue));
+    assert.ok(
+      Math.abs(beforeValue - afterValue) / scale <= 1e-6,
+      `${field} changed on round-trip: ${beforeValue} -> ${afterValue}`,
+    );
+  }
+
+  log(
+    `PASS reference: tree=${tree.nodes.length} (spec ${expected.tree.specNodes}, sets ${expected.tree.weaponSet1}/${expected.tree.weaponSet2}), items=${items.length}, groups=${skills.groups.length}, Life=${stats.Life}, EHP=${stats.TotalEHP}, Spirit=${stats.Spirit}`,
+  );
+} catch (error) {
+  log(`FAIL reference: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+} finally {
+  await client.stop().catch(() => {});
+}

@@ -451,6 +451,25 @@ handlers.new_build = function(params)
   return { ok = true }
 end
 
+-- Fixture-only action: import the official character API JSON (passives, jewels,
+-- items, skills) and return the resulting build XML. Not registered as an MCP tool.
+handlers.import_character_json = function(params)
+  if type(params) ~= 'table' or type(params.character) ~= 'table' then
+    return { ok = false, error = 'character is required' }
+  end
+  if not build or not build.importTab then return { ok = false, error = 'build not initialized' } end
+  local ok, err = pcall(function()
+    build.importTab:ImportPassiveTreeAndJewels(params.character)
+    build.calcsTab:BuildOutput()
+    build.importTab:ImportItemsAndSkills(params.character)
+    build.calcsTab:BuildOutput()
+  end)
+  if not ok then return { ok = false, error = tostring(err) } end
+  local xml = build:SaveDB('imported-character')
+  if not xml then return { ok = false, error = 'SaveDB failed' } end
+  return { ok = true, xml = xml }
+end
+
 handlers.load_build_xml = function(params)
   if not params or type(params.xml) ~= 'string' then return { ok = false, error = 'missing xml' } end
   if not _G.loadBuildFromXML then return { ok = false, error = 'headless wrapper not initialized' } end

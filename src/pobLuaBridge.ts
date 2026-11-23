@@ -711,6 +711,19 @@ export class PoBLuaApiClient {
     return { ok: true };
   }
 
+  /**
+   * Fixture/test helper: import the official character API JSON and return the
+   * build XML PoB2 produced. Not exposed as an MCP tool.
+   */
+  async importCharacterJson(character: unknown): Promise<{ xml: string }> {
+    const res = await this.send({ action: "import_character_json", params: { character } });
+    if (!res.ok) throw new Error(res.error || "import_character_json failed");
+    if (typeof res.xml !== "string" || res.xml.length === 0) {
+      throw new Error("import_character_json returned no XML");
+    }
+    return { xml: res.xml };
+  }
+
   async saveBuild(filePath: string, overwrite = false): Promise<SavedBuild> {
     const destination = path.resolve(filePath);
     const mayReplace = overwrite || this.loadedFilePath === destination;
