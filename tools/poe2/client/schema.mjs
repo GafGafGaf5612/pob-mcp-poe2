@@ -100,4 +100,15 @@ export function referencedEnumerations(tables) {
   return names;
 }
 
+/**
+ * Optional name for a raw enum index. The upstream list is shared with PoE1 and
+ * can drift between patches, so the decoded JSON keeps indices only.
+ */
+export function enumName(schema, enumerationName, index) {
+  if (index === null || index === undefined) return null;
+  const enumeration = schema.enumerations.find((entry) => entry.name === enumerationName);
+  if (!enumeration) return null;
+  return enumeration.enumerators[index - enumeration.indexing] ?? null;
+}
+
 export { DERIVED_TABLES };

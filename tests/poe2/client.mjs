@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import { openClient } from "../../tools/poe2/client/bundle.mjs";
 import { columnSize, loadSchema, tableLayout, DERIVED_TABLES } from "../../tools/poe2/client/schema.mjs";
+import { readDat, decodeTable } from "../../tools/poe2/client/datc64.mjs";
 
 const gameRoot = process.env.POE2_CLIENT || "D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2";
 const { index, readFile, paths } = await openClient({ gameRoot });
@@ -51,3 +52,43 @@ const schemaCheck = spawnSync(process.execPath, [resolve("scripts/generate-clien
 assert.equal(schemaCheck.status, 0, schemaCheck.stderr);
 assert.match(schemaCheck.stdout, /client schema: up to date \(13 tables\)/);
 console.log("PASS client schema: 13 tables, BaseItemTypes 360 bytes");
+
+const readSnapshot = (file) => fs.readFileSync(`tools/data/poe2-client/${file}`);
+const tagsDat = readDat(readSnapshot("tags.datc64"), { name: "Tags" });
+assert.equal(tagsDat.rowCount, 1339);
+assert.equal(tagsDat.rowLength, 44);
+const tags = decodeTable(tagsDat, tableLayout(schema.tables.find((t) => t.name === "Tags")));
+assert.equal(tags.rows[0].Id, "default");
+assert.equal(tags.rows[0].HASH32, 422118271);
+
+const mmd = decodeTable(
+  readDat(readSnapshot("monstermapdifficulty.datc64"), { name: "MonsterMapDifficulty" }),
+  tableLayout(DERIVED_TABLES.find((t) => t.name === "MonsterMapDifficulty")),
+);
+assert.equal(mmd.rows[0].MapLevel, 66);
+assert.equal(mmd.rows[0].StatsKey1, 2396);
+
+const stats = decodeTable(
+  readDat(readSnapshot("stats.datc64"), { name: "Stats" }),
+  tableLayout(schema.tables.find((t) => t.name === "Stats")),
+);
+assert.equal(stats.rows[2396].Id, "map_hidden_monster_life_+%_final");
+assert.equal(stats.rows[2397].Id, "map_hidden_monster_damage_+%_final");
+
+const mv = decodeTable(
+  readDat(readSnapshot("monstervarieties.datc64"), { name: "MonsterVarieties" }),
+  tableLayout(schema.tables.find((t) => t.name === "MonsterVarieties")),
+);
+const monkey = mv.rows.find((r) => r.Id === "Metadata/Monsters/Monkeys/MonkeyJungle");
+assert.equal(monkey.Name, "Feral Primate");
+assert.equal(monkey.LifeMultiplier, 65);
+assert.equal(monkey.DamageMultiplier, 65);
+
+const wa = decodeTable(
+  readDat(readSnapshot("worldareas.datc64"), { name: "WorldAreas" }),
+  tableLayout(schema.tables.find((t) => t.name === "WorldAreas")),
+);
+const hideout = wa.rows.find((r) => r.Id === "PersonalHideout");
+assert.equal(hideout.AreaLevel, 0);
+assert.equal(hideout.IsMapArea, false);
+console.log("PASS client datc64: Tags, map difficulty, Stats ids, MonsterVarieties, WorldAreas");
