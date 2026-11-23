@@ -1283,6 +1283,87 @@ function M.add_gem(params)
   return { gemIndex = gemIndex, name = gemInstance.nameSpec }
 end
 
+-- params: { groupIndex: number, gems: [name, ...], level?: number }
+-- Replace a group's gems for one calculation and restore the build afterwards.
+-- Used by support advice and setup comparison so the loaded build is unchanged.
+function M.simulate_gems(params)
+  if not build or not build.skillsTab then return nil, 'skills not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local groupIndex = tonumber(params.groupIndex)
+  local names = params.gems
+  if not groupIndex or type(names) ~= 'table' or #names == 0 then
+    return nil, 'groupIndex and a non-empty gems array are required'
+  end
+
+  local skillSetId = build.skillsTab.activeSkillSetId or 1
+  local skillSet = build.skillsTab.skillSets[skillSetId]
+  if not skillSet then return nil, 'active skill set not found' end
+  local socketGroup = skillSet.socketGroupList[groupIndex]
+  if not socketGroup then return nil, 'socket group not found at index ' .. tostring(groupIndex) end
+
+  local original = socketGroup.gemList
+  local originalByName = {}
+  for _, gem in ipairs(original or {}) do
+    if gem.nameSpec then originalByName[gem.nameSpec] = gem end
+  end
+
+  local level = tonumber(params.level) or 1
+  local function makeGem(name)
+    local existing = originalByName[name]
+    if existing then return existing end
+    local gem = {
+      nameSpec = tostring(name),
+      level = level,
+      quality = 0,
+      qualityId = 'Default',
+      enabled = true,
+      enableGlobal1 = true,
+      enableGlobal2 = false,
+      count = 1,
+    }
+    local lookupErr, gemData = build.skillsTab:FindSkillGem(gem.nameSpec)
+    if lookupErr then
+      gemData = nil
+      for _, candidate in pairs((build.data and build.data.gems) or {}) do
+        if candidate.name == gem.nameSpec or candidate.nameSpec == gem.nameSpec then
+          gemData = candidate
+          break
+        end
+      end
+    end
+    if not gemData then return nil, lookupErr or ('unknown gem: ' .. gem.nameSpec) end
+    gem.gemId = gemData.id
+    gem.skillId = gemData.grantedEffectId or (gemData.grantedEffect and gemData.grantedEffect.id)
+    gem.gemData = gemData
+    return gem
+  end
+
+  local replacement = {}
+  for _, name in ipairs(names) do
+    local gem, err = makeGem(tostring(name))
+    if not gem then return nil, err end
+    table.insert(replacement, gem)
+  end
+
+  local function copyStats(t)
+    local copy = {}
+    for k, v in pairs(t) do copy[k] = v end
+    return copy
+  end
+  local baseOut = M.get_main_output()
+  if not baseOut then return nil, 'no base output' end
+  local base = M.sanitize_for_json(copyStats(baseOut))
+  socketGroup.gemList = replacement
+  if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(socketGroup) end
+  local afterOut = M.get_main_output()
+  socketGroup.gemList = original
+  if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(socketGroup) end
+  M.get_main_output()
+  if not afterOut then return nil, 'no output for the replacement gems' end
+
+  return { base = base, output = M.sanitize_for_json(copyStats(afterOut)) }
+end
+
 -- params: { groupIndex: number, gemIndex: number, level: number }
 function M.set_gem_level(params)
   if not build or not build.skillsTab then return nil, 'skills not initialized' end

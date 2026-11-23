@@ -38,7 +38,9 @@
     "test:poe2:parity": "node tests/poe2/parity.mjs",
     "generate:tree05": "node scripts/generate-tree05.mjs",
     "generate:tree05:check": "node scripts/generate-tree05.mjs --check",
-    "test:poe2:points": "node tests/poe2/points.mjs"
+    "test:poe2:points": "node tests/poe2/points.mjs",
+    "generate:gems05": "node scripts/generate-gems05.mjs",
+    "generate:gems05:check": "node scripts/generate-gems05.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

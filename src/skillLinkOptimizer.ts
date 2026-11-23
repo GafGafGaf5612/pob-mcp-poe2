@@ -50,7 +50,7 @@ interface SkillOptimizationResult {
 /**
  * Support gems that provide multiplicative ("more") damage bonuses.
  * These are the primary way to scale DPS — far stronger per slot than "increased" supports.
- * An exceptional main skill should have at least 2–3 "more" multipliers in its 6-link.
+ * An exceptional main skill should have at least 2-3 "more" multipliers in its 6-gem group.
  */
 const MORE_MULTIPLIER_GEMS = new Set([
   'controlled destruction support',
@@ -278,9 +278,9 @@ function analyzeSkillGroup(group: SkillGroup): SkillGroupAnalysis {
     analysis.issues.push({
       type: 'no_more_multiplier',
       severity: 'medium',
-      message: `Only ${moreMultiplierCount} "more" multiplier support on a ${analysis.linkCount}-link`,
+      message: `Only ${moreMultiplierCount} "more" multiplier support in a ${analysis.linkCount}-gem group`,
       suggestion:
-        `A ${analysis.linkCount}-link can support 2–3 "more" multiplier supports. Each one multiplicatively scales total damage.`,
+        `A ${analysis.linkCount}-gem group can hold 2–3 "more" multiplier supports. Each one multiplicatively scales total damage.`,
     });
   }
 
@@ -301,8 +301,8 @@ function analyzeSkillGroup(group: SkillGroup): SkillGroupAnalysis {
     analysis.issues.push({
       type: 'missing_link',
       severity: analysis.linkCount < 4 ? 'high' : 'medium',
-      message: `Main skill only has ${analysis.linkCount} links (optimal is 6)`,
-      suggestion: 'Upgrade to a 6-link for maximum damage',
+      message: `Main skill group has ${analysis.linkCount} gems (a full group has 6)`,
+      suggestion: 'Add supports to fill a 6-gem group',
     });
   }
 
@@ -386,7 +386,7 @@ function analyzeSkillGroup(group: SkillGroup): SkillGroupAnalysis {
     });
   }
 
-  // Clear speed vs bossing balance note (for main 6-link only)
+  // Clear speed vs bossing balance note (for a full 6-gem group only)
   if (group.isMainSkill && analysis.linkCount >= 5) {
     if (hasClearGem && !hasBossingGem) {
       analysis.suggestions.push(
@@ -427,7 +427,7 @@ export function analyzeSkillSetup(
   } else {
     if (mainSkill.linkCount < 6) {
       generalSuggestions.push(
-        `Main skill has ${mainSkill.linkCount} links — upgrade to 6-link for maximum damage output`
+        `Main skill group has ${mainSkill.linkCount} gems - fill the group with supports for maximum damage`
       );
     }
     if (mainSkill.moreMultiplierCount < 2) {
@@ -472,7 +472,7 @@ export function analyzeSkillSetup(
  * Format skill optimization results
  */
 export function formatSkillOptimization(result: SkillOptimizationResult): string {
-  let output = '=== Skill Link Optimization ===\n\n';
+  let output = '=== Skill Group Optimization ===\n\n';
 
   output += `Build Type: ${result.buildType}\n`;
   output += `${result.summary}\n\n`;
@@ -493,7 +493,7 @@ export function formatSkillOptimization(result: SkillOptimizationResult): string
     if (group.label) {
       output += `  Label: ${group.label}\n`;
     }
-    output += `  Links: ${analysis.linkCount}\n`;
+    output += `  Gems: ${analysis.linkCount} (1 active + supports)\n`;
     if (group.isMainSkill) {
       output += `  "More" multipliers: ${analysis.moreMultiplierCount} | Penetration: ${analysis.hasPenetration ? 'yes' : 'no'}\n`;
     }

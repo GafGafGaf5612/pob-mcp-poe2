@@ -1,7 +1,7 @@
 import type { BuildService } from "../services/buildService.js";
 import type { PoBBuild, PoBGem } from "../types.js";
 import type { SkillGemService } from "../services/skillGemService.js";
-import type { PoBLuaApiClient, SocketGroupEntry } from "../pobLuaBridge.js";
+import { toFiniteNumber, type PoBLuaApiClient, type SocketGroupEntry } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
 
 interface SkillGemHandlerContext {
@@ -10,6 +10,72 @@ interface SkillGemHandlerContext {
   pobDirectory?: string;
   getLuaClient?: () => PoBLuaApiClient | null;
   ensureLuaClient?: () => Promise<void>;
+}
+
+interface MeasuredSupport {
+  gem: string;
+  replaces?: string;
+  tags: string[];
+  dpsBefore: number;
+  dpsAfter: number;
+  delta: number;
+}
+
+function outputDps(output: Record<string, unknown> | undefined): number {
+  return toFiniteNumber(output?.CombinedDPS) ?? toFiniteNumber(output?.TotalDPS) ?? 0;
+}
+
+/**
+ * Measure compatible supports by swapping them into the real socket group with
+ * `simulate_gems`; the Lua action restores the group, so the loaded build is
+ * unchanged even when a candidate fails.
+ */
+async function measureSupportSuggestions(
+  context: SkillGemHandlerContext,
+  buildName: string,
+  skillIndex: number,
+  count: number,
+): Promise<MeasuredSupport[] | null> {
+  const luaClient = context.getLuaClient?.();
+  if (!luaClient || !context.ensureLuaClient) return null;
+  await context.ensureLuaClient();
+
+  const buildData = await context.buildService.readBuild(buildName);
+  const xml = await context.buildService.readBuildXml(buildName);
+  await luaClient.loadBuildXml(xml, buildName);
+
+  const skills = extractSkills(buildData);
+  const skill = skills[skillIndex];
+  if (!skill) return [];
+  const names = skill.gems.map((gem) => gem.nameSpec).filter((name): name is string => Boolean(name));
+  const active = names[0];
+  if (!active) return [];
+
+  const supports = names.slice(1);
+  const candidates = context.skillGemService
+    .getCompatibleSupportNames(active, names)
+    .slice(0, 16);
+  const measured: MeasuredSupport[] = [];
+  for (const gem of candidates) {
+    const replaces = supports.length >= 5 ? names[names.length - 1] : undefined;
+    const next = replaces ? [...names.slice(0, names.length - 1), gem] : [...names, gem];
+    try {
+      const { base, output } = await luaClient.simulateGems({ groupIndex: skillIndex + 1, gems: next });
+      const dpsBefore = outputDps(base as unknown as Record<string, unknown>);
+      const dpsAfter = outputDps(output as unknown as Record<string, unknown>);
+      measured.push({
+        gem,
+        replaces,
+        tags: context.skillGemService.getGemInfo(gem)?.tags ?? [],
+        dpsBefore,
+        dpsAfter,
+        delta: dpsAfter - dpsBefore,
+      });
+    } catch {
+      // An incompatible or unknown gem is simply not a suggestion.
+    }
+  }
+  return measured.sort((a, b) => b.delta - a.delta).slice(0, count);
 }
 
 /**
@@ -39,7 +105,7 @@ export async function handleAnalyzeSkillLinks(
     `Tags: ${analysis.activeSkill.tags.join(", ")}`,
     `Archetype: ${analysis.archetype}`,
     '',
-    `=== Support Gems (${analysis.linkCount}-Link) ===`,
+    `=== Support Gems (${analysis.linkCount} gems in group) ===`,
   ];
 
   for (let i = 0; i < analysis.supports.length; i++) {
@@ -124,6 +190,42 @@ export async function handleSuggestSupportGems(
 
   // Get current analysis for context
   const analysis = skillGemService.analyzeSkillLinks(buildData, skillIndex);
+
+  // PoE2 has no links: a socket group has support slots. Measure every
+  // compatible candidate on the real group and rank by the engine's delta.
+  const measured = await measureSupportSuggestions(
+    context,
+    args.build_name,
+    skillIndex,
+    args.count ?? 5,
+  );
+  if (measured) {
+    const measuredLines: string[] = [
+      `=== Measured Support Gems for ${analysis.activeSkill.name} ===`,
+      '',
+      `Compatible supports are filtered by PoE2 tags; each DPS value is measured by swapping it into the group and restored afterwards.`,
+      '',
+    ];
+    if (measured.length === 0) {
+      measuredLines.push('No compatible support changed DPS on this build.');
+    } else {
+      for (let i = 0; i < measured.length; i++) {
+        const entry = measured[i];
+        const pct = entry.dpsBefore === 0 ? 0 : (entry.delta / entry.dpsBefore) * 100;
+        measuredLines.push(`${i + 1}. ${entry.gem}`);
+        if (entry.replaces) measuredLines.push(`   Replaces: ${entry.replaces}`);
+        if (entry.tags.length > 0) measuredLines.push(`   Tags: ${entry.tags.filter((tag) => tag !== 'support').join(', ')}`);
+        measuredLines.push(
+          `   DPS: ${Math.round(entry.dpsBefore)} → ${Math.round(entry.dpsAfter)} ` +
+          `(${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`,
+        );
+        measuredLines.push('');
+      }
+    }
+    return {
+      content: [{ type: "text" as const, text: measuredLines.join('\n') }],
+    };
+  }
 
   // Format output
   const outputLines: string[] = [
@@ -219,6 +321,37 @@ export async function handleCompareGemSetups(
   const skillIndex = args.skill_index || 0;
   const activeSkillName = skills[skillIndex]?.gems[0]?.nameSpec || "Unknown Skill";
 
+  const luaClient = context.getLuaClient?.();
+  if (luaClient && context.ensureLuaClient) {
+    await context.ensureLuaClient();
+    await luaClient.loadBuildXml(await buildService.readBuildXml(args.build_name), args.build_name);
+    const lines: string[] = [
+      `=== Measured Gem Setups for ${activeSkillName} ===`,
+      '',
+      `Each setup is calculated on the loaded build, then the original gem group is restored.`,
+      '',
+    ];
+    for (const setup of args.setups) {
+      try {
+        const { base, output } = await luaClient.simulateGems({
+          groupIndex: skillIndex + 1,
+          gems: setup.gems,
+        });
+        const before = outputDps(base as unknown as Record<string, unknown>);
+        const after = outputDps(output as unknown as Record<string, unknown>);
+        const pct = before === 0 ? 0 : ((after - before) / before) * 100;
+        lines.push(`**${setup.name}** (${setup.gems.length} gems)`);
+        lines.push(`  Gems: ${setup.gems.join(', ')}`);
+        lines.push(`  DPS: ${Math.round(before)} → ${Math.round(after)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`);
+        lines.push('');
+      } catch (error) {
+        lines.push(`**${setup.name}** — could not be measured: ${error instanceof Error ? error.message : String(error)}`);
+        lines.push('');
+      }
+    }
+    return { content: [{ type: "text" as const, text: lines.join('\n') }] };
+  }
+
   const outputLines: string[] = [
     `=== Gem Setup Comparison for ${activeSkillName} ===`,
     '',
@@ -250,9 +383,9 @@ export async function handleCompareGemSetups(
     const hasPen = setup.gems.some(g => PENETRATION_GEMS.has(g));
 
     outputLines.push(`Setup ${letter}: "${setup.name}"`);
-    outputLines.push(`  Gems (${setup.gems.length}-link): ${setup.gems.join(", ")}`);
+    outputLines.push(`  Gems (${setup.gems.length} gems): ${setup.gems.join(", ")}`);
     let moreLine = `  "More" multipliers: ${moreCount}`;
-    if (setup.gems.length >= 5 && moreCount < 2) moreLine += ` ⚠ (low for a ${setup.gems.length}-link)`;
+    if (setup.gems.length >= 5 && moreCount < 2) moreLine += ` ⚠ (low for a ${setup.gems.length}-gem setup)`;
     outputLines.push(moreLine);
     let penLine = `  Penetration: ${hasPen ? 'Yes' : 'None'}`;
     if (!hasPen) penLine += ` ⚠`;
@@ -374,6 +507,28 @@ export async function handleFindOptimalLinks(
   const skillIndex = args.skill_index || 0;
 
   const analysis = skillGemService.analyzeSkillLinks(buildData, skillIndex);
+  const measured = await measureSupportSuggestions(context, args.build_name, skillIndex, args.link_count - 1);
+  if (measured) {
+    const lines: string[] = [
+      `=== Optimal ${args.link_count}-Gem Setup for ${analysis.activeSkill.name} ===`,
+      '',
+      `PoE2 socket group: 1 active gem + ${args.link_count - 1} support slot(s).`,
+      'Supports are ranked by measured DPS on the loaded build; the group is restored after every swap.',
+      '',
+    ];
+    if (measured.length === 0) {
+      lines.push('No compatible support changed DPS on this build.');
+    } else {
+      for (let i = 0; i < measured.length; i++) {
+        const entry = measured[i];
+        const pct = entry.dpsBefore === 0 ? 0 : (entry.delta / entry.dpsBefore) * 100;
+        lines.push(`${i + 1}. ${entry.gem}` + (entry.replaces ? ` (replace ${entry.replaces})` : ''));
+        lines.push(`   DPS: ${Math.round(entry.dpsBefore)} → ${Math.round(entry.dpsAfter)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`);
+      }
+    }
+    return { content: [{ type: "text" as const, text: lines.join('\n') }] };
+  }
+
   const suggestions = skillGemService.suggestSupportGems(buildData, skillIndex, {
     count: args.link_count - 1, // Subtract 1 for active skill
     includeExceptional: args.budget !== "league_start",
@@ -384,7 +539,7 @@ export async function handleFindOptimalLinks(
 
   // Format output
   const outputLines: string[] = [
-    `=== Optimal ${args.link_count}-Link for ${analysis.activeSkill.name} ===`,
+    `=== Optimal ${args.link_count}-Gem Setup for ${analysis.activeSkill.name} ===`,
     '',
     `Budget: ${budget.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase())}`,
     '',

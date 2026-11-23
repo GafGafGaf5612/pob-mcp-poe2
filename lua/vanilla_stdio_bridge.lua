@@ -589,6 +589,11 @@ handlers.export_full_stats = op(BuildOps.export_full_stats, 'stats')
 handlers.parse_item = op(BuildOps.parse_item, 'item')
 handlers.batch_modify = op(BuildOps.batch_modify, 'result')
 handlers.add_gem = op(BuildOps.add_gem, 'gem')
+handlers.simulate_gems = function(params)
+  local result, err = BuildOps.simulate_gems(params)
+  if result == nil then return { ok = false, error = err or 'operation failed' } end
+  return { ok = true, base = result.base, output = result.output }
+end
 handlers.search_nodes = op(BuildOps.search_nodes, 'results')
 handlers.get_mastery_options = op(BuildOps.get_mastery_options, 'result')
 handlers.get_timeless_jewels = op(BuildOps.get_timeless_jewels, 'result')

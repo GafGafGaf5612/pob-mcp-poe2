@@ -1,4 +1,5 @@
 import type { PoBBuild, PoBGem } from "../types.js";
+import { GEMS05, type Gem05 } from "../data/gems05.generated.js";
 
 interface GemData {
   name: string;
@@ -72,13 +73,44 @@ function numAttr(value: string | number | undefined, fallback: number): number {
 
 export class SkillGemService {
   private gemDatabase: Map<string, GemData>;
+  private gems05ByName: Map<string, Gem05>;
   private archetypes: ArchetypeTemplate[];
 
   constructor() {
     this.gemDatabase = new Map();
     this.archetypes = [];
+    this.gems05ByName = new Map();
+    for (const gem of Object.values(GEMS05)) {
+      if (gem.name) this.gems05ByName.set(gem.name, gem);
+    }
     this.initializeGemDatabase();
     this.initializeArchetypes();
+  }
+
+  getGemInfo(name: string): Gem05 | undefined {
+    return this.gems05ByName.get(name);
+  }
+
+  /**
+   * PoE2 support tags are requirements: every non-`support` tag on the support
+   * must be present on the active skill. PoB2 refuses an incompatible pair, so
+   * the advisor must not offer one.
+   */
+  isSupportCompatibleForSkill(supportName: string, skillName: string): boolean {
+    const support = this.gems05ByName.get(supportName);
+    const skill = this.gems05ByName.get(skillName);
+    if (!support || !skill || !support.tags.includes("support")) return false;
+    const required = support.tags.filter((tag) => tag !== "support");
+    return required.every((tag) => skill.tags.includes(tag));
+  }
+
+  getCompatibleSupportNames(skillName: string, exclude: Iterable<string> = []): string[] {
+    const excluded = new Set(exclude);
+    return [...this.gems05ByName.values()]
+      .filter((gem) => gem.tags.includes("support") && !excluded.has(gem.name))
+      .filter((gem) => this.isSupportCompatibleForSkill(gem.name, skillName))
+      .map((gem) => gem.name)
+      .sort();
   }
 
   /**
@@ -501,6 +533,9 @@ export class SkillGemService {
    * Get gem tags
    */
   private getGemTags(gemName: string): string[] {
+    // PoE2 tags first: they are the ones PoB2 uses for support compatibility.
+    const gem05 = this.gems05ByName.get(gemName);
+    if (gem05) return gem05.tags;
     const gemData = this.gemDatabase.get(gemName);
     return gemData?.tags || [];
   }

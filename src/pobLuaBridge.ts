@@ -962,6 +962,13 @@ async setTree(params: {
     return res.gem as AddedGem;
   }
 
+  /** Replace a socket group's gems for one calculation; the build is restored. */
+  async simulateGems(params: { groupIndex: number; gems: string[]; level?: number }): Promise<{ base: CalcOutput; output: CalcOutput }> {
+    const res = await this.send({ action: "simulate_gems", params });
+    if (!res.ok) throw new Error(res.error || "simulate_gems failed");
+    return { base: res.base as CalcOutput, output: res.output as CalcOutput };
+  }
+
   async setGemLevel(params: { groupIndex: number; gemIndex: number; level: number }): Promise<void> {
     const res = await this.send({ action: "set_gem_level", params });
     if (!res.ok) throw new Error(res.error || "set_gem_level failed");
