@@ -1,6 +1,14 @@
--- JSON-lines adapter for an unmodified PathOfBuildingCommunity checkout.
--- Run with cwd set to its src/ directory: luajit /path/to/vanilla_stdio_bridge.lua
+-- JSON-lines adapter for an unmodified PathOfBuilding checkout, PoE1 or PoE2.
+-- Run with cwd set to the PoB root (release) or src/ (checkout).
 -- All build operations live in pob_ops.lua (repo-owned); no PoB patches required.
+
+-- PoE2 release installs keep the pure-Lua modules under <root>/lua; the adapter
+-- needs dkjson before the headless wrapper has had a chance to set package.path.
+local pob2Root = os.getenv('POB2_ROOT')
+if pob2Root and pob2Root ~= '' then
+  package.path = pob2Root .. '/lua/?.lua;' .. pob2Root .. '/lua/?/init.lua;' .. package.path
+  package.cpath = pob2Root .. '/?.dll;' .. package.cpath
+end
 local json = require('dkjson')
 
 -- Locate this script's directory so repo-owned modules load regardless of cwd
@@ -17,7 +25,16 @@ local Compat = dofile(ADAPTER_DIR .. 'pob_compat.lua')
 Compat.accept_launcher_headers()
 
 -- The upstream wrapper initializes PoB and exposes newBuild/loadBuildFromXML plus `build`.
-dofile('HeadlessWrapper.lua')
+-- PoE2 release installs ship no HeadlessWrapper.lua, so the repo owns a copy.
+local wrapper = os.getenv('POB_WRAPPER')
+if wrapper == nil or wrapper == '' then
+  if (os.getenv('POB_GAME') or 'poe2') == 'poe2' then
+    wrapper = ADAPTER_DIR .. 'headless_pob2.lua'
+  else
+    wrapper = 'HeadlessWrapper.lua'
+  end
+end
+dofile(wrapper)
 
 -- HeadlessWrapper stubs Inflate() to return "", which makes PoB's timeless jewel
 -- loader overwrite its .bin cache with an empty file and skip conquered nodes.

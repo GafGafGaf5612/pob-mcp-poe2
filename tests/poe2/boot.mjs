@@ -1,0 +1,43 @@
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
+
+const logDir = resolve("builds/2026-11-23_poe2-port/logs");
+mkdirSync(logDir, { recursive: true });
+const logFile = join(logDir, "boot.log");
+const log = (message) => {
+  console.log(message);
+  appendFileSync(logFile, message + "\n");
+};
+
+const root =
+  process.env.POB2_ROOT ||
+  join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
+if (!existsSync(root)) {
+  log(`SKIP: POB2_ROOT not found: ${root}`);
+  process.exit(0);
+}
+
+const client = new PoBLuaApiClient({
+  cwd: root,
+  cmd: process.env.POB_CMD || "E:\\pob-mcp\\tools\\luajit\\luajit.exe",
+  args: [resolve("lua/vanilla_stdio_bridge.lua")],
+  env: { POB_GAME: "poe2", POB2_ROOT: root },
+  timeoutMs: 180000,
+});
+
+try {
+  await client.start();
+  if (!(await client.ping())) throw new Error("no ping");
+  await client.newBuild();
+  const stats = await client.getStats(["Life", "Mana", "Spirit"]);
+  if (stats.Life !== 65 || stats.Mana !== 50 || stats.Spirit !== 100) {
+    throw new Error(`unexpected level-1 stats: ${JSON.stringify(stats)}`);
+  }
+  log(`PASS boot: ${JSON.stringify(stats)}`);
+} catch (error) {
+  log(`FAIL boot: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+} finally {
+  await client.stop().catch(() => {});
+}
