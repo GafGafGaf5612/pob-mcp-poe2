@@ -83,6 +83,12 @@ export interface TreeSpec {
   URL?: string;
   nodes?: string;
   treeVersion?: string;
+  WeaponSet1?: {
+    nodes?: string;
+  };
+  WeaponSet2?: {
+    nodes?: string;
+  };
   Sockets?: {
     Socket?: Array<{
       nodeId?: string;
@@ -110,6 +116,7 @@ export interface PoBBuild {
     level?: string;
     className?: string;
     ascendClassName?: string;
+    targetVersion?: string;
     bandit?: string;
     mainSocketGroup?: string;
     PlayerStat?: Array<{stat: string; value: string}> | {stat: string; value: string};

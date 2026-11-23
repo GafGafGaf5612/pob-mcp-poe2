@@ -2,7 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import fs from "fs/promises";
 import path from "path";
 import type { PoBBuild, CachedBuild, ParsedConfiguration, ConfigInput, ConfigSet, Flask, FlaskAnalysis, Jewel, JewelAnalysis, TreeSpec } from "../types.js";
-import { asArray, activeItemSetOf, itemSetsOf, itemTextMapOf } from "../utils/pobXml.js";
+import { asArray, activeItemSetOf, itemSetsOf, itemTextMapOf, unwrapBuild } from "../utils/pobXml.js";
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
 import { parseItem, itemLabel } from "./itemParser.js";
 import { TIMELESS_SEED_PHRASES } from "../data/itemFormat.generated.js";
@@ -68,7 +68,8 @@ export class BuildService {
     // Cache miss or expired — read from file
     const content = await fs.readFile(buildPath, "utf-8");
     const parsed = this.parser.parse(content);
-    const buildData = parsed.PathOfBuilding;
+    const buildData = unwrapBuild(parsed);
+    if (!buildData) throw new Error(`Missing PathOfBuilding/PathOfBuilding2 root: ${buildPath}`);
 
     // Evict oldest entry if at capacity
     if (this.buildCache.size >= CACHE_MAX_SIZE) {

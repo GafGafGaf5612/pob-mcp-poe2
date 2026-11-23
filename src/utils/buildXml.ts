@@ -24,14 +24,22 @@ const options = {
 export class BuildXml {
   private document: Element[];
   private root: Element[];
+  private rootName: "PathOfBuilding2" | "PathOfBuilding";
 
   constructor(xml: string) {
     const valid = XMLValidator.validate(xml);
     if (valid !== true) throw new Error(`Invalid build XML: ${valid.err.msg}`);
     this.document = new XMLParser(options).parse(xml) as Element[];
-    const root = this.document.find(node => node.PathOfBuilding)?.PathOfBuilding;
-    if (!Array.isArray(root)) throw new Error('Missing PathOfBuilding element');
+    const node = this.document.find(entry => entry.PathOfBuilding2 || entry.PathOfBuilding);
+    const root = node?.PathOfBuilding2 ?? node?.PathOfBuilding;
+    if (!Array.isArray(root)) throw new Error('Missing PathOfBuilding/PathOfBuilding2 element');
     this.root = root as Element[];
+    this.rootName = node?.PathOfBuilding2 ? 'PathOfBuilding2' : 'PathOfBuilding';
+  }
+
+  /** Root element name of the document being edited (preserved on save). */
+  getRootName(): "PathOfBuilding2" | "PathOfBuilding" {
+    return this.rootName;
   }
 
   private static children(parent: Element | undefined, tag: string): Element[] | undefined {

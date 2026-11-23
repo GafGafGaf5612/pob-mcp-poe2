@@ -16,6 +16,42 @@ export function asArray<T>(value: T | T[] | undefined): T[] {
   return Array.isArray(value) ? value : [value];
 }
 
+/**
+ * PoE2 writes `<PathOfBuilding2>`; PoE1 writes `<PathOfBuilding>`. Everything
+ * below the root is shared, so accept either and let callers decide.
+ */
+export function unwrapBuild(parsed: unknown): any | undefined {
+  if (!parsed || typeof parsed !== "object") return undefined;
+  const root = parsed as { PathOfBuilding2?: unknown; PathOfBuilding?: unknown };
+  return root.PathOfBuilding2 ?? root.PathOfBuilding;
+}
+
+/** Root element name of a raw build XML, or null when neither root is present. */
+export function buildXmlRootName(xml: string): "PathOfBuilding2" | "PathOfBuilding" | null {
+  const match = xml.match(/<(PathOfBuilding2?)(?:\s|>)/);
+  return (match?.[1] as "PathOfBuilding2" | "PathOfBuilding" | undefined) ?? null;
+}
+
+/**
+ * Weapon-set passives are `<WeaponSet1 nodes="..."/>`/`<WeaponSet2 .../>`
+ * children of `<Spec>` (PassiveSpec.lua). Accept both the prefixed and bare
+ * attribute spellings because fast-xml-parser options differ by caller.
+ */
+export function weaponSetsOf(spec: unknown): { 1: number[]; 2: number[] } {
+  const read = (set: unknown): number[] => {
+    if (!set || typeof set !== "object") return [];
+    const value = set as { nodes?: string; "@_nodes"?: string };
+    const raw = value.nodes ?? value["@_nodes"] ?? "";
+    return String(raw)
+      .split(",")
+      .map((part) => Number(part.trim()))
+      .filter((id) => Number.isFinite(id))
+      .sort((a, b) => a - b);
+  };
+  const root = (spec ?? {}) as { WeaponSet1?: unknown; WeaponSet2?: unknown };
+  return { 1: read(root.WeaponSet1), 2: read(root.WeaponSet2) };
+}
+
 /** The item-set list of a build, array-normalised. */
 export function itemSetsOf(build: PoBBuild): PoBItemSet[] {
   return asArray(build.Items?.ItemSet);
