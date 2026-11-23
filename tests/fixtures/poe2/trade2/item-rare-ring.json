@@ -1,0 +1,191 @@
+{
+  "realm": "poe2",
+  "verified": true,
+  "w": 1,
+  "h": 1,
+  "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL1ByaXNtYXRpY1JpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/a9bd534c46/PrismaticRing.png",
+  "league": "Forbidden Rites",
+  "name": "Rapture Knot",
+  "typeLine": "Prismatic Ring",
+  "baseType": "Prismatic Ring",
+  "rarity": "Rare",
+  "ilvl": 80,
+  "identified": true,
+  "properties": [
+    {
+      "name": "Ring",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level",
+      "values": [
+        [
+          "52",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 62
+    }
+  ],
+  "implicitMods": [
+    {
+      "description": "+8% to all [ElementalDamage|Elemental] [Resistances]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_2901986750",
+      "mods": [
+        {
+          "level": 44,
+          "magnitudes": [
+            {
+              "min": "7",
+              "max": "10"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "explicitMods": [
+    {
+      "description": "26% increased [Lightning] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2231156303",
+      "mods": [
+        {
+          "name": "Striking",
+          "tier": "P2",
+          "level": 65,
+          "magnitudes": [
+            {
+              "min": "23",
+              "max": "26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+85 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+        {
+          "name": "Opalescent",
+          "tier": "P6",
+          "level": 46,
+          "magnitudes": [
+            {
+              "min": "80",
+              "max": "89"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+18 to [Strength|Strength]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4080418644",
+      "mods": [
+        {
+          "name": "of the Lion",
+          "tier": "S5",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "17",
+              "max": "20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+33% to [Resistances|Fire Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3372524247",
+      "mods": [
+        {
+          "name": "of the Volcano",
+          "tier": "S3",
+          "level": 60,
+          "magnitudes": [
+            {
+              "min": "31",
+              "max": "35"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "16.6 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+        {
+          "name": "of Convalescence",
+          "tier": "S1",
+          "level": 47,
+          "magnitudes": [
+            {
+              "min": "13.1",
+              "max": "18"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frameType": 2,
+  "frameTypeId": "Rare",
+  "extended": {
+    "hashes": {
+      "explicit": [
+        [
+          "explicit.stat_2231156303",
+          [
+            0
+          ]
+        ],
+        [
+          "explicit.stat_1050105434",
+          [
+            1
+          ]
+        ],
+        [
+          "explicit.stat_4080418644",
+          [
+            3
+          ]
+        ],
+        [
+          "explicit.stat_3372524247",
+          [
+            4
+          ]
+        ],
+        [
+          "explicit.stat_3325883026",
+          [
+            2
+          ]
+        ]
+      ],
+      "implicit": [
+        [
+          "implicit.stat_2901986750",
+          [
+            0
+          ]
+        ]
+      ]
+    }
+  }
+}

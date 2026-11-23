@@ -1,0 +1,299 @@
+{
+  "realm": "poe2",
+  "verified": true,
+  "w": 2,
+  "h": 2,
+  "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRTdHIwNSIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/39a19d746e/HelmetStr05.png",
+  "league": "Forbidden Rites",
+  "sockets": [
+    {
+      "group": 0,
+      "type": "rune"
+    }
+  ],
+  "name": "Carrion Salvation",
+  "typeLine": "Paragon Greathelm",
+  "baseType": "Paragon Greathelm",
+  "rarity": "Rare",
+  "ilvl": 82,
+  "identified": true,
+  "properties": [
+    {
+      "name": "Helmet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+    },
+    {
+      "name": "[Armour]",
+      "values": [
+        [
+          "532",
+          1
+        ]
+      ],
+      "displayMode": 0,
+      "type": 16
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level",
+      "values": [
+        [
+          "75",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 62
+    },
+    {
+      "name": "[Strength|Str]",
+      "values": [
+        [
+          "80",
+          1
+        ]
+      ],
+      "displayMode": 1,
+      "type": 63
+    }
+  ],
+  "runeMods": [
+    {
+      "description": "+60 to maximum Life",
+      "domain": "rune",
+      "hash": "stat.rune.stat_3299347043"
+    },
+    {
+      "description": "[ShamanOnlyMods|Bonded]: +20 to maximum Life",
+      "domain": "rune",
+      "hash": "stat.rune.stat_2280525771"
+    },
+    {
+      "description": "[ShamanOnlyMods|Bonded]: +20 to maximum Mana",
+      "domain": "rune",
+      "hash": "stat.rune.stat_2926029365"
+    }
+  ],
+  "explicitMods": [
+    {
+      "description": "49% increased [Armour|Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1062208444",
+      "mods": [
+        {
+          "name": "Regal",
+          "tier": "P4",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "21",
+              "max": "26"
+            }
+          ]
+        },
+        {
+          "name": "Urchin's",
+          "tier": "P4",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "21",
+              "max": "26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+20 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+        {
+          "name": "Urchin's",
+          "tier": "P4",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "20",
+              "max": "25"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+73 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+        {
+          "name": "Cerulean",
+          "tier": "P6",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "55",
+              "max": "64"
+            }
+          ]
+        },
+        {
+          "name": "Regal",
+          "tier": "P4",
+          "level": 33,
+          "magnitudes": [
+            {
+              "min": "17",
+              "max": "20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "25% reduced [Attributes|Attribute] Requirements",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3639275092",
+      "mods": [
+        {
+          "name": "of the Talented",
+          "tier": "S3",
+          "level": 40,
+          "magnitudes": [
+            {
+              "min": "-25",
+              "max": "-25"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frameType": 2,
+  "frameTypeId": "Rare",
+  "socketedItems": [
+    {
+      "realm": "poe2",
+      "verified": true,
+      "w": 1,
+      "h": 1,
+      "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvTGlmZVJ1bmVUaWVyMiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/195c86b385/LifeRuneTier2.png",
+      "stackSize": 1,
+      "maxStackSize": 10,
+      "league": "Forbidden Rites",
+      "id": "0a9eca7b1c27ba8638a24436cabecc6f7e69121d3d35775d8f11172792d77886",
+      "name": "",
+      "typeLine": "Greater Body Rune",
+      "baseType": "Greater Body Rune",
+      "ilvl": 0,
+      "identified": true,
+      "properties": [
+        {
+          "name": "Stack Size",
+          "values": [
+            [
+              "1/10",
+              0
+            ]
+          ],
+          "displayMode": 0,
+          "type": 32
+        },
+        {
+          "name": "[Rune|Rune]",
+          "values": [],
+          "displayMode": 0
+        }
+      ],
+      "requirements": [
+        {
+          "name": "Level",
+          "values": [
+            [
+              "30",
+              0
+            ]
+          ],
+          "displayMode": 0,
+          "type": 62
+        }
+      ],
+      "explicitMods": [
+        {
+          "description": "[MartialWeapon|Martial Weapon]: [LifeLeech|Leeches] 5% of [Physical|Physical] Damage as Life"
+        },
+        {
+          "description": "Wand or Staff: +50 to maximum [EnergyShield|Energy Shield]"
+        },
+        {
+          "description": "Armour: +60 to maximum Life"
+        }
+      ],
+      "bondedMods": [
+        "[ShamanOnlyMods|Bonded]:",
+        "[MartialWeapon|Martial Weapon]: 5% increased maximum Life",
+        "Wand or Staff: 5% increased maximum Life",
+        "Armour:",
+        "+20 to maximum Life",
+        "+20 to maximum Mana"
+      ],
+      "descrText": "Place into an empty [Augment] Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other [Augment] items.",
+      "frameType": 5,
+      "frameTypeId": "Currency",
+      "socket": 0,
+      "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9SdW5lU29ja2V0RmlsbGVkIiwicmVhbG0iOiJwb2UyIn1d/d02d26cbf0/RuneSocketFilled.png"
+    }
+  ],
+  "extended": {
+    "ar": 638,
+    "ar_aug": true,
+    "hashes": {
+      "explicit": [
+        [
+          "explicit.stat_1062208444",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "explicit.stat_3299347043",
+          [
+            2
+          ]
+        ],
+        [
+          "explicit.stat_1050105434",
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          "explicit.stat_3639275092",
+          [
+            3
+          ]
+        ]
+      ],
+      "rune": [
+        [
+          "rune.stat_3299347043",
+          null
+        ],
+        [
+          "rune.stat_2280525771",
+          null
+        ],
+        [
+          "rune.stat_2926029365",
+          null
+        ]
+      ]
+    }
+  }
+}

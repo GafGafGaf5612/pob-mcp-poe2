@@ -267,6 +267,8 @@ export interface TradeItem {
   // Sockets
   sockets?: Socket[];
   socketedItems?: TradeItem[];
+  /** Socket index this item occupies when it is a socketed rune/soul core. */
+  socket?: number;
 
   // Mods
   implicitMods?: string[];

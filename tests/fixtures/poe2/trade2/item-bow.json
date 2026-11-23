@@ -1,0 +1,214 @@
+{
+  "realm": "poe2",
+  "verified": true,
+  "w": 2,
+  "h": 4,
+  "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0Jhc2V0eXBlcy9Cb3cwOCIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/90f84002ea/Bow08.png",
+  "league": "Forbidden Rites",
+  "name": "Demon Stinger",
+  "typeLine": "Warmonger Bow",
+  "baseType": "Warmonger Bow",
+  "rarity": "Rare",
+  "ilvl": 82,
+  "identified": true,
+  "properties": [
+    {
+      "name": "[Bow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+    },
+    {
+      "name": "[Physical] Damage",
+      "values": [
+        [
+          "85-127",
+          1
+        ]
+      ],
+      "displayMode": 0,
+      "type": 9
+    },
+    {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+        [
+          "5.00%",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 12
+    },
+    {
+      "name": "Attacks per Second",
+      "values": [
+        [
+          "1.20",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 13
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Level",
+      "values": [
+        [
+          "77",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 62
+    },
+    {
+      "name": "[Dexterity|Dex]",
+      "values": [
+        [
+          "163",
+          0
+        ]
+      ],
+      "displayMode": 1,
+      "type": 64
+    }
+  ],
+  "explicitMods": [
+    {
+      "description": "51% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+        {
+          "name": "Champion's",
+          "tier": "P4",
+          "level": 54,
+          "magnitudes": [
+            {
+              "min": "45",
+              "max": "54"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+119 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474",
+      "mods": [
+        {
+          "name": "Champion's",
+          "tier": "P4",
+          "level": 54,
+          "magnitudes": [
+            {
+              "min": "98",
+              "max": "123"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "97% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_387439868",
+      "mods": [
+        {
+          "name": "Devastating",
+          "tier": "P1",
+          "level": 81,
+          "magnitudes": [
+            {
+              "min": "87",
+              "max": "100"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Gain 26 Mana per enemy killed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1368271171",
+      "mods": [
+        {
+          "name": "of Siphoning",
+          "tier": "S3",
+          "level": 56,
+          "magnitudes": [
+            {
+              "min": "21",
+              "max": "27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "+44% [SurpassChance|Surpassing] chance to fire an additional Arrow",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2463230181",
+      "mods": [
+        {
+          "name": "of Surplus",
+          "tier": "S4",
+          "level": 46,
+          "magnitudes": [
+            {
+              "min": "25",
+              "max": "50"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frameType": 2,
+  "frameTypeId": "Rare",
+  "extended": {
+    "dps": 151.8,
+    "pdps": 151.8,
+    "edps": 0,
+    "dps_aug": true,
+    "pdps_aug": true,
+    "hashes": {
+      "explicit": [
+        [
+          "explicit.stat_1509134228",
+          [
+            0
+          ]
+        ],
+        [
+          "explicit.stat_691932474",
+          [
+            0
+          ]
+        ],
+        [
+          "explicit.stat_387439868",
+          [
+            1
+          ]
+        ],
+        [
+          "explicit.stat_1368271171",
+          [
+            3
+          ]
+        ],
+        [
+          "explicit.stat_2463230181",
+          [
+            2
+          ]
+        ]
+      ]
+    }
+  }
+}

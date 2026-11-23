@@ -27,6 +27,7 @@ import {
   STANDALONE_FLAGS,
   POB_VERSION,
 } from "../data/itemFormat.generated.js";
+import type { TradeItem } from "../types/tradeTypes.js";
 
 const SPEC_KEY_SET = new Set(SPEC_KEYS.map((k) => k.replace(/:$/, "")));
 /** Keys PoB matches by pattern: the `*BasePercentile` family, `Quality (X Modifiers)`. */
@@ -640,4 +641,146 @@ export function parseItem(text: string): ParsedItem {
 export function itemLabel(item: ParsedItem): string {
   const head = `[${item.rarity}] ${item.name}`;
   return item.base ? `${head} (${item.base})` : head;
+}
+
+/**
+ * Trade2 returns display markup (`[Physical|Physical]`, `[Resistances|Cold Resistance]`).
+ * PoB2 item text carries plain words.
+ */
+export function stripTradeMarkup(text: string): string {
+  return String(text)
+    .replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2')
+    .replace(/\[([^\]]+)\]/g, '$1');
+}
+
+type TradeMod = string | { description?: string };
+
+function modText(mod: TradeMod): string {
+  const raw = typeof mod === 'string' ? mod : (mod.description ?? '');
+  return stripTradeMarkup(raw);
+}
+
+const TRADE_ITEM_CLASS: Record<string, string> = {
+  Helmet: 'Helmets',
+  'Body Armour': 'Body Armours',
+  Gloves: 'Gloves',
+  Boots: 'Boots',
+  Shield: 'Shields',
+  Focus: 'Foci',
+  Buckler: 'Bucklers',
+  Quiver: 'Quivers',
+  Ring: 'Rings',
+  Amulet: 'Amulets',
+  Belt: 'Belts',
+  Bow: 'Bows',
+  Crossbow: 'Crossbows',
+  Quarterstaff: 'Quarterstaves',
+  Wand: 'Wands',
+  Sceptre: 'Sceptres',
+  Staff: 'Staves',
+  Spear: 'Spears',
+  Flail: 'Flails',
+  Mace: 'Maces',
+  Sword: 'Swords',
+  Axe: 'Axes',
+  Claw: 'Claws',
+  Dagger: 'Daggers',
+  Jewel: 'Jewels',
+  'Life Flask': 'Life Flasks',
+  'Mana Flask': 'Mana Flasks',
+  Charm: 'Charms',
+  Waystone: 'Waystones',
+};
+
+const FRAME_RARITY: Record<number, string> = {
+  0: 'Normal',
+  1: 'Magic',
+  2: 'Rare',
+  3: 'Unique',
+};
+
+function propertyValue(property: { values?: Array<[string, number]> }): string {
+  return (property.values ?? []).map((value) => value[0]).join(', ');
+}
+
+/**
+ * Build PoB2 item text from a trade2 fetch result.
+ *
+ * PoE2 trade has no `extended.text`; the text has to be assembled. The format
+ * was verified against PoB2 0.23.1: `Requires:` is one line, rune effects are
+ * `{enchant}{rune}` lines counted in `Implicits: N`, and a missing `Quality`
+ * line makes PoB2 assume its default quality (20%).
+ */
+export function itemListingToPobText(item: TradeItem): string {
+  const lines: string[] = [];
+  const properties = item.properties ?? [];
+  const className = properties.length > 0 ? stripTradeMarkup(properties[0].name) : '';
+  const itemClass = TRADE_ITEM_CLASS[className] ?? className;
+  if (itemClass) lines.push(`Item Class: ${itemClass}`);
+
+  const rarity = item.rarity ?? FRAME_RARITY[item.frameType] ?? 'Rare';
+  lines.push(`Rarity: ${rarity}`);
+
+  const name = item.name?.trim() ?? '';
+  const typeLine = item.typeLine?.trim() ?? item.baseType?.trim() ?? '';
+  if (name) lines.push(name);
+  if (typeLine) lines.push(typeLine);
+  if (rarity === 'Magic' && item.baseType && item.baseType !== typeLine) lines.push(item.baseType);
+
+  const propertyLines = properties
+    .filter((property) => (property.values ?? []).length > 0)
+    .map((property) => `${stripTradeMarkup(property.name)}: ${propertyValue(property)}`);
+  if (propertyLines.length > 0) {
+    lines.push('--------', ...propertyLines);
+  }
+
+  const requirements = item.requirements ?? [];
+  if (requirements.length > 0) {
+    const parts: string[] = [];
+    const level = requirements.find((requirement) => stripTradeMarkup(requirement.name) === 'Level');
+    if (level) parts.push(`Level ${propertyValue(level)}`);
+    for (const requirement of requirements) {
+      const label = stripTradeMarkup(requirement.name);
+      if (label === 'Level') continue;
+      if (label === 'Str' || label === 'Dex' || label === 'Int') {
+        parts.push(`${propertyValue(requirement)} ${label}`);
+      }
+    }
+    if (parts.length > 0) lines.push('--------', 'Requirements:', `Requires: ${parts.join(', ')}`);
+  }
+
+  const sockets = item.sockets ?? [];
+  if (sockets.length > 0) {
+    lines.push('--------', `Sockets: ${sockets.map(() => 'S').join(' ')}`);
+    for (let index = 0; index < sockets.length; index += 1) {
+      const socketed = (item.socketedItems ?? []).find((socketItem) => socketItem.socket === index);
+      lines.push(`Rune: ${socketed?.typeLine ?? 'None'}`);
+    }
+  }
+
+  const implicitMods = (item.implicitMods ?? []).map(modText);
+  const enchantMods = (item.enchantMods ?? []).map(modText);
+  const runeMods = (item.runeMods ?? []).map(modText);
+  const craftedMods = (item.craftedMods ?? []).map(modText);
+  const fracturedMods = (item.fracturedMods ?? []).map(modText);
+  const desecratedMods = (item.desecratedMods ?? []).map(modText);
+  const mutatedMods = (item.mutatedMods ?? []).map(modText);
+  const explicitMods = (item.explicitMods ?? []).map(modText);
+
+  const implicitCount = implicitMods.length + enchantMods.length + runeMods.length;
+  if (implicitCount > 0) lines.push(`Implicits: ${implicitCount}`);
+
+  const modLines = [
+    ...implicitMods,
+    ...enchantMods.map((mod) => `{enchant}${mod}`),
+    ...runeMods.map((mod) => `{enchant}{rune}${mod}`),
+    ...craftedMods.map((mod) => `{crafted}${mod}`),
+    ...fracturedMods.map((mod) => `{fractured}${mod}`),
+    ...desecratedMods.map((mod) => `{desecrated}${mod}`),
+    ...mutatedMods.map((mod) => `{mutated}${mod}`),
+    ...explicitMods,
+  ];
+  if (modLines.length > 0) lines.push(...modLines);
+
+  return lines.join('\n');
 }
