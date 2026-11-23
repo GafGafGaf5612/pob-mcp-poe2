@@ -842,10 +842,10 @@ export class PoBLuaApiClient {
     return res.item as AddedItem;
   }
 
-  async setFlaskActive(flaskIndex: number, active: boolean): Promise<void> {
+  async setFlaskActive(flaskIndex: number, active: boolean, slotName?: string): Promise<void> {
     const res = await this.send({
       action: "set_flask_active",
-      params: { index: flaskIndex, active },
+      params: { index: flaskIndex, active, ...(slotName ? { slotName } : {}) },
     });
     if (!res.ok) throw new Error(res.error || "set_flask_active failed");
   }

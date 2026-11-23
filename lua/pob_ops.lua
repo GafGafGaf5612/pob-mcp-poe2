@@ -116,7 +116,8 @@ end
 
 local MIN_PLAYER_LEVEL = 1
 local MAX_PLAYER_LEVEL = 100
-local NUM_FLASK_SLOTS = 5
+local NUM_FLASK_SLOTS = 2
+local NUM_CHARM_SLOTS = 3
 local MAX_ITEM_TEXT_LENGTH = 10240  -- 10KB
 
 function M.get_main_output()
@@ -1065,13 +1066,30 @@ end
 function M.set_flask_active(params)
   if not build or not build.itemsTab then return nil, 'items not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid params' end
-  local idx = tonumber(params.index)
   local active = params.active == true
-  if not idx or idx < 1 or idx > NUM_FLASK_SLOTS then
-    return nil, string.format('invalid flask index (must be 1-%d)', NUM_FLASK_SLOTS)
+  local slotName = params.slotName and tostring(params.slotName) or nil
+  if slotName then
+    local kind, number = slotName:match('^(%a+)%s+(%d+)$')
+    local idx = tonumber(number)
+    if kind == 'Flask' then
+      if not idx or idx < 1 or idx > NUM_FLASK_SLOTS then
+        return nil, string.format('invalid Flask slot (must be Flask 1-%d)', NUM_FLASK_SLOTS)
+      end
+    elseif kind == 'Charm' then
+      if not idx or idx < 1 or idx > NUM_CHARM_SLOTS then
+        return nil, string.format('invalid Charm slot (must be Charm 1-%d)', NUM_CHARM_SLOTS)
+      end
+    else
+      return nil, 'unknown slot "' .. slotName .. '" (use Flask 1-2 or Charm 1-3)'
+    end
+  else
+    local idx = tonumber(params.index)
+    if not idx or idx < 1 or idx > NUM_FLASK_SLOTS then
+      return nil, string.format('invalid flask index (must be 1-%d)', NUM_FLASK_SLOTS)
+    end
+    slotName = 'Flask ' .. tostring(idx)
   end
-  local slotName = 'Flask ' .. tostring(idx)
-  if not build.itemsTab.activeItemSet or not build.itemsTab.activeItemSet[slotName] then return nil, 'slot not found' end
+  if not build.itemsTab.activeItemSet or not build.itemsTab.activeItemSet[slotName] then return nil, 'slot not found: ' .. slotName end
   build.itemsTab.activeItemSet[slotName].active = active
   -- Re-populate slots so flask effects are applied before recalculating
   if build.itemsTab.PopulateSlots then

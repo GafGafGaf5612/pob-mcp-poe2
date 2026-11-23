@@ -185,8 +185,9 @@ export async function handleGetEquippedItems(context: ItemSkillHandlerContext) {
 
 export async function handleToggleFlask(
   context: ItemSkillHandlerContext,
-  flaskNumber: number,
-  active: boolean
+  flaskNumber: number | undefined,
+  active: boolean,
+  slotName?: string
 ) {
   return wrapHandler('toggle flask', async () => {
     await context.ensureLuaClient();
@@ -196,11 +197,11 @@ export async function handleToggleFlask(
       throw new Error('Lua client not initialized. Use lua_start first.');
     }
 
-    if (flaskNumber < 1 || flaskNumber > 5) {
-      throw new Error('flask_number must be between 1 and 5');
+    if (!slotName && (flaskNumber === undefined || flaskNumber < 1 || flaskNumber > 2)) {
+      throw new Error('flask_number must be between 1 and 2 (PoE2), or pass slot_name (Flask 1-2 / Charm 1-3)');
     }
 
-    await luaClient.setFlaskActive(flaskNumber, active);
+    await luaClient.setFlaskActive(flaskNumber ?? 0, active, slotName);
 
     let text = `✅ Flask ${flaskNumber} ${active ? 'activated' : 'deactivated'}.`;
 

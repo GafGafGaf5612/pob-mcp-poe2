@@ -422,7 +422,7 @@ export async function routeToolCall(
 
     case "toggle_flask":
       if (!args) throw new Error("Missing arguments");
-      return await handleToggleFlask(itemSkillContext, args.flask_number as number, args.active as boolean);
+      return await handleToggleFlask(itemSkillContext, args.flask_number as number | undefined, args.active as boolean, args.slot_name as string | undefined);
 
     case "get_skill_setup":
       return await handleGetSkillSetup(itemSkillContext, args?.main_only !== false);

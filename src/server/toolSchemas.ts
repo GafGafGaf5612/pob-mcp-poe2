@@ -796,14 +796,18 @@ export function getLuaToolSchemas(): ToolSchema[] {
         properties: {
           flask_number: {
             type: "number",
-            description: "Flask slot number (1-5)",
+            description: "Flask slot number (1-2 in PoE2). Omit when using slot_name.",
+          },
+          slot_name: {
+            type: "string",
+            description: "PoE2 slot name: 'Flask 1-2' or 'Charm 1-3'. When set, flask_number is ignored.",
           },
           active: {
             type: "boolean",
             description: "true to activate, false to deactivate",
           },
         },
-        required: ["flask_number", "active"],
+        required: ["active"],
       },
     },
     {

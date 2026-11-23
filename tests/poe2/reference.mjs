@@ -56,6 +56,11 @@ try {
   const tree = await client.getTree();
   const items = await client.getItems();
   const skills = await client.getSkills();
+  const populated = items.filter((item) => Number(item.id) > 0);
+  assert.ok(
+    populated.length >= expected.source.equipment,
+    `expected at least ${expected.source.equipment} equipped items, got ${populated.length}`,
+  );
   const stats = await client.getStats(statsFields);
 
   assert.equal(info.className, "Mercenary");
@@ -81,6 +86,14 @@ try {
   const defaults = await client.getStats();
   assert.ok("Spirit" in defaults, "default getStats must include Spirit");
   assert.ok("DeflectChance" in defaults, "default getStats must include DeflectChance");
+
+  await client.setFlaskActive(1, true);
+  await client.setFlaskActive(1, false);
+  const charm = populated.find((item) => String(item.slot ?? "").startsWith("Charm"));
+  if (charm?.slot) {
+    await client.setFlaskActive(0, true, String(charm.slot));
+    await client.setFlaskActive(0, false, String(charm.slot));
+  }
 
   const restored = await client.setTree({
     ...tree,

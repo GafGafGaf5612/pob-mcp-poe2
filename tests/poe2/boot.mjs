@@ -46,8 +46,17 @@ try {
 
   const bowPath = resolve("builds/2026-11-23_poe2-port/trade2_item_text.txt");
   if (!existsSync(bowPath)) throw new Error(`missing ${bowPath}`);
+  const bowText = readFileSync(bowPath, "utf8");
   await client.setLevel(90);
-  await client.addItem(readFileSync(bowPath, "utf8"), "Weapon 1");
+  await client.addItem(bowText, "Weapon 1");
+  const items = await client.getItems();
+  if (!items.some((item) => item.slot === "Weapon 1")) {
+    throw new Error(`expected the bow in Weapon 1: ${JSON.stringify(items.map((i) => i.slot))}`);
+  }
+  const parsed = await client.parseItem(bowText);
+  if (parsed.unparsed?.length) {
+    throw new Error(`trade2 bow has unparsed lines: ${JSON.stringify(parsed.unparsed)}`);
+  }
   const group = await client.createSocketGroup({ label: "Probe" });
   await client.addGem({ groupIndex: group.index, gemName: "Lightning Arrow", level: 20 });
   await client.addGem({ groupIndex: group.index, gemName: "Rapid Attacks I", level: 1 });
