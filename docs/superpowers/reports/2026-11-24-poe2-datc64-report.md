@@ -12,7 +12,7 @@ The 13 snapshotted client tables now decode to JSON:
 ```
 node scripts/generate-client-schema.mjs --check   -> client schema: up to date (13 tables)
 node scripts/generate-client-json.mjs  --check    -> client json: up to date (13 tables)
-node tests/poe2/client.mjs                        -> 6 PASS lines
+node tests/poe2/client.mjs                        -> 7 PASS lines
 ```
 
 Committed product: `tools/data/poe2-client/json/<table>.json.gz` (13 files) and
@@ -137,4 +137,5 @@ added array anchors (`BaseItemTypes.Tags` resolves to the three real tag ids).
 
 Deferred minors: `--check` does not cross-verify manifest provenance or extra
 files; `loadTable` returns the shared cached array (do not mutate).
+
 
