@@ -43,7 +43,6 @@ export class ValidationService {
     this.validateAccuracy(stats, criticalIssues, warnings);
     this.validateImmunities(flaskAnalysis, warnings, recommendations);
     this.validateDefensiveLayers(stats, warnings, recommendations);
-    this.validateDamageScaling(build, recommendations);
 
     // Calculate overall score
     const overallScore = this.calculateScore(criticalIssues, warnings, recommendations);
@@ -105,13 +104,33 @@ export class ValidationService {
       const value = getResist(key);
       if (value == null) continue; // stat unavailable — skip rather than false-positive
 
-      if (key !== 'ChaosResist' && value < resistCap) {
-        criticalIssues.push(this.createResistIssue(name, value, resistCap));
+      // PoB2 exports the deficit to the raised cap; use it when present.
+      const exportedMissing = getResist(`Missing${name}Resist`);
+      const missing = exportedMissing != null && exportedMissing > 0
+        ? exportedMissing
+        : Math.max(0, resistCap - value);
+
+      if (key !== 'ChaosResist' && missing > 0) {
+        criticalIssues.push(this.createResistIssue(name, value, value + missing));
       } else if (key === 'ChaosResist') {
         if (value < -30) {
           criticalIssues.push(this.createChaosResistWarning(value, 'critical'));
         } else if (value < 0) {
           warnings.push(this.createChaosResistWarning(value, 'warning'));
+        } else if (missing > 0) {
+          warnings.push({
+            severity: 'warning',
+            category: 'resistances',
+            title: 'Chaos Resistance Below Cap',
+            description: `Chaos resistance is ${value}% (${missing}% below the cap).`,
+            currentValue: value,
+            recommendedValue: value + missing,
+            suggestions: [
+              'Add chaos resistance on gear or rune sockets',
+              'Consider chaos resistance notables on the tree',
+            ],
+            location: 'Gear',
+          });
         }
       }
     }
@@ -126,8 +145,8 @@ export class ValidationService {
       currentValue: current,
       recommendedValue: cap,
       suggestions: [
-        `Craft +${cap - current}% ${name} Resistance on gear with open suffix`,
-        `Use a ${name.toLowerCase()} resistance flask temporarily`,
+        `Add +${Math.max(0, cap - current).toFixed(1)}% ${name} resistance on gear or rune sockets`,
+        `Use ${name.toLowerCase()} resistance charms or flasks if available`,
         `Allocate resistance nodes on the passive tree`,
         `Upgrade jewelry pieces - rings and amulets can have high resistance rolls`,
       ],
@@ -147,9 +166,8 @@ export class ValidationService {
       currentValue: value,
       recommendedValue: isCritical ? 20 : 0,
       suggestions: [
-        `Craft chaos resistance on gear (rings, amulet, belt have suffix slots)`,
-        `Use an Amethyst Flask for +35% temporary chaos resistance`,
-        `Consider taking chaos resistance notables on the tree`,
+        `Add chaos resistance on gear or rune sockets`,
+        `Consider chaos resistance notables on the tree`,
         ...(isCritical ? [`Prioritize this — at ${value}% you take ${Math.round((1 + Math.abs(value) / 100) * 100)}% of chaos damage`] : []),
       ],
       location: 'Gear',
@@ -173,6 +191,35 @@ export class ValidationService {
     const isESBuild = es > life;
     const effectiveHP = isESBuild ? es : life;
 
+    const spirit = statValue(stats, 'Spirit');
+    const spiritUnreserved = statValue(stats, 'SpiritUnreserved');
+    if (spiritUnreserved != null && spiritUnreserved < 0) {
+      criticalIssues.push({
+        severity: 'critical',
+        category: 'defenses',
+        title: 'Spirit Over-Reserved',
+        description: `Spirit is ${spirit ?? 'unknown'}, with ${spiritUnreserved} unreserved. At least one reservation cannot be paid.`,
+        currentValue: spiritUnreserved,
+        recommendedValue: 0,
+        suggestions: [
+          'Disable or replace the most expensive Spirit reservation',
+          'Add Spirit on gear or the passive tree',
+        ],
+        location: 'Skills & Gear',
+      });
+    } else if (spiritUnreserved === 0) {
+      warnings.push({
+        severity: 'warning',
+        category: 'defenses',
+        title: 'Spirit Fully Reserved',
+        description: 'Spirit is fully reserved; there is no room for another reservation.',
+        currentValue: 0,
+        recommendedValue: 10,
+        suggestions: ['Leave a small Spirit buffer before adding another reservation'],
+        location: 'Skills & Gear',
+      });
+    }
+
     // Expected HP by level (rough guidelines)
     let expectedHP = 3000; // Base expectation
     if (level >= 80) expectedHP = 4500;
@@ -192,16 +239,14 @@ export class ValidationService {
         recommendedValue: expectedHP,
         suggestions: isESBuild
           ? [
-              `Increase %ES on gear (chest, shield)`,
+              `Increase %ES on gear (chest, focus)`,
               `Allocate more ES nodes on the passive tree`,
-              `Consider using a Discipline aura`,
-              `Upgrade your chest piece to a higher base ES armor`,
+              `Upgrade your chest piece to a higher base ES armour`,
             ]
           : [
               `Look for nearby life nodes on the passive tree`,
               `Add +maximum life to jewelry (rings, amulets, belt)`,
               `Increase %maximum life from gear and tree`,
-              `Consider the Scion life wheel if nearby (+24% life)`,
             ],
         location: isESBuild ? 'Gear & Tree' : 'Gear & Tree',
       });
@@ -252,10 +297,9 @@ export class ValidationService {
         currentValue: manaUnreserved,
         recommendedValue: 100,
         suggestions: [
-          'Reduce aura reservation',
-          'Add Enlighten Support to aura links',
-          'Use -mana cost crafts on rings/amulet',
-          'Consider Elreon -mana cost crafted jewelry',
+          'Reduce Spirit or mana reservation',
+          'Reduce skill mana cost with support gems or gear',
+          'Increase the mana pool or regeneration',
         ],
         location: 'Gear & Skills',
       });
@@ -286,8 +330,7 @@ export class ValidationService {
         currentValue: manaRegen,
         recommendedValue: 100,
         suggestions: [
-          'Enable Clarity aura',
-          'Allocate mana regeneration nodes',
+          'Take mana regeneration nodes',
           'Add mana regeneration to gear',
           'Consider a mana flask for long fights',
         ],
@@ -366,9 +409,8 @@ export class ValidationService {
         title: 'No Bleed Immunity',
         description: 'You have no way to remove bleeding. This is dangerous as bleeds can kill you rapidly while moving.',
         suggestions: [
-          `Add a "of Staunching" suffix to your life flask`,
-          `Use a flask with "Grants Immunity to Bleeding"`,
-          `Corrupted Blood immunity can come from jewel corruptions`,
+          `Add a bleed-removal suffix to a charm or flask`,
+          `Check gear for bleed immunity`,
         ],
         location: 'Flasks',
       });
@@ -381,9 +423,7 @@ export class ValidationService {
         title: 'No Freeze Immunity',
         description: 'You have no freeze immunity. Getting frozen leaves you unable to act and is often fatal.',
         suggestions: [
-          `Add a "of Heat" suffix to a utility flask`,
-          `Use an Aquamarine Flask for freeze immunity`,
-          `Consider the Brine King pantheon upgrade`,
+          `Add a freeze-removal suffix to a charm or flask`,
           `Some items grant freeze immunity (e.g., unique boots)`,
         ],
         location: 'Flasks',
@@ -420,11 +460,10 @@ export class ValidationService {
     const getS = (key: string): number => statValue(stats, key) ?? 0;
 
     const evasion = getS('Evasion');
-    const spellSuppression = getS('SpellSuppressionChance');
-    const dodge = getS('DodgeChance') || getS('AttackDodgeChance');
-    const block = getS('BlockChance');
+    const evadeChance = getS('EvadeChance') || getS('AverageEvadeChance');
+    const deflectChance = getS('DeflectChance');
+    const block = getS('EffectiveBlockChance') || getS('BlockChance');
     const armour = getS('Armour');
-    const pdr = getS('PhysicalDamageReduction');
     const enduranceCharges = getS('EnduranceChargesMax');
     const lifeRegen = getS('LifeRegen');
     const life = getS('Life') || 1;
@@ -432,8 +471,9 @@ export class ValidationService {
     const esRecharge = getS('ESRecharge');
     const lifeLeech = getS('LifeLeechGainRate');
 
-    const hasAvoidance = spellSuppression >= 50 || evasion >= 10000 || dodge >= 20 || block >= 20;
-    const hasMitigation = armour >= 10000 || pdr >= 20 || enduranceCharges >= 2;
+    const hasAvoidance =
+      evadeChance >= 30 || deflectChance >= 15 || block >= 30 || evasion >= 10000;
+    const hasMitigation = armour >= 10000 || enduranceCharges >= 2;
     const hasRecovery = lifeRegenPct >= 1 || esRecharge >= 200 || lifeLeech > 0;
 
     const layerCount = [hasAvoidance, hasMitigation, hasRecovery].filter(Boolean).length;
@@ -452,8 +492,8 @@ export class ValidationService {
           ].filter(Boolean).join(', ') || 'none'}. ` +
           'A build relying on a single layer will die when that layer is bypassed.',
         suggestions: [
-          !hasAvoidance ? 'Avoidance: evasion (Grace aura), spell suppression (chance caps at 100%; each suppressed hit is reduced by 40%), dodge (Acrobatics), or block (shield)' : 'Avoidance: ✓ active',
-          !hasMitigation ? 'Mitigation: armour (Determination aura), endurance charges, or high PDR' : 'Mitigation: ✓ active',
+          !hasAvoidance ? 'Avoidance: evasion, deflection, or block on gear and tree' : 'Avoidance: ✓ active',
+          !hasMitigation ? 'Mitigation: armour, endurance charges, or block' : 'Mitigation: ✓ active',
           !hasRecovery ? 'Recovery: life regen nodes, life leech, or gain-on-hit' : 'Recovery: ✓ active',
         ].filter((s) => !s.endsWith('✓ active')),
         location: 'Gear & Tree',
@@ -471,8 +511,8 @@ export class ValidationService {
           ].filter(Boolean).join(' + ')}. ` +
           'Adding the third layer would make the build significantly more resilient.',
         suggestions: [
-          !hasAvoidance ? 'Missing avoidance: consider evasion, spell suppression, dodge, or block' : '',
-          !hasMitigation ? 'Missing mitigation: consider armour, endurance charges, or PDR' : '',
+          !hasAvoidance ? 'Missing avoidance: consider evasion, deflection, or block' : '',
+          !hasMitigation ? 'Missing mitigation: consider armour, endurance charges, or block' : '',
           !hasRecovery ? 'Missing recovery: consider life regen, leech, or gain-on-hit' : '',
         ].filter(Boolean),
         location: 'Gear & Tree',
@@ -484,91 +524,6 @@ export class ValidationService {
    * Check damage scaling quality (for informational purposes).
    * Flags builds that likely rely only on "increased" modifiers with no "more" multipliers.
    */
-  private validateDamageScaling(
-    build: PoBBuild,
-    recommendations: ValidationIssue[]
-  ): void {
-    if (!build.Skills?.SkillSet) return;
-
-    const skillSets = Array.isArray(build.Skills.SkillSet)
-      ? build.Skills.SkillSet
-      : [build.Skills.SkillSet];
-
-    // Check first skill set for main skill support gems
-    for (const skillSet of skillSets) {
-      const skillArray = Array.isArray(skillSet.Skill)
-        ? skillSet.Skill
-        : skillSet.Skill ? [skillSet.Skill] : [];
-
-      if (skillArray.length === 0) continue;
-
-      // Look at the first (assumed main) skill
-      const mainSkill = skillArray[0];
-      const gems = Array.isArray(mainSkill.Gem) ? mainSkill.Gem : mainSkill.Gem ? [mainSkill.Gem] : [];
-      const supportNames = gems
-        .filter((g) => (g.nameSpec ?? g.name)?.toLowerCase().includes('support'))
-        .map((g) => (g.nameSpec ?? g.name ?? '').toLowerCase());
-
-      if (supportNames.length < 2) continue; // Not enough gems to evaluate
-
-      const moreMultiplierGems = new Set([
-        'controlled destruction', 'elemental focus', 'multistrike', 'spell echo',
-        'swift affliction', 'efficacy', 'minion damage', 'concentrated effect',
-        'brutality', 'deadly ailments', 'vile toxins', 'cruelty', 'void manipulation',
-        'impale', 'melee physical damage', 'close combat',
-      ]);
-      const hasPenetration = supportNames.some((n: string) =>
-        n.includes('penetration') || n.includes('combustion')
-      );
-      const moreMultiplierCount = supportNames.filter((n: string) =>
-        [...moreMultiplierGems].some((k) => n.includes(k))
-      ).length;
-
-      if (moreMultiplierCount === 0 && supportNames.length >= 3) {
-        recommendations.push({
-          severity: 'info',
-          category: 'defenses', // reusing category for now
-          title: 'No "More" Multiplier Supports Detected',
-          description:
-            'Main skill appears to use only "increased" damage supports. ' +
-            '"More" multipliers (Controlled Destruction, Elemental Focus, Multistrike, etc.) ' +
-            'are multiplicative and are the primary way to scale DPS in PoE.',
-          suggestions: [
-            'Replace an "increased" support with a "more" multiplier',
-            'Spell builds: Controlled Destruction, Elemental Focus, Spell Echo',
-            'Attack builds: Multistrike, Brutality, Impale, Close Combat',
-            'DoT builds: Efficacy, Swift Affliction, Deadly Ailments',
-            'Minion builds: Minion Damage, Feeding Frenzy',
-          ],
-          location: 'Skills',
-        });
-      }
-
-      if (!hasPenetration && supportNames.length >= 4) {
-        const isElemental = supportNames.some((n: string) =>
-          n.includes('fire') || n.includes('cold') || n.includes('lightning') || n.includes('elemental')
-        );
-        if (isElemental) {
-          recommendations.push({
-            severity: 'info',
-            category: 'defenses',
-            title: 'No Penetration Support on Elemental Skill',
-            description:
-              'Endgame bosses have 40% elemental resistance. A penetration support can add ~25–35% effective DPS vs these targets.',
-            suggestions: [
-              'Add Fire/Cold/Lightning Penetration Support to main skill',
-              'Combustion Support reduces enemy fire resistance on ignite',
-              'Exceptional versions provide even more penetration',
-            ],
-            location: 'Skills',
-          });
-        }
-      }
-
-      return; // Only check first skill group
-    }
-  }
-
   private calculateScore(
     criticalIssues: ValidationIssue[],
     warnings: ValidationIssue[],

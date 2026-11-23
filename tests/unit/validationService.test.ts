@@ -168,7 +168,7 @@ describe('ValidationService', () => {
             { stat: 'FireResist', value: '75' },
             { stat: 'ColdResist', value: '75' },
             { stat: 'LightningResist', value: '75' },
-            { stat: 'ChaosResist', value: '20' },
+            { stat: 'ChaosResist', value: '75' },
             { stat: 'Life', value: '6000' },
           ],
         },
