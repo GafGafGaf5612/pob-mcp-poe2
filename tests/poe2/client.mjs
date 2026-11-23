@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { openClient } from "../../tools/poe2/client/bundle.mjs";
@@ -15,3 +16,11 @@ assert.equal(
   "4773e9295ef988a709bcbd1b8274b9e90d1d23d01a9fa0f437cb2c2494860be7",
 );
 console.log(`PASS client: ${index.fileCount} files, ${index.bundleFiles.length} bundles, baseitemtypes ${data.length} bytes`);
+
+const cli = resolve("tools/poe2/client/bundle_reader.mjs");
+const found = spawnSync(process.execPath, [cli, "find", "baseitemtypes.datc64", "--client", gameRoot], {
+  encoding: "utf8",
+});
+assert.equal(found.status, 0, found.stderr);
+assert.match(found.stdout, /data\/balance\/baseitemtypes\.datc64/);
+console.log("PASS client CLI: find baseitemtypes.datc64");
