@@ -59,6 +59,10 @@ PASS points: common=117/123, weaponSets=24/24 of 24, asc=8/8, secondary=0/8
 - `optimize_tree` and `suggest_optimal_nodes` cap requested points to the spare budget and
   print the used/budget line. A synthetic 123-common/8-ascendancy test is green; a 124th
   common point or a 9th ascendancy point is flagged (`tests/unit/poe2/pointsBudget.poe2.test.ts`).
+- `TreeService.calculatePassivePoints` no longer applies the PoE1 `level - 1 + 22` formula to
+  a `0_*` spec: it subtracts the smaller weapon-set count and reports the 123 base budget, so
+  `compare_trees`/analysis point totals agree with `get_tree`
+  (`tests/unit/poe2/treeService.poe2.test.ts`).
 
 Every suggestion carries a measured `DPS: before → after` and `EHP: before → after` from
 the engine (`calcWith`), plus path cost. On the reference (no usable weapon) the measured
@@ -124,8 +128,9 @@ Skipped by the parity harness (8): `search_trade_items`, `get_item_price`,
 `compare_trade_items`, `find_resistance_gear`, `lua_import_pobb` (network/session),
 `lua_start`, `lua_stop` (boot gate) and `lua_import_code` (no valid code fixture).
 The trade2 gate exercises live search/fetch/import/economy and a runed lot; the boot gate
-exercises Lua start/stop. These are not reported as `ok` because parity deliberately does
-not print or use the user session.
+exercises Lua start/stop. `get_item_price`, `compare_trade_items` and `find_resistance_gear`
+share the same trade2 search path but are not independently exercised here. These are not
+reported as `ok` because parity deliberately does not print or use the user session.
 
 ## 7. Verification
 
