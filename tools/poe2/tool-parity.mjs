@@ -42,7 +42,7 @@ const args = {
   analyze_skill_links: { build_name: "reference.xml" },
   batch_modify: { changes: [{ type: "set_level", level: 93 }] },
   calculate_trading_profit: { league: "Forbidden Rites", currency_chain: ["divine", "chaos", "divine"] },
-  check_boss_readiness: { boss: "Pinnacle" },
+  check_boss_readiness: { boss: "Jamanra, the Abomination" },
   classify_item_affixes: { mod_lines: ["+10 to maximum Life"] },
   compare_builds: { build1: "reference.xml", build2: "reference.xml" },
   compare_gem_setups: {

@@ -1,6 +1,5 @@
 import type { PoBLuaApiClient } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
-import { notSupported } from "../utils/notSupported.js";
 
 interface BossReadinessContext {
   getLuaClient: () => PoBLuaApiClient | null;
@@ -80,11 +79,50 @@ const BOSS_ALIASES: Record<string, string> = {
 export async function handleCheckBossReadiness(context: BossReadinessContext, boss: string) {
   return wrapHandler('check boss readiness', async () => {
   if ((process.env.POB_GAME ?? "poe2") === "poe2") {
-    return notSupported(
-      "check_boss_readiness",
-      "its thresholds are PoE1 bosses (Shaper, Sirus, Maven); PoE2 pinnacle-boss HP and damage requirements are not in this server",
-    );
+    const { findPoe2Boss, listPoe2Bosses } = await import("../services/poe2BossData.js");
+    const data = await findPoe2Boss(boss);
+    if (!data) {
+      const known = (await listPoe2Bosses(10)).map(
+        (entry) => `${entry.name} (${entry.areaId}, level ${entry.areaLevel})`,
+      );
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: `Boss "${boss}" is not in the client boss tables.\nKnown bosses (by derived HP):\n  ${known.join("\n  ")}`,
+          },
+        ],
+      };
+    }
+
+    await context.ensureLuaClient();
+    const luaClient = context.getLuaClient();
+    if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');
+
+    const stats = await luaClient.getStats([
+      'CombinedDPS', 'TotalDPS', 'MinionTotalDPS', 'TotalEHP', 'Life',
+    ]);
+    const dps = Number(stats.CombinedDPS || stats.TotalDPS || stats.MinionTotalDPS || 0);
+    const ehp = Number(stats.TotalEHP ?? 0);
+    const ttk = dps > 0 ? data.hp / dps : Number.POSITIVE_INFINITY;
+    const hits = data.damage > 0 ? ehp / data.damage : Number.POSITIVE_INFINITY;
+
+    const lines = [
+      `=== Boss Readiness: ${data.name} ===`,
+      `Area: ${data.areaId} (${data.areaName}), level ${data.areaLevel}`,
+      `HP: ${data.hp.toLocaleString('en-US')} = base ${data.baseLife.toLocaleString('en-US')} x ${data.lifeMultiplier}% (client MonsterVarieties x DefaultMonsterStats)`,
+      `Base damage model: ${data.damage.toLocaleString('en-US', { maximumFractionDigits: 2 })} = ${data.baseDamage.toFixed(2)} x ${data.damageMultiplier}%`,
+      '',
+      `Build DPS: ${dps.toLocaleString('en-US')}`,
+      `Time to kill: ${Number.isFinite(ttk) ? `${ttk.toFixed(2)} s` : 'no DPS'}`,
+      `Build EHP: ${ehp.toLocaleString('en-US')} (base-model hits: ${Number.isFinite(hits) ? hits.toFixed(1) : 'n/a'})`,
+      '',
+      `Verdict: ${Number.isFinite(ttk) && ttk <= 60 ? 'DPS target met (<=60 s)' : 'DPS below the 60 s target'}`,
+      'Not modelled: boss skill damage, monster resistances, area/map modifiers, pinnacle scaling.',
+    ];
+    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
   }
+
   await context.ensureLuaClient();
   const luaClient = context.getLuaClient();
   if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');

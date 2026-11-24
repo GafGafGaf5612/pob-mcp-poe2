@@ -2019,13 +2019,13 @@ export function getBuildGoalsToolSchemas(): ToolSchema[] {
     },
     {
       name: "check_boss_readiness",
-      description: "Check if the loaded build meets the recommended thresholds for a specific endgame boss (Shaper, Elder, Sirus, Maven, Uber Elder, Eater of Worlds, Searing Exarch)",
+      description: "PoE2: report a boss's derived HP and the loaded build's time to kill. Boss names come from the client boss tables (e.g. 'Jamanra, the Abomination', 'Count Geonor', 'Doryani, Royal Thaumaturge', 'Olroth, Origin of the Fall', 'The King in the Mists'); HP = DefaultMonsterStats(areaLevel).life x LifeMultiplier. Boss skill damage is not in the client tables and is reported as not modelled.",
       inputSchema: {
         type: "object",
         properties: {
           boss: {
             type: "string",
-            description: "Boss name: 'shaper', 'elder', 'sirus', 'maven', 'uber_elder', 'eater', 'exarch', or 'pinnacle' for generic endgame",
+            description: "PoE2 boss name from the client tables, e.g. 'Jamanra, the Abomination' or 'Count Geonor'",
           },
         },
         required: ["boss"],

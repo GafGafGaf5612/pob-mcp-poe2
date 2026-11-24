@@ -19,19 +19,19 @@
 
 ## Current state (2026-11-25)
 
-Parity: **92 ok / 12 notSupported / 9 skipped / 0 errors**
-(`builds/2026-11-23_poe2-port/logs/parity-classify.log`).
+Parity: **93 ok / 11 notSupported / 9 skipped / 0 errors**
+(`builds/2026-11-23_poe2-port/logs/plan5-start.log`).
 
 Remaining `notSupported`:
 
 | Tool | Tier | State |
 |---|---|---|
 | `classify_item_affixes` | B | **done**: explicit `ModItem.lua`, empty master list; `+160 to maximum Life` → `Prefix "Fecund" (IncreasedLife)`, ilvl 65 |
+| `check_boss_readiness` | D | **done**: client bosses; Jamanra 188,875 HP, TTK from build DPS; skill damage not modelled |
 | `list_craftable_mods` | B | bench crafts do not exist in PoE2; runes/essences not wired |
 | `suggest_crafting` | B | no PoE2 crafting/price source |
-| `generate_shopping_list` | B | budget currencies; `rates_poe2.json` now exists |
+| `generate_shopping_list` | B | per-slot prices are hard-coded PoE1 chaos tiers; a conversion would be invented |
 | `gem_upgrade_path` | B | PoE1 advice (20/21, Hillock); PoE2 gem rules need separate work |
-| `check_boss_readiness` | D | PoE1 bosses; client monster tables now exist |
 | `plan_leveling` | D | PoE1 acts; `QuestRewards.lua` + `WorldAreas` now available |
 | `create_budget_build` | D | PoE1 budget advice |
 | cluster jewels ×3 | C | PoE2 has no cluster jewels |
@@ -59,7 +59,12 @@ Read `tools/data/rates_poe2.json` (chaos base) and normalise every price to chao
 
 **Files:** `src/handlers/bossReadinessHandlers.ts`, `src/services/poe2BossData.ts`, `tests/poe2/boss.mjs`.
 
-Look up the boss in `WorldAreas`/`MonsterVarieties`, compute base life from `DefaultMonsterStats(areaLevel) × LifeMultiplier`, and compare with the build's DPS/EHP from the loaded build. Any scaling rule that is not in the data is reported as "not verified", not guessed. Tests pin The Bodach (Design, row 2490).
+Look up the boss in `WorldAreas`/`MonsterVarieties`, compute base life from `DefaultMonsterStats(areaLevel) × LifeMultiplier`, and compare with the build's DPS/EHP from the loaded build. Any scaling rule that is not in the data is reported as "not verified", not guessed.
+
+- [x] `src/services/poe2BossData.ts` builds the boss index and derives HP/damage.
+- [x] Handler reports HP, TTK (60 s policy), EHP and the base damage model; boss skill damage, resistances and pinnacle scaling are labelled "not modelled".
+- [x] Test: Jamanra 188,875 HP (31,065 × 608%), TTK 1.89 s at 100k DPS; unknown boss lists the top 10 by HP.
+- [x] Parity 93 ok.
 
 ### Task 4: `plan_leveling` from `QuestRewards.lua` and `WorldAreas`
 
