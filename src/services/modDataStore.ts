@@ -252,7 +252,13 @@ function loadFile(fileName: string, source: ModEntry["source"]): ModEntry[] {
 
 export const loadExplicitMods = (): ModEntry[] => loadFile("ModExplicit.lua", "explicit");
 
-export const loadMasterMods = (): ModEntry[] => loadFile("ModMaster.lua", "master");
+export const loadMasterMods = (): ModEntry[] => {
+  // PoE2 has no bench crafts and ships no Data/ModMaster.lua. Explicit mods are
+  // enough to classify affixes; returning an empty master list keeps the shared
+  // matcher usable instead of throwing on the missing file.
+  if (resolveConfiguredPoBLayout().game === "poe2") return [];
+  return loadFile("ModMaster.lua", "master");
+};
 
 let combined: { explicit: ModEntry[]; master: ModEntry[]; all: ModEntry[] } | null = null;
 

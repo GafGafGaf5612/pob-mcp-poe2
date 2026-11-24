@@ -20,12 +20,6 @@ const affixType = (value: string | undefined): AffixSlot | undefined =>
 const tierRange = (statLines: string[]): string => statLines.join(" / ");
 
 export async function handleClassifyItemAffixes(args: { mod_lines: string[] }) {
-  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
-    return notSupported(
-      "classify_item_affixes",
-      "PoB2 0.23.1 ships no Data/ModMaster.lua, which the ported affix query reads; PoE2 ModItem/Essence tables are not wired",
-    );
-  }
   return wrapHandler("classify item affixes", async () => {
     const lines = args.mod_lines ?? [];
     if (!lines.length) throw new Error("mod_lines was empty. Pass the item's explicit mod lines, one per entry.");

@@ -1,10 +1,19 @@
 # Path of Building MCP Server
 
+> **This fork targets Path of Exile 2** (client **0.5.5h**, PoB2 **0.23.1**). It is the PoE2 port of the upstream server: the same 113 MCP tools, PoE2 data from PoB2 and the installed client, no PoE1 tree/item assumptions.
+>
+> - Current parity: **92 ok / 12 notSupported / 9 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
+> - Data: `tree05.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
+> - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`).
+> - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.
+>
+> Setup: `POB_GAME=poe2`, `POB2_ROOT` pointing at the PoB2 install, `POB_DIRECTORY` at this repo's `builds/`.
+
 An MCP (Model Context Protocol) server that enables Claude to analyze, modify, and optimize Path of Building builds using PoB's actual calculation engine.
 
 Uses an **unmodified [PathOfBuildingCommunity](https://github.com/PathOfBuildingCommunity/PathOfBuilding) source tree** with a compatible LuaJIT interpreter. The server ships its own stdio adapter that loads PoB's `HeadlessWrapper.lua` as a library and drives the calculation engine. It can also locate the engine and Lua modules from a supported macOS PoB installation. Some PoB revisions require a patched interpreter; see [Lua bridge setup](#setting-up-the-lua-bridge).
 
-> **PoE 3.29 compatibility:** This release targets Path of Building data and builds for the 3.29 league. Use a current PoB checkout for the matching tree, skills, and item data. Trade calls should always use `get_leagues` instead of hard-coding a challenge-league name.
+> **PoE2 0.5.5h compatibility:** This fork targets Path of Building PoE2 data and builds for the 0.5.5h league. Use a current PoB2 install for the matching tree, skills, and item data. Trade calls should always use `get_leagues` instead of hard-coding a challenge-league name.
 
 ---
 
