@@ -260,9 +260,8 @@ export class TradeApiClient {
     const retryAfterHeader = response.headers.get('Retry-After');
 
     if (limitHeader && stateHeader) {
-      // Parse format: "limit:max:period"
-      const [, maxRequests] = limitHeader.split(':').map(Number);
-      // Parse format: "current:max:period"
+      // Header format is max:period:penalty; state is current:period:penalty.
+      const [maxRequests] = limitHeader.split(':').map(Number);
       const [current] = stateHeader.split(':').map(Number);
 
       this.rateLimitInfo = {
