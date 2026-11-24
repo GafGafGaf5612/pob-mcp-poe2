@@ -52,6 +52,41 @@ every source and output file, including the skipped `Special/` files.
   programmatic: they read `data.itemMods.Exclusive`, `data.gems` and
   `treeData`. They are not dumped; the manifest records their source hashes.
 
+## Derived tables
+
+| File | Source | Count | Bytes |
+|---|---|---|---:|
+| `tree05.json` | `TreeData/0_5/tree.lua` via `src/data/tree05.generated.ts` | 4,912 nodes, 18 sockets | 2,139,932 |
+| `gems_poe2.json` | `Data/Gems.lua` via `src/data/gems05.generated.ts` | 966 gems | 342,242 |
+| `monster_dmg_poe2.json` | `Data/Misc.lua` | 100 levels (damage + life) | 2,143 |
+| `poe2-derived.manifest.json` | — | sources + outputs | — |
+
+```bash
+node scripts/generate-poe2-derived.mjs
+node scripts/generate-poe2-derived.mjs --check
+```
+
+The 0.5 tree has **18** jewel sockets and **966** gems; the design doc's
+"31 socket / 967 gems" predates 0.5 and is stale.
+
+## Rates
+
+```bash
+node scripts/generate-poe2-rates.mjs
+```
+
+Writes a dated `rates_poe2.json` in **chaos units** (`chaos: 1`) from the PoE2
+poe.ninja feed. The feed quotes everything in divine; the generator converts
+`chaosPerUnit(x) = unitsPerPrimary(chaos) / unitsPerPrimary(x)`. League comes
+from `POE2_LEAGUE` (default `Forbidden Rites`). This file is a live snapshot and
+is **not** part of `--check` or the offline gate.
+
+## Campaign route
+
+`campaign_route_poe2.json` is **not generated**: PoB2 has no campaign route
+data, and inventing one would violate the no-assumptions rule. The PoE1 route
+file stays PoE1-only.
+
 ## Determinism and check
 
 `scripts/dump-poe2-data.lua` sorts every object key and marks arrays explicitly,

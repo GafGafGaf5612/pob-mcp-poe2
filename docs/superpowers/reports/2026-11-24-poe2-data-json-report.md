@@ -95,3 +95,30 @@ removed on exit. Deferred: compact one-line JSON is not diff-friendly.
 `npm run test:poe2` runs `generate-poe2-data.mjs --check` and
 `node tests/poe2/data-json.mjs` before parity. Evidence:
 `builds/2026-11-23_poe2-port/logs/plan8-final.log`.
+
+## 8. Remaining §4.3 data
+
+`scripts/generate-poe2-derived.mjs` writes the rest of the spec list:
+
+| File | Source | Count | Bytes |
+|---|---|---|---:|
+| `tree05.json` | `TreeData/0_5/tree.lua` via `src/data/tree05.generated.ts` | 4,912 nodes, 18 sockets | 2,139,932 |
+| `gems_poe2.json` | `Data/Gems.lua` via `src/data/gems05.generated.ts` | 966 gems | 342,242 |
+| `monster_dmg_poe2.json` | `Data/Misc.lua` | 100 levels (damage + life) | 2,143 |
+
+`--check` compares bytes (CRLF-tolerant) and the source hashes; the manifest
+records the PoB2 version and the five inputs (two committed snapshots, three
+PoB2 files).
+
+`scripts/generate-poe2-rates.mjs` writes a dated `rates_poe2.json` in chaos
+units (`chaos: 1`) from the PoE2 poe.ninja feed: for `Forbidden Rites`,
+1 divine = 15.1745 chaos, 48 currencies. The feed quotes in divine, so
+`chaosPerUnit(x) = unitsPerPrimary(chaos) / unitsPerPrimary(x)`; the reverse
+would invert every price. It is not part of `--check` (live data).
+
+Two spec numbers are stale for 0.5: the tree has **18** jewel sockets, not 31,
+and **966** gems, not 967. The files record the measured values.
+
+`campaign_route_poe2.json` is not generated: PoB2 has no campaign route, and a
+hand-written route would be an assumption. The report leaves it open rather
+than inventing one.
