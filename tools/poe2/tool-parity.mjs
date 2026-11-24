@@ -154,7 +154,7 @@ const args = {
 
 const NETWORK = new Set([
   "search_trade_items", "get_item_price", "compare_trade_items", "find_resistance_gear",
-  "find_weighted_trade_items", "generate_shopping_list", "lua_import_pobb",
+  "find_weighted_trade_items", "generate_shopping_list", "create_budget_build", "lua_import_pobb",
 ]);
 
 const SKIP = new Set([

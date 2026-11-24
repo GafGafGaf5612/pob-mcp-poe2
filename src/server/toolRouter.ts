@@ -532,11 +532,15 @@ export async function routeToolCall(
 
     case "create_budget_build":
       if (!args) throw new Error("Missing arguments");
-      const budgetBuildContext = deps.contextBuilder.buildAdvancedOptimizationContext();
+      const budgetBuildContext = {
+        ...deps.contextBuilder.buildAdvancedOptimizationContext(),
+        tradeClient: deps.tradeClient ?? undefined,
+      };
       return await handleCreateBudgetBuild(
         budgetBuildContext,
         args.build_name as string,
-        (args.budget_tier || 'league-start') as string
+        (args.budget_tier || 'league-start') as string,
+        args.league as string | undefined
       );
 
     // Phase 7: Build Validation

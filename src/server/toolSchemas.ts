@@ -1243,7 +1243,7 @@ export function getOptimizationToolSchemas(): ToolSchema[] {
     {
       name: "create_budget_build",
       truncatable: true,
-      description: "Create a league-start/budget-friendly version of a build",
+      description: "PoE2: price a budget version of the loaded build from real trade2 lots. Each gear slot gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; totals use the dated rates_poe2.json snapshot in Exalted/chaos/divine. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID. A missing league is resolved from trade2 and printed.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1254,6 +1254,10 @@ export function getOptimizationToolSchemas(): ToolSchema[] {
           budget_tier: {
             type: "string",
             description: "Budget tier: 'league-start', 'low', 'medium' (default: league-start)",
+          },
+          league: {
+            type: "string",
+            description: "Exact PoE2 league name from get_leagues (optional; resolved from trade2 when omitted)",
           },
         },
         required: ["build_name"],

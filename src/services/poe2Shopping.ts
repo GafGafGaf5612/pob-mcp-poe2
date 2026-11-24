@@ -47,6 +47,20 @@ const PRICEABLE_SLOTS = new Set([
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const TRADE_INTERVAL_MS = 1800;
 
+/**
+ * The league a tool without an explicit league should price against: the first
+ * non-Standard/Hardcore id from trade2, named in the answer. A caller that
+ * passes a league always wins.
+ */
+export async function resolvePoe2League(trade: TradeApiClient): Promise<string> {
+  const leagues = await trade.getLeagues();
+  const picked =
+    leagues.result.find((entry) => entry.id && !/standard|hardcore/i.test(entry.id)) ??
+    leagues.result[0];
+  if (!picked?.id) throw new Error("trade2 returned no leagues; pass the league explicitly");
+  return picked.id;
+}
+
 /** 1.8 s before every trade2 call: at most 3 requests in any 5 s window. */
 function pacedTrade(client: TradeApiClient): BandTrade {
   return {

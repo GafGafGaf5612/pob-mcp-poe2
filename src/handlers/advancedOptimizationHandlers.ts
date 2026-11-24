@@ -1,6 +1,7 @@
 import { toFiniteNumber, type PoBLuaApiClient } from "../pobLuaBridge.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import type { BuildService } from "../services/buildService.js";
+import type { TradeApiClient } from "../services/tradeClient.js";
 import { activeItemSlotsOf, itemTextMapOf } from "../utils/pobXml.js";
 import {
   analyzeEquippedItems,
@@ -16,13 +17,13 @@ import {
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
 import { loadBuildIfDifferent, readNamedBuild } from "../utils/namedBuild.js";
 import { activeSkillSet, asArray } from "../utils/xmlCollections.js";
-import { notSupported } from "../utils/notSupported.js";
 
 interface AdvancedOptimizationContext {
   buildService: BuildService;
   pobDirectory: string;
   getLuaClient: () => PoBLuaApiClient | null;
   ensureLuaClient: () => Promise<void>;
+  tradeClient?: TradeApiClient;
 }
 
 /**
@@ -281,15 +282,45 @@ export async function handleOptimizeSkillLinks(
 export async function handleCreateBudgetBuild(
   context: AdvancedOptimizationContext,
   buildName: string,
-  budgetTier: string = 'league-start'
+  budgetTier: string = 'league-start',
+  leagueArg?: string,
 ) {
-  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
-    return notSupported(
-      "create_budget_build",
-      "its budget is PoE1 Chaos/Tabula/6-link advice; PoE2 prices are Exalted and gems use support slots",
-    );
-  }
   try {
+    if ((process.env.POB_GAME ?? "poe2") === "poe2") {
+      if (!context.tradeClient) {
+        throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
+      }
+      const tierMap: Record<string, 'budget' | 'medium' | 'endgame'> = {
+        'league-start': 'budget',
+        low: 'budget',
+        budget: 'budget',
+        medium: 'medium',
+        endgame: 'endgame',
+        high: 'endgame',
+      };
+      const tier = tierMap[budgetTier] ?? 'budget';
+      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan, resolvePoe2League } = await import(
+        '../services/poe2Shopping.js'
+      );
+      const league = leagueArg || process.env.POE2_LEAGUE || (await resolvePoe2League(context.tradeClient));
+      const plan = await buildPoe2ShoppingPlan(
+        {
+          buildService: context.buildService,
+          tradeClient: context.tradeClient,
+          league,
+          tier,
+        },
+        buildName,
+      );
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: formatPoe2ShoppingPlan(plan, 'PoE2 budget build'),
+          },
+        ],
+      };
+    }
     // Map budget tier to internal level
     const budgetTierMap: Record<string, 'low' | 'medium' | 'high'> = {
       'league-start': 'low',
