@@ -99,7 +99,7 @@ export async function buildPoe2ShoppingPlan(
     league: string;
     tier: BandTier;
     maxSlots?: number;
-    /** Test hook: 0 removes the 4 s trade pacing. */
+    /** Test hook: 0 removes the 5 s trade pacing. */
     paceMs?: number;
   },
   buildName: string,

@@ -3,7 +3,7 @@
 Date: 2026-11-25
 Branch: `poe2-port-foundation`
 Gate: `npm run test:poe2` → `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
-Log: `builds/2026-11-23_poe2-port/logs/plan6-final-offline.log`
+Log: `builds/2026-11-23_poe2-port/logs/plan6-review-fixes.log`
 
 ## Scope
 
