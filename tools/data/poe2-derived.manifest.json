@@ -1,0 +1,26 @@
+{
+  "game": "poe2",
+  "pobVersion": "0.23.1",
+  "generatedAt": "2026-11-24T16:30:36.091Z",
+  "sources": {
+    "src/data/tree05.generated.ts": "26fd13883659faca05ae02538ce6dcc500d535fc25df3fd198a5deee4083ac2a",
+    "src/data/gems05.generated.ts": "ae8e0c5f1e6fc957b43f361bd37540d66cabb201e2f725d90c183719c56f48a0",
+    "TreeData/0_5/tree.lua": "20a3a60289ad8275860bfef2b9943f0144f7beaea3d38af603e7a473bda2e055",
+    "Data/Gems.lua": "1ccea00a77c66dded39ee6c5d477d705c0e2602348d752982d075ac56136ffe1",
+    "Data/Misc.lua": "84de8bf7081d1580146a4ed7f72b3aed32875e078ffd6da16f200c74a4e0ebe7"
+  },
+  "outputs": {
+    "tree05.json": {
+      "bytes": 2139932,
+      "sha256": "e1d54a7e1c3c9a044d644eb52b4ad98a29b9f353953619aa4126948b921d412c"
+    },
+    "gems_poe2.json": {
+      "bytes": 342242,
+      "sha256": "c7c1379fb400e387c1cde20e92a7ed333e806288be8495ae8c4d84b8417477de"
+    },
+    "monster_dmg_poe2.json": {
+      "bytes": 2143,
+      "sha256": "e7ac6b214a8ed99942bb2bc9e896c2400453d3dfc5e4388496a5517e8f5b491c"
+    }
+  }
+}

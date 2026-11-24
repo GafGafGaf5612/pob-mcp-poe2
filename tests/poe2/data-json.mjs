@@ -31,3 +31,26 @@ assert.deepEqual(rune.weapon.lines, ["Adds 7 to 11 Fire Damage", "Bonded: 30% in
 assert.ok(Object.keys(mods.ModItem).length > 1000);
 assert.ok(Object.keys(mods.ModRunes).length > 200);
 console.log("PASS data-json: mods");
+
+const tree = JSON.parse(readFileSync("tools/data/tree05.json", "utf8"));
+assert.equal(tree._meta.nodeCount, 4912);
+assert.equal(tree.sockets.length, 18);
+assert.equal(tree.nodes["64601"].name, "Hollow Palm Technique");
+
+const gems = JSON.parse(readFileSync("tools/data/gems_poe2.json", "utf8"));
+assert.equal(gems._meta.count, 966);
+assert.equal(Object.values(gems.gems).find((gem) => gem.name === "Lightning Arrow").tier, 1);
+
+const monster = JSON.parse(readFileSync("tools/data/monster_dmg_poe2.json", "utf8"));
+assert.equal(monster.damage.length, 100);
+assert.equal(monster.life[0], 15);
+assert.equal(monster.life[99], 56106);
+assert.ok(Math.abs(monster.damage[0] - 9.16) < 0.01);
+console.log("PASS data-json: derived tables");
+
+const rates = JSON.parse(readFileSync("tools/data/rates_poe2.json", "utf8"));
+assert.equal(rates.chaos, 1);
+assert.ok(rates.divine > 0);
+assert.equal(rates._meta.primary, "divine");
+assert.equal(rates._meta.secondary, "chaos");
+console.log("PASS data-json: rates");

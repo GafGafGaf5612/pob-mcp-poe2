@@ -24,7 +24,7 @@
     "test:poe2:boot": "node tests/poe2/boot.mjs",
     "test:poe2:reference": "node tests/poe2/reference.mjs",
     "test:poe2:trade2": "node tests/poe2/trade2.mjs",
-    "test:poe2": "node node_modules/typescript/bin/tsc && node scripts/generate-tree05.mjs --check && node scripts/generate-gems05.mjs --check && node scripts/generate-poe2-data.mjs --check && node tests/poe2/boot.mjs && node tests/poe2/reference.mjs && node tests/poe2/points.mjs && node tests/poe2/gems.mjs && node tests/poe2/trade2.mjs && node tests/poe2/client.mjs && node tests/poe2/monsters.mjs && node tests/poe2/points-check.mjs && node tests/poe2/data-json.mjs && node tests/poe2/parity.mjs",
+    "test:poe2": "node node_modules/typescript/bin/tsc && node scripts/generate-tree05.mjs --check && node scripts/generate-gems05.mjs --check && node scripts/generate-poe2-data.mjs --check && node scripts/generate-poe2-derived.mjs --check && node tests/poe2/boot.mjs && node tests/poe2/reference.mjs && node tests/poe2/points.mjs && node tests/poe2/gems.mjs && node tests/poe2/trade2.mjs && node tests/poe2/client.mjs && node tests/poe2/monsters.mjs && node tests/poe2/points-check.mjs && node tests/poe2/data-json.mjs && node tests/poe2/parity.mjs",
     "test:smoke": "node tests/smoke/bridge.mjs && node tests/smoke/mcp.mjs",
     "test:smoke:offline": "node tests/smoke/lua-client-race.mjs && node tests/smoke/persistence.mjs && node tests/smoke/state-truthfulness.mjs",
     "test:smoke:full": "node tests/smoke/mcp-full.mjs",
@@ -50,7 +50,10 @@
     "generate:client-json": "node scripts/generate-client-json.mjs",
     "generate:client-json:check": "node scripts/generate-client-json.mjs --check",
     "generate:poe2-data": "node scripts/generate-poe2-data.mjs",
-    "generate:poe2-data:check": "node scripts/generate-poe2-data.mjs --check"
+    "generate:poe2-data:check": "node scripts/generate-poe2-data.mjs --check",
+    "generate:poe2-derived": "node scripts/generate-poe2-derived.mjs",
+    "generate:poe2-derived:check": "node scripts/generate-poe2-derived.mjs --check",
+    "generate:poe2-rates": "node scripts/generate-poe2-rates.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
