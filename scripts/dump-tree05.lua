@@ -26,6 +26,8 @@ for id, node in pairs(tree.nodes or {}) do
     isMultipleChoice = node.isMultipleChoice == true,
     isMultipleChoiceOption = node.isMultipleChoiceOption == true,
     isOnlyImage = node.isOnlyImage == true,
+    isFreeAllocate = node.isFreeAllocate == true,
+    isGrantedPassive = node.isGrantedPassive == true,
     ascendancyName = node.ascendancyName,
     classesStart = node.classesStart,
     recipe = node.recipe,

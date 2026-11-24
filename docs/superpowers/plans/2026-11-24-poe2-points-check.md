@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- PoE2 only; the tool reads an XML and the committed tree snapshot, never the game install or PoB2 at runtime.
+- PoE2 only; the tool reads an XML and the tree snapshot compiled from the committed `src/data/tree05.generated.ts` (run `npm run build` first), never the game install or PoB2 at runtime.
 - Raw client indices are not renumbered; node ids are the tree ids from `TREE05`.
 - Quest points default to **24** for 0.5 (PoB2 `maxWeaponSets`); `--quest-points` and `--extra` override.
 - A build that violates a rule exits non-zero; `--json` still prints the full report.

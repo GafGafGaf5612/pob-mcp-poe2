@@ -82,6 +82,8 @@ try {
     "  isMultipleChoice?: boolean;",
     "  isMultipleChoiceOption?: boolean;",
     "  isOnlyImage?: boolean;",
+    "  isFreeAllocate?: boolean;",
+    "  isGrantedPassive?: boolean;",
     "  ascendancyName?: string;",
     "  classesStart?: string[];",
     "  recipe?: string[];",

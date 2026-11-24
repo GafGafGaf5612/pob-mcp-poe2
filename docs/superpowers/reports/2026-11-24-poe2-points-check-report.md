@@ -31,7 +31,7 @@ cross-check against PoB2 `get_tree`.
 | minimum level | 94 | — |
 
 Classification: 1 class start, 1 ascendancy start, 8 ascendancy, 1
-multiple-choice option, 141 normal, 6 sockets. The multiple-choice option and
+multiple-choice option, 141 points (6 of them jewel sockets). The multiple-choice option and
 both starts are excluded exactly as `CountAllocNodes` does.
 
 ## 3. Finding
@@ -60,12 +60,43 @@ the exit code.
 
 - Connectivity/orphan nodes are not checked (only membership in the tree).
 - The act-clamped level estimate is not modelled; `minimumLevel` uses the global
-  formula and assumes all 24 quest points.
-- Secondary ascendancy detection relies on the class's ascendancy list in the
-  tree snapshot; unmatched names warn and count as primary.
-- Sockets are reported, not budgeted.
+  formula (all 24 quest points assumed) and is clamped to at least 1.
+- PoE2 0.5 has no secondary ascendancies; `secondaryAscendClassId` is ignored
+  with a warning and all ascendancy nodes count as primary, as PoB2 does.
+- Sockets are part of `PointsUsed` (as in PoB2) and are also reported.
+- The CLI needs `npm run build` first: `build/data/tree05.generated.js` is
+  compiled from the committed `src/data/tree05.generated.ts`.
+- Only the loadout selected by `<Tree activeSpec>` is checked.
 
 ## 6. Gate
 
 `npm run test:poe2` now runs `node tests/poe2/points-check.mjs` before parity.
 Evidence: `builds/2026-11-23_poe2-port/logs/plan7-final.log`.
+
+## 7. Review fixes
+
+Independent review of `a9d0923..a625e1a` found 1 Critical and 5 Important
+defects, all fixed with tests:
+
+1. **Multi-spec files were checked against the first loadout.** `<Tree
+   activeSpec>` is now read and the checker validates that `<Spec>` (and its
+   `<WeaponSet1/2>` children). Test: two specs, `activeSpec="2"` -> 2 nodes.
+2. **Free nodes were counted.** `isFreeAllocate` was missing from the tree
+   snapshot; `scripts/dump-tree05.lua` now exports it, the snapshot is
+   regenerated, and free nodes are skipped. Test: Sanguimancy (8415) does not
+   change 141 points / 8 ascendancy.
+3. **Secondary ascendancy was misclassified.** PoE2 0.5 never builds
+   `secondaryAscendNameMap`; the attribute is now ignored with a warning and all
+   asc nodes count as primary. Test: `secondaryAscendClassId="3"` -> 8/0.
+4. **Docs said sockets are free; they are budgeted.** PoB2 counts sockets in
+   `PointsUsed`; docs/report corrected (`141 points, 6 sockets` is one number).
+5. **The CLI needed a build and did not say so.** The import now fails with
+   `tree snapshot not built; run: npm run build`; docs state the requirement.
+6. **Weapon-set strays changed the counts.** Sets are filtered to nodes present
+   in `<Spec>`; a stray id is one error and does not move `common`. Test: stray
+   in both sets -> common still 117, spare 6.
+
+Also: POSIX direct-run guard uses `pathToFileURL`; `minimumLevel` is clamped to
+1; `--json` prints a JSON error object (exit 2) for tool/parse errors; missing
+class ids are reported; the test now has a ceiling-pass case (level 100, 123
+common, 8 asc -> exit 0).
