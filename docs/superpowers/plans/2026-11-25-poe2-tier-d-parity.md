@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Finish the port roadmap: every Tier B tool works on PoE2 data, Tier D tools are implemented where the 0.5 client data supports them, Tier C stays explicit `notSupported`, and README/`.mcp.json` describe the PoE2 server.
+**Goal:** Finish the port roadmap where the data supports it: every Tier B tool works on PoE2 data or carries a reason that names the missing data, Tier D tools are implemented where the 0.5 client data supports them, Tier C stays explicit `notSupported`, and README/`.mcp.json` describe the PoE2 server.
 
 **Architecture:** Each tool keeps its upstream handler and gains a PoE2 data path; no PoE1 assumptions leak into PoE2 answers. Tier C tools return `notSupported` with a reason grounded in missing PoE2 data, never a guessed number.
 
@@ -33,7 +33,7 @@ Remaining `notSupported`:
 | `generate_shopping_list` | B | per-slot prices are hard-coded PoE1 chaos tiers; a conversion would be invented |
 | `gem_upgrade_path` | B | PoE1 advice (20/21, Hillock); PoE2 gem rules need separate work |
 | `plan_leveling` | D | **done**: 29 rewards in 8 chapters, 24 weapon-set points, client area levels; 17/29 PoB2 levels differ from the 0.5.5h client and both are shown |
-| `create_budget_build` | D | PoE1 budget advice |
+| `create_budget_build` | D | blocked: needs live per-slot lots and an Exalted/chaos budget model (trade-band slice), not renamed PoE1 chaos tiers |
 | cluster jewels ×3 | C | PoE2 has no cluster jewels |
 | `suggest_watchers_eye` | C | not in PoB2 data |
 | `find_arbitrage` | C | single rate per currency, no spread |
