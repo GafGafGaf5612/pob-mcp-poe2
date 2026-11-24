@@ -1,0 +1,154 @@
+-- Dump PoB2's PoE2 item data into deterministic JSON.
+--
+--   luajit dump-poe2-data.lua <bases|uniques|mods> <out.json> <pobRoot> <file...>
+--
+-- Keys are sorted, arrays are marked explicitly where an empty table would be
+-- ambiguous, so the output is byte-stable across runs (the generator --check
+-- compares bytes).
+local mode, outPath, root = arg[1], arg[2], arg[3]
+if not mode or not outPath or not root then
+  error("usage: dump-poe2-data.lua <bases|uniques|mods> <out.json> <pobRoot> <file...>")
+end
+local files = {}
+for i = 4, #arg do files[#files + 1] = arg[i] end
+if #files == 0 then error("no input files") end
+
+local ARRAY_MT = { __json = "array" }
+local OBJECT_MT = { __json = "object" }
+local function asArray(t) return setmetatable(t or {}, ARRAY_MT) end
+local function asObject(t) return setmetatable(t or {}, OBJECT_MT) end
+
+local function quote(value)
+  local out = value:gsub("\\", "\\\\"):gsub('"', '\\"')
+  out = out:gsub("%c", function(char)
+    if char == "\n" then return "\\n" end
+    if char == "\r" then return "\\r" end
+    if char == "\t" then return "\\t" end
+    return string.format("\\u%04x", char:byte())
+  end)
+  return '"' .. out .. '"'
+end
+
+local function isArray(value)
+  local count = 0
+  for key in pairs(value) do
+    if type(key) ~= "number" then return false end
+    count = count + 1
+  end
+  return count > 0 and #value == count
+end
+
+local encode
+encode = function(value)
+  local kind = type(value)
+  if value == nil then return "null" end
+  if kind == "boolean" then return value and "true" or "false" end
+  if kind == "number" then
+    if value ~= value or value == math.huge or value == -math.huge then return "null" end
+    return tostring(value)
+  end
+  if kind == "string" then return quote(value) end
+  if kind ~= "table" then error("cannot encode " .. kind) end
+
+  local mt = getmetatable(value)
+  local marker = mt and mt.__json
+  if marker == "object" or (marker == nil and not isArray(value)) then
+    local keys = {}
+    for key in pairs(value) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    local parts = {}
+    for _, key in ipairs(keys) do
+      parts[#parts + 1] = quote(tostring(key)) .. ":" .. encode(value[key])
+    end
+    return "{" .. table.concat(parts, ",") .. "}"
+  end
+
+  local parts = {}
+  for i = 1, #value do parts[i] = encode(value[i]) end
+  return "[" .. table.concat(parts, ",") .. "]"
+end
+
+local function basename(path)
+  return (path:match("([^/\\]+)%.lua$") or path)
+end
+
+local function dumpBases()
+  local itemBases = {}
+  for _, file in ipairs(files) do
+    local chunk = assert(loadfile(file))
+    chunk(itemBases)
+  end
+  local count = 0
+  for _, base in pairs(itemBases) do
+    count = count + 1
+    if base.tags then
+      local tags = {}
+      for tag, enabled in pairs(base.tags) do
+        if enabled then tags[#tags + 1] = tag end
+      end
+      table.sort(tags)
+      base.tags = asArray(tags)
+    end
+    if base.implicitModTypes then base.implicitModTypes = asArray(base.implicitModTypes) end
+    if base.req then base.req = asObject(base.req) end
+  end
+  return asObject(itemBases), "bases=" .. tostring(count)
+end
+
+local function dumpUniques()
+  local out = {}
+  local blocks = 0
+  for _, file in ipairs(files) do
+    local chunk = assert(loadfile(file))
+    local texts = chunk() or {}
+    out[basename(file) .. ".lua"] = asArray(texts)
+    blocks = blocks + #texts
+  end
+  return asObject(out), "uniques=" .. tostring(#files) .. "/" .. tostring(blocks)
+end
+
+local function dumpMods()
+  local out = {}
+  local count = 0
+  for _, file in ipairs(files) do
+    local chunk = assert(loadfile(file))
+    local mods = chunk() or {}
+    local entries = {}
+    for id, mod in pairs(mods) do
+      count = count + 1
+      local lines = asArray({})
+      for i = 1, #mod do lines[i] = mod[i] end
+      local entry = asObject({ lines = lines })
+      for key, value in pairs(mod) do
+        if type(key) ~= "number" then entry[key] = value end
+      end
+      if entry.tradeHashes then
+        local hashes = asObject({})
+        for hash, text in pairs(entry.tradeHashes) do hashes[tostring(hash)] = text end
+        entry.tradeHashes = hashes
+      end
+      for _, field in ipairs({ "statOrder", "weightKey", "weightVal", "modTags" }) do
+        if entry[field] then entry[field] = asArray(entry[field]) end
+      end
+      entries[id] = entry
+    end
+    out[basename(file)] = asObject(entries)
+  end
+  return asObject(out), "mods=" .. tostring(count)
+end
+
+local result, summary
+if mode == "bases" then
+  result, summary = dumpBases()
+elseif mode == "uniques" then
+  result, summary = dumpUniques()
+elseif mode == "mods" then
+  result, summary = dumpMods()
+else
+  error("unknown mode " .. mode)
+end
+
+local file = assert(io.open(outPath, "wb"))
+file:write(encode(result))
+file:close()
+print(summary)
