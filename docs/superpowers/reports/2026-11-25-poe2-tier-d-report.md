@@ -70,7 +70,26 @@ Ascendancy trials are not named in `QuestRewards.lua`.
 points, 0 unmatched areas, 17 level disagreements; Clearfell `+10% to Cold Resistance`
 (level 2), Wolvenhold `56 (PoB2 records 64)`, Kingsmarch `53 (PoB2 records 62)`.
 
-## 4. Lua literal parsing
+## 4. PoE2 `tools/pinnacle`
+
+**Data:** the same client tables. Encounters are selected by the client's area-id
+conventions (`MapUberBoss_*`, `*LeagueBoss`, `Abyss_Pinnacle`, `BreachDomain_*`,
+`Sanctum_4`, `G3_10`), skipping `*_Quest` duplicates.
+
+- `list` — 22 encounters (17 pinnacle + 5 campaign-level rows shown separately).
+- `show` — HP, DPS for 60/30/15 s, base-hit model, campaign warning.
+- `report --dps --ehp` — Markdown verdict.
+- `check` — index hash, decoded tables, 22 encounters, finite HP.
+
+**Verification** (`tests/poe2/pinnacle.mjs`): Arbiter of Ash 147,381 HP
+(14,887 × 990%, level 74), Jamanra 188,875 HP, Xesht at level 79,
+Zarokh flagged as campaign level 22. `check` PASS.
+
+The tool does **not** claim pinnacle HP for `Sanctum_4` / `G3_10`: WorldAreas
+stores the campaign levels (22 and 38), and endgame scaling is not in the table.
+`check_boss_readiness` now prints the same warning.
+
+## 5. Lua literal parsing
 
 `parseLuaLiteralFile` is now exported from `modDataStore.ts` and used for
 `QuestRewards.lua`. Lua escapes (`\n`, `\t`, decimal codes) are decoded correctly;
@@ -92,6 +111,6 @@ so affix parsing is unchanged (affix test still passes).
 
 ## Next
 
-- PoE2 `tools/pinnacle` based on client `WorldAreas`/`MonsterVarieties`.
-- `create_budget_build`: only with real trade bands and `rates_poe2.json`, not by
-  renaming PoE1 chaos budgets.
+- `create_budget_build`: needs real trade bands and `rates_poe2.json`; do not rename
+  PoE1 chaos budgets.
+- `generate_shopping_list`: same trade-band prerequisite.

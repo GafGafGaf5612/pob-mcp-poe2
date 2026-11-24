@@ -4,7 +4,7 @@
 >
 > - Current parity: **94 ok / 10 notSupported / 9 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
 > - Data: `tree05.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
-> - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`).
+> - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`); `node tools/poe2/pinnacle.mjs check` verifies the snapshot.
 > - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.
 >
 > Setup: `POB_GAME=poe2`, `POB2_ROOT` pointing at the PoB2 install, `POB_DIRECTORY` at this repo's `builds/`.

@@ -82,7 +82,18 @@ Generate acts from `WorldAreas.Act`/`AreaLevel`, rewards from `QuestRewards.lua`
 
 ### Task 5: `create_budget_build`
 
-Depends on trade bands and rates; implement only after Tasks 2–4, with real lots.
+Depends on trade bands and rates; implement only after Tasks 2–4, with real lots. Not done in this slice: its PoE2 answer needs live per-slot lots and a chaos/divine budget model, not renamed PoE1 chaos tiers.
+
+### Task 7: PoE2 `tools/pinnacle` (done)
+
+**Files:** `tools/poe2/pinnacle.mjs`, `tests/poe2/pinnacle.mjs`.
+
+- [x] `list`: 22 encounters, split into pinnacle and campaign-level rows.
+- [x] `show`: HP formula, DPS for 60/30/15 s, base-hit model, campaign warning.
+- [x] `report --dps --ehp`: Markdown verdict block.
+- [x] `check`: client index hash, decoded tables, 22 encounters, finite HP.
+- [x] Test: Arbiter 147,381 HP (14,887 × 990%), Jamanra 188,875 HP, Zarokh campaign level 22.
+- [x] `check_boss_readiness` warns when the only client row is the campaign version.
 
 ### Task 6: README and `.mcp.json`
 

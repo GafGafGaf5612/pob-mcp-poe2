@@ -118,6 +118,12 @@ export async function handleCheckBossReadiness(context: BossReadinessContext, bo
       `Build EHP: ${ehp.toLocaleString('en-US')} (base-model hits: ${Number.isFinite(hits) ? hits.toFixed(1) : 'n/a'})`,
       '',
       `Verdict: ${Number.isFinite(ttk) && ttk <= 60 ? 'DPS target met (<=60 s)' : 'DPS below the 60 s target'}`,
+      ...(data.areaLevel < 65
+        ? [
+            '',
+            `WARNING: WorldAreas records level ${data.areaLevel}, which is the campaign version of this encounter. Endgame scaling is not in the client tables; do not read this HP as a pinnacle requirement.`,
+          ]
+        : []),
       'Not modelled: boss skill damage, monster resistances, area/map modifiers, pinnacle scaling.',
     ];
     return { content: [{ type: 'text' as const, text: lines.join('\n') }] };

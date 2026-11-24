@@ -26,4 +26,9 @@ assert.match(text, /Boss Readiness: Jamanra, the Abomination/);
 assert.match(text, /188,875/);
 assert.match(text, /1\.89 s/);
 assert.match(text, /Not modelled: boss skill damage/);
-console.log("PASS boss: Jamanra HP and TTK");
+
+const zarokh = await findPoe2Boss("Zarokh, the Temporal");
+assert.equal(zarokh.areaLevel, 22);
+const zResponse = await handleCheckBossReadiness(context, "Zarokh, the Temporal");
+assert.match(zResponse.content[0].text, /campaign version of this encounter/);
+console.log("PASS boss: Jamanra HP and TTK; Zarokh campaign warning");
