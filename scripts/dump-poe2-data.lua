@@ -107,32 +107,48 @@ local function dumpUniques()
   return asObject(out), "uniques=" .. tostring(#files) .. "/" .. tostring(blocks)
 end
 
+local function normalizeMod(mod)
+  local lines = asArray({})
+  for i = 1, #mod do lines[i] = mod[i] end
+  local entry = asObject({ lines = lines })
+  for key, value in pairs(mod) do
+    if type(key) ~= "number" then entry[key] = value end
+  end
+  if entry.tradeHashes then
+    local hashes = asObject({})
+    for hash, text in pairs(entry.tradeHashes) do hashes[tostring(hash)] = text end
+    entry.tradeHashes = hashes
+  end
+  for _, field in ipairs({ "statOrder", "weightKey", "weightVal", "modTags" }) do
+    if entry[field] then entry[field] = asArray(entry[field]) end
+  end
+  return entry
+end
+
 local function dumpMods()
   local out = {}
   local count = 0
   for _, file in ipairs(files) do
-    local chunk = assert(loadfile(file))
-    local mods = chunk() or {}
+    local name = basename(file)
+    local mods = assert(loadfile(file))() or {}
     local entries = {}
-    for id, mod in pairs(mods) do
-      count = count + 1
-      local lines = asArray({})
-      for i = 1, #mod do lines[i] = mod[i] end
-      local entry = asObject({ lines = lines })
-      for key, value in pairs(mod) do
-        if type(key) ~= "number" then entry[key] = value end
+    if name == "ModRunes" then
+      -- Runes are nested by item and then by slot; each slot is a mod entry.
+      for runeName, slots in pairs(mods) do
+        local slotMap = asObject({})
+        for slot, mod in pairs(slots) do
+          slotMap[slot] = normalizeMod(mod)
+          count = count + 1
+        end
+        entries[runeName] = slotMap
       end
-      if entry.tradeHashes then
-        local hashes = asObject({})
-        for hash, text in pairs(entry.tradeHashes) do hashes[tostring(hash)] = text end
-        entry.tradeHashes = hashes
+    else
+      for id, mod in pairs(mods) do
+        entries[id] = normalizeMod(mod)
+        count = count + 1
       end
-      for _, field in ipairs({ "statOrder", "weightKey", "weightVal", "modTags" }) do
-        if entry[field] then entry[field] = asArray(entry[field]) end
-      end
-      entries[id] = entry
     end
-    out[basename(file)] = asObject(entries)
+    out[name] = asObject(entries)
   end
   return asObject(out), "mods=" .. tostring(count)
 end

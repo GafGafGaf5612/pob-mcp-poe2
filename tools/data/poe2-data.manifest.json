@@ -1,36 +1,35 @@
 {
   "game": "poe2",
   "pobVersion": "0.23.1",
-  "generatedAt": "2026-11-24T15:46:33.088Z",
+  "generatedAt": "2026-11-24T16:21:47.396Z",
   "sources": {
-    "Data/Bases/amulet.lua": "192584f964226a2424d928d214a90be03d0c822305a373ada8d24c2fab05d135",
     "Data/Bases/axe.lua": "3772d76bb56b33d8093f43861cab117526102c77f8aaf43226b649c393b1c5a4",
-    "Data/Bases/belt.lua": "84cd5aefeb22d7ee3234c8671c94060245d560fb4f2e0a23f163e158dc7c1ac8",
-    "Data/Bases/body.lua": "d73597524e029ee27a7c1f5265bf0f23a3433053720c629c32a0e026621d8797",
-    "Data/Bases/boots.lua": "afd700087c4eb25b874b259195f2c2a170212ea2899d8d9eee15090318ea420a",
     "Data/Bases/bow.lua": "22ed8d30bdfa04c0cfb801a843b09a7998f1c683632e0ae2105611e7dc77321d",
     "Data/Bases/claw.lua": "24697a119d63d4071e662fe913cdeab02131b8dbe63f3887e02f8f0e3b141384",
     "Data/Bases/crossbow.lua": "f58f2fdc449c6dadd018ebf6a9d967b2b820bf52c33a61f6296379e5c0ad0b54",
     "Data/Bases/dagger.lua": "1c87f886785109ecb4a8e511f9ba4d53786d167e32adf235b2ed3b91d51f821c",
     "Data/Bases/fishing.lua": "1b1444f700b28e1f94c2836cc01c4955e6b77ec9bc246dca784c214afd2dc139",
     "Data/Bases/flail.lua": "d0ce57bae593a9025eb07e84f33aed1f0568bb2a01c1777ce86af45f5f6f2a1f",
-    "Data/Bases/flask.lua": "f1d0a87117e52e24d7df3c6027b9162357e74d0524ca3ba17b152f5e4cb75435",
     "Data/Bases/focus.lua": "13d882192cb8ada7836866d5d5d4f03f3279f96a2cb50f3fcabf1ba775cb4b46",
-    "Data/Bases/gloves.lua": "3a90555efbdedcff0e1f32e031cfa0d095ef291f4ae08bcd6eacaf29396476fb",
-    "Data/Bases/helmet.lua": "4492948ef946fa9de5d37e379540e64ad5ea6f47dab077302039329b2ee9c02e",
-    "Data/Bases/incursionlimb.lua": "8d8d783d30ded08119b6a69e5b2247a112ebd3f27ebe51ce3713f4d01eb7ef96",
-    "Data/Bases/jewel.lua": "58fa41ae283b84aad79fc3a37f8df010ef69f4dbfb0c299bc0928084583eabeb",
     "Data/Bases/mace.lua": "5ba7df84bc7050b22d7d9316c8fa764965de5e6bfafe8de49a49e3a31f40f2b7",
-    "Data/Bases/quiver.lua": "8855f89332b5e1c3075f306c7e7bd6b3554c3e2acf0ce352b4e13618b136c768",
-    "Data/Bases/ring.lua": "7d3009d71bad6ca3bfe8c49adfa7439d083baf7a0a7f25a1a95fc40569861a1d",
-    "Data/Bases/sceptre.lua": "2bb77475d99da26230415d81159a00f077c646d8557dcc7466bf38a87ba7cd4c",
-    "Data/Bases/shield.lua": "c961848f31b03586799361abe55a097242b44018bc6580026dbfe4a34bc537e5",
     "Data/Bases/spear.lua": "657967a56e774b26b0b92f9ae9ad38b7eb27fc80545d5a9b7716ad2e599b5d57",
     "Data/Bases/staff.lua": "c995a12cffc2dfe4c1448823c7d83d15c3a24f65b42947eca3b5036472b1946a",
+    "Data/Bases/sceptre.lua": "2bb77475d99da26230415d81159a00f077c646d8557dcc7466bf38a87ba7cd4c",
     "Data/Bases/sword.lua": "515d9f1d43f383904da7dcae48b147688b699922e4091110dfd267fc214dc67f",
     "Data/Bases/talisman.lua": "fcbc84846aad338ee52e130462a2c60df1ace873fc2901c4fcce626e6a323d87",
-    "Data/Bases/traptool.lua": "739a1f8925908462629e16af208cf11dbe67b0895c51435d4adacfbf3c0267d3",
     "Data/Bases/wand.lua": "62fdebc4c017e97b7ee979ed71853206b1d551ddf148c84224f7da479e519aaf",
+    "Data/Bases/body.lua": "d73597524e029ee27a7c1f5265bf0f23a3433053720c629c32a0e026621d8797",
+    "Data/Bases/gloves.lua": "3a90555efbdedcff0e1f32e031cfa0d095ef291f4ae08bcd6eacaf29396476fb",
+    "Data/Bases/helmet.lua": "4492948ef946fa9de5d37e379540e64ad5ea6f47dab077302039329b2ee9c02e",
+    "Data/Bases/boots.lua": "afd700087c4eb25b874b259195f2c2a170212ea2899d8d9eee15090318ea420a",
+    "Data/Bases/shield.lua": "c961848f31b03586799361abe55a097242b44018bc6580026dbfe4a34bc537e5",
+    "Data/Bases/quiver.lua": "8855f89332b5e1c3075f306c7e7bd6b3554c3e2acf0ce352b4e13618b136c768",
+    "Data/Bases/amulet.lua": "192584f964226a2424d928d214a90be03d0c822305a373ada8d24c2fab05d135",
+    "Data/Bases/ring.lua": "7d3009d71bad6ca3bfe8c49adfa7439d083baf7a0a7f25a1a95fc40569861a1d",
+    "Data/Bases/belt.lua": "84cd5aefeb22d7ee3234c8671c94060245d560fb4f2e0a23f163e158dc7c1ac8",
+    "Data/Bases/jewel.lua": "58fa41ae283b84aad79fc3a37f8df010ef69f4dbfb0c299bc0928084583eabeb",
+    "Data/Bases/flask.lua": "f1d0a87117e52e24d7df3c6027b9162357e74d0524ca3ba17b152f5e4cb75435",
+    "Data/Bases/incursionlimb.lua": "8d8d783d30ded08119b6a69e5b2247a112ebd3f27ebe51ce3713f4d01eb7ef96",
     "Data/Uniques/amulet.lua": "b51175583441db3cff5ab0e02d59d4370c489befd5546a151e3632dfbc12048b",
     "Data/Uniques/axe.lua": "d842b4fe9432c46d17d6c9ee6a4658b86f14cac05d53b40c3d3ccba09bd8c9c1",
     "Data/Uniques/belt.lua": "2555c396153f6260fc912fe04c49386afe84ecf7a7e8e906c494c3033fb481a3",
@@ -70,9 +69,9 @@
   },
   "outputs": {
     "bases_poe2.json": {
-      "bytes": 508460,
-      "sha256": "b441d1eee2abd1c20c2af24a3450e8d82b086f453885556271736f9f40ab2c53",
-      "count": 1768
+      "bytes": 506900,
+      "sha256": "a6918c19669310009e49bb33e6d51296c93b98ab52fa2a2d55dd08716462e9e0",
+      "count": 1755
     },
     "uniques_poe2.json": {
       "bytes": 160306,
@@ -81,14 +80,19 @@
       "blocks": 435
     },
     "mods_poe2.json": {
-      "bytes": 1236889,
-      "sha256": "8f85fa4d9d6abe5ec875557dd96df951ca59096cd0d7d533564523f5bd484fe6",
-      "count": 3074
+      "bytes": 1234966,
+      "sha256": "e608003eeba52c8e28d4f2c17bd8b4cc0e57151565cd065799eeb8b05fe17706",
+      "count": 3357
     }
   },
   "skipped": {
     "Data/Uniques/Special": {
       "files": 3,
+      "sources": {
+        "Data/Uniques/Special/Generated.lua": "c9123ab849d8833033aa0d11b57b4a60efd68f0c6dc61bef44a9b9d248089c37",
+        "Data/Uniques/Special/New.lua": "c4b580cf8f692bd203d4cdc59b9d758a958647d5ead2008fd41de97b0d1c0185",
+        "Data/Uniques/Special/race.lua": "58ad6093fd7ed4fc3af8745817f839f5e277330847047efa6304e140866cd063"
+      },
       "reason": "programmatic uniques; need data.itemMods, data.gems and treeData"
     }
   }

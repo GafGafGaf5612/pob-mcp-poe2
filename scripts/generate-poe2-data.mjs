@@ -30,7 +30,12 @@ function fail(message) {
   process.exit(1);
 }
 
-const layout = resolveConfiguredPoBLayout();
+let layout;
+try {
+  layout = resolveConfiguredPoBLayout();
+} catch (error) {
+  fail(`cannot resolve the PoB2 install: ${error.message}`);
+}
 if (layout.game !== "poe2") fail("the configured engine is not PoE2");
 const root = layout.root ?? layout.src;
 const dataDir = path.join(root, "Data");
@@ -48,19 +53,31 @@ const listLua = (dir) =>
     .map((entry) => entry.name)
     .sort();
 
-const baseNames = listLua(path.join(dataDir, "Bases"));
+// PoB2 loads a fixed list of base files (`itemTypes` in Modules/Data.lua).
+// Data/Bases/traptool.lua is not in that list and is not part of the game data
+// PoB2 sees, so it is not dumped.
+const dataLua = fs.readFileSync(path.join(root, "Modules", "Data.lua"), "utf8");
+const itemTypesBlock = dataLua.match(/local itemTypes = \{([\s\S]*?)\n\}/);
+if (!itemTypesBlock) fail("cannot find the itemTypes list in Modules/Data.lua");
+const baseNames = [...itemTypesBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+if (baseNames.length < 20) fail(`only ${baseNames.length} item types in Modules/Data.lua`);
+for (const name of baseNames) {
+  if (!fs.existsSync(path.join(dataDir, "Bases", `${name}.lua`))) fail(`missing Data/Bases/${name}.lua`);
+}
+
 const uniqueNames = listLua(path.join(dataDir, "Uniques"));
-if (baseNames.length < 20) fail(`only ${baseNames.length} base files`);
 if (uniqueNames.length < 20) fail(`only ${uniqueNames.length} unique files`);
 for (const name of MOD_FILES) {
   if (!fs.existsSync(path.join(dataDir, `${name}.lua`))) fail(`missing Data/${name}.lua`);
 }
 
+const specialNames = listLua(path.join(dataDir, "Uniques", "Special"));
+
 const outputs = [
   {
     mode: "bases",
     file: "bases_poe2.json",
-    inputs: baseNames.map((name) => `Data/Bases/${name}`),
+    inputs: baseNames.map((name) => `Data/Bases/${name}.lua`),
   },
   {
     mode: "uniques",
@@ -75,6 +92,7 @@ const outputs = [
 ];
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "poe2-data-"));
+process.on("exit", () => fs.rmSync(tempDir, { recursive: true, force: true }));
 const dumps = new Map();
 
 for (const output of outputs) {
@@ -99,6 +117,12 @@ for (const output of outputs) {
     sourceHashes[file] = sha256(fs.readFileSync(path.join(root, file)));
   }
 }
+const specialSources = {};
+for (const name of specialNames) {
+  specialSources[`Data/Uniques/Special/${name}`] = sha256(
+    fs.readFileSync(path.join(dataDir, "Uniques", "Special", name)),
+  );
+}
 
 if (checkOnly) {
   if (!fs.existsSync(MANIFEST)) fail(`missing ${MANIFEST}; run without --check`);
@@ -108,7 +132,8 @@ if (checkOnly) {
     const committed = path.join(OUT, output.file);
     if (!fs.existsSync(committed)) fail(`missing ${committed}`);
     const expected = Buffer.concat([dumped.body, Buffer.from("\n")]);
-    if (!expected.equals(fs.readFileSync(committed))) fail(`${output.file} changed; run without --check`);
+    const committedText = fs.readFileSync(committed, "utf8").replace(/\r\n/g, "\n");
+    if (committedText !== expected.toString("utf8")) fail(`${output.file} changed; run without --check`);
     const entry = manifest.outputs?.[output.file];
     if (!entry) fail(`manifest has no ${output.file}`);
     if (entry.sha256 !== sha256(expected)) fail(`${output.file} hash mismatch`);
@@ -116,6 +141,12 @@ if (checkOnly) {
   }
   for (const [file, hash] of Object.entries(sourceHashes)) {
     if (manifest.sources?.[file] !== hash) fail(`${file} changed; run without --check`);
+  }
+  if (manifest.pobVersion && layout.version && manifest.pobVersion !== layout.version) {
+    fail(`PoB2 version ${layout.version} changed from ${manifest.pobVersion}; run without --check`);
+  }
+  for (const [file, hash] of Object.entries(manifest.skipped?.["Data/Uniques/Special"]?.sources ?? {})) {
+    if (sha256(fs.readFileSync(path.join(root, file))) !== hash) fail(`${file} changed; run without --check`);
   }
   console.log(`poe2 data: up to date (${outputs.length} files)`);
   process.exit(0);
@@ -152,7 +183,8 @@ fs.writeFileSync(
       outputs: manifestOutputs,
       skipped: {
         "Data/Uniques/Special": {
-          files: listLua(path.join(dataDir, "Uniques", "Special")).length,
+          files: specialNames.length,
+          sources: specialSources,
           reason: "programmatic uniques; need data.itemMods, data.gems and treeData",
         },
       },
