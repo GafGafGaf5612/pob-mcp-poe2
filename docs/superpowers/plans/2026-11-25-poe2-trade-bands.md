@@ -13,7 +13,8 @@
 ## Global Constraints
 
 - PoE2 only. Every price comes from a real fetched lot; an unknown currency or an empty band is an error/`unpriced`, never zero.
-- A slot's band must contain 4–20 lots. A band with fewer than 4 is reported as `band: weak`; a band with more than 20 is tightened to the 20th-lot price.
+- A slot's band must contain 4–20 lots. A band with fewer than 4 is reported as `band: weak`; a band with more than 20 is tightened to the 10th fetched lot (one extra search, no second fetch).
+- trade2's account policy is **3 requests / 5 s** (measured `x-rate-limit-account: 3:5:60`). One band uses at most three requests; the shopping plan paces trade calls by 1.8 s.
 - Budget denomination is **Exalted** (trade2's default price option); chaos and divine are conversions from the dated rate snapshot.
 - `POE_SESSION_ID` is required for live searches. No session means a clear error, not a guessed price.
 - No `AGENTS.md` edits. Work on `poe2-port-foundation`.
@@ -132,9 +133,9 @@ Expected: FAIL `ERR_MODULE_NOT_FOUND`.
 
 - [ ] **Step 3: Implement `findBand`**
 
-Build the query with `withOnlineStatus("online")`, `withSort("price", "asc")`, `withStats([{id:"pseudo.pseudo_total_life",min:lifeMin},{id:"pseudo.pseudo_total_elemental_resistance",min:resMin}])`, and category or base type. For a base type use `withType(baseType)`; add `withDPS(dpsMin)` only when present. Fetch at most 20 ids, convert known currencies, sort by Exalted.
+Build the query with `withOnlineStatus("online")`, `withSort("price", "asc")`, `withStats([{id:"pseudo.pseudo_total_life",min:lifeMin},{id:"pseudo.pseudo_total_elemental_resistance",min:resMin}])`, and category or base type. For a base type use `withType(baseType)`; add `withDPS(dpsMin)` only when present. Fetch at most 10 ids (one request), convert known currencies, sort by Exalted.
 
-Band selection: if the wide total is `< 4`, lower `lifeMin`/`resMin` by 10 and retry once. Then cap at the 4th-cheapest price when the total is `<= 20`, or at the 20th fetched price when it is `> 20`, and re-search once. `band` is `"ok"` for 4–20, `"weak"` for `<4`, `"broad"` when the re-search still exceeds 20. Unknown-currency lots are excluded with a note.
+Band selection: if the wide total is `< 4`, lower `lifeMin`/`resMin` by 10 and retry once. When the total is `> 20`, cap at the 10th fetched price and run one extra search (no second fetch); `band` is `"ok"` for 4–20, `"weak"` for `<4`, `"broad"` when the capped search still exceeds 20. Unknown-currency lots are excluded with a note.
 
 - [ ] **Step 4: Run the test**
 

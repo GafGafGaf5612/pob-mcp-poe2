@@ -5,7 +5,6 @@
  */
 
 import { wrapHandler } from '../utils/errorHandling.js';
-import { notSupported } from '../utils/notSupported.js';
 import { BuildService } from '../services/buildService.js';
 import { ShoppingListService, type BudgetTier, type ShoppingList, type ShoppingListItem } from '../services/shoppingListService.js';
 import { TradeApiClient } from '../services/tradeClient.js';
@@ -36,7 +35,24 @@ export async function handleGenerateShoppingList(
   }>;
 }> {
   if ((process.env.POB_GAME ?? 'poe2') === 'poe2') {
-    return notSupported('generate_shopping_list', 'its budget sums mix Exalted/Divine/Chaos prices; the Exalted-denominated PoE2 budget model is not wired into this tool');
+    return wrapHandler('generate shopping list', async () => {
+      if (!context.tradeClient) {
+        throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
+      }
+      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan } = await import(
+        '../services/poe2Shopping.js'
+      );
+      const plan = await buildPoe2ShoppingPlan(
+        {
+          buildService: context.buildService,
+          tradeClient: context.tradeClient,
+          league: args.league,
+          tier: args.budget ?? 'medium',
+        },
+        args.build_name,
+      );
+      return { content: [{ type: 'text' as const, text: formatPoe2ShoppingPlan(plan) }] };
+    });
   }
   return wrapHandler('generate shopping list', async () => {
     const { build_name, league, budget = 'medium' } = args;

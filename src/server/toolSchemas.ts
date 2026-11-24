@@ -1912,7 +1912,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     {
       name: "generate_shopping_list",
       truncatable: true,
-      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; its budget sums mix price currencies.",
+      description: "PoE2: build a shopping list from the loaded build's needs and real trade2 lots. Each gear slot gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; prices are converted to Exalted/chaos/divine with the dated rates_poe2.json snapshot. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID; no price is guessed when the band or currency is unknown.",
       inputSchema: {
         type: "object",
         properties: {

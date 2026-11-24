@@ -53,6 +53,8 @@ export interface ShoppingListItem {
   currentItem?: {
     name: string;
     rarity: string;
+    baseType: string;
+    weaponDps?: number;
     issues: string[];
   };
   recommendations: {
@@ -99,6 +101,13 @@ export interface ShoppingList {
   buildNeeds: {
     lifeNeeded: number;
     esNeeded: number;
+    life: number;
+    resistances: {
+      fire: number;
+      cold: number;
+      lightning: number;
+      chaos: number;
+    };
     resistanceGaps: {
       fire: number;
       cold: number;
@@ -116,12 +125,13 @@ export class ShoppingListService {
   async generateShoppingList(
     build: PoBBuild,
     buildName: string,
-    league: string
+    league: string,
+    options?: { lifeTarget?: number }
   ): Promise<ShoppingList> {
     // Extract build info
     const equippedItems = this.extractEquippedItems(build);
     const buildStats = this.analyzeBuildStats(build);
-    const buildNeeds = this.calculateBuildNeeds(buildStats);
+    const buildNeeds = this.calculateBuildNeeds(buildStats, options?.lifeTarget);
 
     // Analyze each slot - derived from the build's own slot list, not a
     // frozen name table: hard-coded 3.27-era lists silently dropped Ring 3 /
@@ -328,6 +338,19 @@ export class ShoppingListService {
       }
     }
 
+    // The base type is the line after the name for rare/unique/magic items;
+    // a normal item's name is its base. Without this, a weapon cannot be
+    // searched by base type and every weapon slot becomes unpriced.
+    const textLines = lines.map((line) => line.trim()).filter(Boolean);
+    const rarityIndex = textLines.findIndex((line) => line.startsWith('Rarity:'));
+    if (rarityIndex >= 0) {
+      const nameLine = textLines[rarityIndex + 1] ?? '';
+      const baseLine = textLines[rarityIndex + 2] ?? '';
+      const property = /^(Unique ID|Item Level|LevelReq|Quality|Sockets|Rune|Implicits|Armour|Evasion|Energy Shield|Charm Slots|Stack Size|Map Tier|Waystone|Requires|Item Class|Note):/;
+      if (item.rarity.toUpperCase() === 'NORMAL') item.baseType = nameLine;
+      else if (baseLine && !property.test(baseLine)) item.baseType = baseLine;
+    }
+
     // Identify issues
     if (item.rarity === 'Normal') {
       item.issues.push('White item - needs upgrade');
@@ -391,14 +414,19 @@ export class ShoppingListService {
   /**
    * Calculate what the build needs
    */
-  private calculateBuildNeeds(buildStats: BuildStatSummary): ShoppingList['buildNeeds'] {
-    // Target: 75% all res, 4500+ life or 6000+ ES
-    const lifeTarget = 4500;
+  private calculateBuildNeeds(
+    buildStats: BuildStatSummary,
+    lifeTarget = 4500
+  ): ShoppingList['buildNeeds'] {
+    // PoE2 callers pass lifeTarget: 0: the game has no universal life target,
+    // so the deficit must not be invented from a PoE1 number.
     const resTarget = 75;
 
     return {
       lifeNeeded: Math.max(0, lifeTarget - buildStats.life),
       esNeeded: 0, // Could calculate ES needed if ES build
+      life: buildStats.life,
+      resistances: { ...buildStats.resistances },
       resistanceGaps: {
         fire: Math.max(0, resTarget - buildStats.resistances.fire),
         cold: Math.max(0, resTarget - buildStats.resistances.cold),
@@ -451,6 +479,7 @@ export class ShoppingListService {
 
     // Estimate NET impact (accounting for what we lose)
     const estimatedImpact = this.estimateNetImpact(slot, currentItem, buildNeeds);
+    const weaponDps = currentItem ? this.extractWeaponDPS(currentItem) : 0;
 
     return {
       slot,
@@ -460,6 +489,8 @@ export class ShoppingListService {
         ? {
             name: currentItem.name,
             rarity: currentItem.rarity,
+            baseType: currentItem.baseType,
+            ...(weaponDps > 0 ? { weaponDps } : {}),
             issues,
           }
         : undefined,
