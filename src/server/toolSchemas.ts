@@ -1098,7 +1098,7 @@ export function getLuaToolSchemas(): ToolSchema[] {
     {
       name: "plan_leveling",
       truncatable: true,
-      description: "Generate an act-by-act leveling progression guide for a build, including skill gem progression, lab timing, and passive tree priority order",
+      description: "PoE2: list the campaign's permanent quest rewards by chapter with client area levels, plus the main skill's gem item level. Rewards come from PoB2 Data/QuestRewards.lua; area levels come from the installed client WorldAreas. The client has no campaign order and no class-to-gem table, so no route or starter gem is invented; level disagreements between PoB2 and the client are shown, not hidden.",
       inputSchema: {
         type: "object",
         properties: {

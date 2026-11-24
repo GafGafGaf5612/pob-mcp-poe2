@@ -38,9 +38,9 @@ export interface ModEntry {
   obtainable: boolean;
 }
 
-type LuaValue = string | number | boolean | LuaTable;
+export type LuaValue = string | number | boolean | LuaTable;
 
-interface LuaTable {
+export interface LuaTable {
   array: LuaValue[];
   fields: Map<string, LuaValue>;
 }
@@ -133,7 +133,29 @@ class LuaLiteralParser {
   }
 }
 
-const unescapeLua = (raw: string): string => raw.replace(/\\(.)/g, "$1");
+const unescapeLua = (raw: string): string =>
+  raw.replace(/\\(\d{1,3}|.)/g, (_match, escape: string) => {
+    if (/^\d+$/.test(escape)) return String.fromCharCode(Number(escape));
+    switch (escape) {
+      case "n": return "\n";
+      case "t": return "\t";
+      case "r": return "\r";
+      case "a": return "\x07";
+      case "b": return "\b";
+      case "f": return "\f";
+      case "v": return "\v";
+      default: return escape;
+    }
+  });
+
+/**
+ * Parse a PoB data file that is one Lua literal table (`return { ... }`).
+ * QuestRewards.lua and similar hand-maintained tables use this shape.
+ */
+export function parseLuaLiteralFile(text: string): LuaValue {
+  const body = text.replace(/^\uFEFF/, "").trim().replace(/^return\s+/, "");
+  return new LuaLiteralParser(body).parseTable();
+}
 
 const strings = (value: LuaValue | undefined): string[] =>
   value && typeof value === "object" ? value.array.filter((item): item is string => typeof item === "string") : [];

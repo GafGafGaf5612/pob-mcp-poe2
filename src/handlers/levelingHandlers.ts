@@ -10,7 +10,6 @@ import type { PoBLuaApiClient } from "../pobLuaBridge.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import type { PoBBuild, PoBGem, PoBSkill } from "../types.js";
 import { wrapHandler } from "../utils/errorHandling.js";
-import { notSupported } from "../utils/notSupported.js";
 import { activeSkillSet, asArray } from "../utils/xmlCollections.js";
 
 export interface LevelingContext {
@@ -81,12 +80,7 @@ export async function handlePlanLeveling(
   }
 ) {
   return wrapHandler('plan leveling', async () => {
-  if ((process.env.POB_GAME ?? "poe2") === "poe2") {
-    return notSupported(
-      "plan_leveling",
-      "the planner still uses PoE1 acts, Merveil/Dominus milestones and PoE1 starter links; PoE2 campaign and gem-availability data are not wired yet",
-    );
-  }
+  const isPoe2 = (process.env.POB_GAME ?? "poe2") === "poe2";
   let className = args.class_name;
   let mainSkill = args.main_skill;
   let ascendancy = args.ascendancy;
@@ -126,6 +120,20 @@ export async function handlePlanLeveling(
         }
       }
     } catch (e) { noteIgnoredError("Fall through and use whatever was provided in args", e); }
+  }
+
+  if (isPoe2) {
+    const { buildPoe2LevelingData, findGemRequirement, formatPoe2LevelingPlan } = await import(
+      "../services/poe2Leveling.js"
+    );
+    const plan = await buildPoe2LevelingData();
+    const gem = mainSkill ? await findGemRequirement(mainSkill) : null;
+    const output = formatPoe2LevelingPlan(
+      plan,
+      { className: className || null, ascendancy: ascendancy || null, mainSkill: mainSkill || null },
+      gem,
+    );
+    return { content: [{ type: 'text' as const, text: output }] };
   }
 
   // Defaults when neither Lua nor args provide a value

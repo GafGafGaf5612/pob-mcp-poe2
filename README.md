@@ -2,7 +2,7 @@
 
 > **This fork targets Path of Exile 2** (client **0.5.5h**, PoB2 **0.23.1**). It is the PoE2 port of the upstream server: the same 113 MCP tools, PoE2 data from PoB2 and the installed client, no PoE1 tree/item assumptions.
 >
-> - Current parity: **93 ok / 11 notSupported / 9 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
+> - Current parity: **94 ok / 10 notSupported / 9 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
 > - Data: `tree05.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
 > - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`).
 > - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.

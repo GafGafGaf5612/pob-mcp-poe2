@@ -19,8 +19,8 @@
 
 ## Current state (2026-11-25)
 
-Parity: **93 ok / 11 notSupported / 9 skipped / 0 errors**
-(`builds/2026-11-23_poe2-port/logs/plan5-start.log`).
+Parity: **94 ok / 10 notSupported / 9 skipped / 0 errors**
+(`builds/2026-11-23_poe2-port/logs/plan5-leveling.log`).
 
 Remaining `notSupported`:
 
@@ -32,7 +32,7 @@ Remaining `notSupported`:
 | `suggest_crafting` | B | no PoE2 crafting/price source |
 | `generate_shopping_list` | B | per-slot prices are hard-coded PoE1 chaos tiers; a conversion would be invented |
 | `gem_upgrade_path` | B | PoE1 advice (20/21, Hillock); PoE2 gem rules need separate work |
-| `plan_leveling` | D | PoE1 acts; `QuestRewards.lua` + `WorldAreas` now available |
+| `plan_leveling` | D | **done**: 29 rewards in 8 chapters, 24 weapon-set points, client area levels; 17/29 PoB2 levels differ from the 0.5.5h client and both are shown |
 | `create_budget_build` | D | PoE1 budget advice |
 | cluster jewels ×3 | C | PoE2 has no cluster jewels |
 | `suggest_watchers_eye` | C | not in PoB2 data |
@@ -66,11 +66,19 @@ Look up the boss in `WorldAreas`/`MonsterVarieties`, compute base life from `Def
 - [x] Test: Jamanra 188,875 HP (31,065 × 608%), TTK 1.89 s at 100k DPS; unknown boss lists the top 10 by HP.
 - [x] Parity 93 ok.
 
-### Task 4: `plan_leveling` from `QuestRewards.lua` and `WorldAreas`
+### Task 4: `plan_leveling` from `QuestRewards.lua` and `WorldAreas` (done)
 
 **Files:** `src/handlers/levelingHandlers.ts`, `src/services/poe2Leveling.ts`, `tests/poe2/leveling.mjs`.
 
 Generate acts from `WorldAreas.Act`/`AreaLevel`, rewards from `QuestRewards.lua`; no hand-written route. Where the client has no order, say so.
+
+- [x] `parseLuaLiteralFile` exported from `modDataStore.ts`; Lua escapes decoded properly.
+- [x] 29 rewards in 8 chapters; 24 weapon-set passive points from `questPoints`.
+- [x] Client `WorldAreas` levels joined by normalized name; 29/29 matched.
+- [x] 17/29 levels disagree with PoB2 and both are shown (e.g. Wolvenhold 56 vs 64).
+- [x] Main skill gem item level from client `SkillGems.MinLevelReq`; no starter gem invented.
+- [x] Test: Clearfell, Interlude 1, Epilog, totals, disagreements.
+- [x] Parity 94 ok.
 
 ### Task 5: `create_budget_build`
 
