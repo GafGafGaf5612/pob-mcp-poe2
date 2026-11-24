@@ -54,7 +54,6 @@ export interface ShoppingListItem {
     name: string;
     rarity: string;
     baseType: string;
-    weaponDps?: number;
     issues: string[];
   };
   recommendations: {
@@ -263,6 +262,10 @@ export class ShoppingListService {
       },
     };
 
+    const hasWeaponSummary = lines.some((line) =>
+      /^(Physical|Elemental) Damage:/.test(line.trim()),
+    );
+
     for (const line of lines) {
       const trimmed = line.trim();
 
@@ -302,25 +305,25 @@ export class ShoppingListService {
           item.weapon.fireDamageMin = parseInt(match[1], 10);
           item.weapon.fireDamageMax = parseInt(match[2], 10);
         }
-      } else if (trimmed.match(/Adds \d+-\d+ Fire Damage/)) {
+      } else if (!hasWeaponSummary && trimmed.match(/Adds \d+-\d+ Fire Damage/)) {
         const match = trimmed.match(/Adds (\d+)-(\d+) Fire Damage/);
         if (match) {
           item.weapon.fireDamageMin += parseInt(match[1], 10);
           item.weapon.fireDamageMax += parseInt(match[2], 10);
         }
-      } else if (trimmed.match(/Adds \d+-\d+ Cold Damage/)) {
+      } else if (!hasWeaponSummary && trimmed.match(/Adds \d+-\d+ Cold Damage/)) {
         const match = trimmed.match(/Adds (\d+)-(\d+) Cold Damage/);
         if (match) {
           item.weapon.coldDamageMin += parseInt(match[1], 10);
           item.weapon.coldDamageMax += parseInt(match[2], 10);
         }
-      } else if (trimmed.match(/Adds \d+-\d+ Lightning Damage/)) {
+      } else if (!hasWeaponSummary && trimmed.match(/Adds \d+-\d+ Lightning Damage/)) {
         const match = trimmed.match(/Adds (\d+)-(\d+) Lightning Damage/);
         if (match) {
           item.weapon.lightningDamageMin += parseInt(match[1], 10);
           item.weapon.lightningDamageMax += parseInt(match[2], 10);
         }
-      } else if (trimmed.match(/Adds \d+-\d+ Chaos Damage/)) {
+      } else if (!hasWeaponSummary && trimmed.match(/Adds \d+-\d+ Chaos Damage/)) {
         const match = trimmed.match(/Adds (\d+)-(\d+) Chaos Damage/);
         if (match) {
           item.weapon.chaosDamageMin += parseInt(match[1], 10);
@@ -479,7 +482,6 @@ export class ShoppingListService {
 
     // Estimate NET impact (accounting for what we lose)
     const estimatedImpact = this.estimateNetImpact(slot, currentItem, buildNeeds);
-    const weaponDps = currentItem ? this.extractWeaponDPS(currentItem) : 0;
 
     return {
       slot,
@@ -490,7 +492,6 @@ export class ShoppingListService {
             name: currentItem.name,
             rarity: currentItem.rarity,
             baseType: currentItem.baseType,
-            ...(weaponDps > 0 ? { weaponDps } : {}),
             issues,
           }
         : undefined,
@@ -518,6 +519,9 @@ export class ShoppingListService {
   /**
    * Generate tier-based recommendations
    * Now accounts for current item stats to calculate replacement + gap contribution
+   *
+   * The numeric estimates below are the PoE1 path only. PoE2 callers price
+   * slots in `poe2Shopping.ts` and ignore these chaos figures.
    */
   private generateRecommendations(
     slot: string,

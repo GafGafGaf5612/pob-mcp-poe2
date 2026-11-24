@@ -26,7 +26,7 @@ assert.match(snapshot, /Forbidden Rites/);
 assert.match(snapshot, /1 divine = /);
 assert.match(snapshot, /1 exalted = /);
 
-const missing = "E:/pobmcp2/does-not-exist-rates.json";
+const missing = `${process.cwd()}/does-not-exist-rates.json`;
 assert.throws(() => loadPoe2Rates(missing), /rates/i);
 
 console.log(

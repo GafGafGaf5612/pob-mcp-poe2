@@ -3,10 +3,10 @@
  *
  * One plan object feeds both `generate_shopping_list` and `create_budget_build`,
  * so a slot cannot have one price in the shopping list and another in the budget
- * guide. Slots are priced sequentially and each trade call is spaced by 1.8 s:
+ * guide. Slots are priced sequentially and each trade call is spaced by 5 s:
  * trade2's account policy is 3 requests / 5 s (measured header
- * `x-rate-limit-account: 3:5:60`), and the shared client's default 3/s would
- * burn that allowance in one band.
+ * `x-rate-limit-account: 3:5:60`) and the IP policy is 15 requests / 60 s. A
+ * three-slot plan makes at most 15 calls.
  */
 import type { BuildService } from "./buildService.js";
 import { ShoppingListService, type ShoppingList } from "./shoppingListService.js";
@@ -47,15 +47,15 @@ const PRICEABLE_SLOTS = new Set([
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 /**
- * 4 s between trade2 calls. The measured account policy is 3/5 s and the IP
- * policy is 15/60 s; pricing four slots makes at most 12 requests, which stays
+ * 5 s between trade2 calls. The measured account policy is 3/5 s and the IP
+ * policy is 15/60 s; a three-slot plan makes at most 15 calls, which stays
  * under both. A tighter pace already earned a 30-minute trade2 penalty.
  */
-const TRADE_INTERVAL_MS = 4000;
-/** Four slots per call: 8–12 requests, under the 15/60 s IP policy. */
-const DEFAULT_MAX_SLOTS = 4;
+const TRADE_INTERVAL_MS = 5000;
+/** Three slots per call: at most 15 requests, under the 15/60 s IP policy. */
+const DEFAULT_MAX_SLOTS = 3;
 
-/** 4 s before every trade2 call: at most 15 requests in any 60 s window. */
+/** 5 s before every trade2 call: at most 12 requests in any 60 s window. */
 function pacedTrade(client: TradeApiClient, paceMs = TRADE_INTERVAL_MS): BandTrade {
   return {
     searchItems: async (league, query) => {
@@ -81,6 +81,15 @@ export async function resolvePoe2League(trade: TradeApiClient): Promise<string> 
     leagues.result[0];
   if (!picked?.id) throw new Error("trade2 returned no leagues; pass the league explicitly");
   return picked.id;
+}
+
+/** The trade API rejects anonymous weighted searches; fail before the first call. */
+export function requireTradeSession(): void {
+  if (!process.env.POE_SESSION_ID) {
+    throw new Error(
+      "POE_SESSION_ID is required for live trade2 pricing; anonymous searches are not used.",
+    );
+  }
 }
 
 export async function buildPoe2ShoppingPlan(
@@ -111,14 +120,17 @@ export async function buildPoe2ShoppingPlan(
   const candidates: Array<{ item: (typeof list.items)[number]; request: NonNullable<ReturnType<typeof bandRequestForSlot>> }> = [];
   for (const item of list.items) {
     if (!PRICEABLE_SLOTS.has(item.slot)) {
-      skipped.push({ slot: item.slot, note: "trade2 has no category for this slot" });
+      skipped.push({
+        slot: item.slot,
+        note: "not a priced gear slot (Arm/Leg/Charm/Flask); trade2 pricing covers the ten gear slots",
+      });
       continue;
     }
     const current = item.currentItem;
     const request = bandRequestForSlot(
       item.slot,
       deps.tier,
-      current ? { baseType: current.baseType, weaponDps: current.weaponDps } : undefined,
+      current ? { baseType: current.baseType } : undefined,
     );
     if (!request) {
       skipped.push({
@@ -188,7 +200,7 @@ const bandText = (plan: Poe2ShoppingPlan, band: BandResult): string[] => {
     ...(band.filter.dpsMin ? [`dps >= ${band.filter.dpsMin}`] : []),
     ...(band.filter.priceMaxExalted !== undefined ? [`price <= ${fmt(band.filter.priceMaxExalted)} ex`] : []),
   ];
-  lines.push(`  Filters: ${filters.join(", ")}`);
+  lines.push(`  Target (trade filter): ${filters.join(", ")}`);
   if (band.lots.length > 0) {
     const sample = band.lots
       .slice(0, 4)
@@ -217,13 +229,20 @@ export function formatPoe2ShoppingPlan(
   for (const [element, gap] of Object.entries(list.buildNeeds.resistanceGaps)) {
     if (gap > 0) needs.push(`${element} resistance +${Math.ceil(gap)}`);
   }
+  const withFourth = [...plan.markets.values()].filter(
+    (band) => band.fourthCheapestExalted !== null,
+  ).length;
+  const totalText =
+    withFourth === 0
+      ? "n/a (no priced band has a 4th lot)"
+      : `${fmt(plan.totalFourthExalted)} ex = ` +
+        `${fmt(plan.totalFourthExalted * rates.units.exalted)} chaos = ` +
+        `${fmt((plan.totalFourthExalted * rates.units.exalted) / rates.units.divine)} divine`;
   lines.push(
     `Build life: ${fmt(list.buildNeeds.life)} (no universal PoE2 life target is asserted)`,
     `Resistance gaps: ${needs.length > 0 ? needs.join(", ") : "none"}`,
-    `Total (priced slots, 4th lots): ${fmt(plan.totalFourthExalted)} ex = ` +
-      `${fmt(plan.totalFourthExalted * rates.units.exalted)} chaos = ` +
-      `${fmt((plan.totalFourthExalted * rates.units.exalted) / rates.units.divine)} divine`,
-    `Slots priced: ${plan.markets.size}; deferred: ${plan.deferred.length}; unpriced: ${plan.unpriced.length}; skipped: ${plan.skipped.length}`,
+    `Total (priced slots, 4th lots): ${totalText}`,
+    `Slots priced: ${plan.markets.size} (with a 4th lot: ${withFourth}); deferred: ${plan.deferred.length}; unpriced: ${plan.unpriced.length}; skipped: ${plan.skipped.length}`,
     "",
   );
 
@@ -246,8 +265,14 @@ export function formatPoe2ShoppingPlan(
       const band = plan.markets.get(slot);
       lines.push("", `### ${slot} — current: ${currentText(plan, slot)}`);
       if (item?.reason.length) lines.push(`Why: ${item.reason.join(", ")}`);
-      if (item) lines.push(`Target: ${item.recommendations[plan.tier].keyStats.join(", ")}`);
-      if (band) lines.push(...bandText(plan, band));
+      if (band) {
+        lines.push(...bandText(plan, band));
+      } else if (item) {
+        const guide = slot.startsWith("Weapon")
+          ? `same base type (${item.currentItem?.baseType ?? "unknown"}); DPS not filtered`
+          : item.recommendations[plan.tier].keyStats.join(", ");
+        lines.push(`Recommended stats: ${guide}`);
+      }
       const unpriced = plan.unpriced.find((entry) => entry.slot === slot);
       if (unpriced) lines.push(`Unpriced: ${unpriced.note}`);
     }
@@ -284,7 +309,7 @@ export function formatPoe2ShoppingPlan(
 
   lines.push(
     "",
-    "Not modelled: seller response, 0.5.5h item mods that PoB2 0.23.1 cannot parse, and map-tier availability. Prices are listing prices from the dated snapshot above.",
+    "Not modelled: seller response, 0.5.5h item mods that PoB2 0.23.1 cannot parse, and map-tier availability. Prices are live trade2 listing prices; only the currency rates come from the dated snapshot above.",
   );
   return lines.join("\n");
 }

@@ -1243,7 +1243,7 @@ export function getOptimizationToolSchemas(): ToolSchema[] {
     {
       name: "create_budget_build",
       truncatable: true,
-      description: "PoE2: price a budget version of the loaded build from real trade2 lots. Each gear slot gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; totals use the dated rates_poe2.json snapshot in Exalted/chaos/divine. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID. A missing league is resolved from trade2 and printed.",
+      description: "PoE2: price a budget version of the loaded build from real trade2 lots. Each priced slot (up to 3 per call; the rest are deferred to respect trade2 rate limits) gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; totals use the dated rates_poe2.json snapshot in Exalted/chaos/divine. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID. A missing league is resolved from trade2 and printed.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1916,7 +1916,7 @@ export function getTradeToolSchemas(): ToolSchema[] {
     {
       name: "generate_shopping_list",
       truncatable: true,
-      description: "PoE2: build a shopping list from the loaded build's needs and real trade2 lots. Each gear slot gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; prices are converted to Exalted/chaos/divine with the dated rates_poe2.json snapshot. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID; no price is guessed when the band or currency is unknown.",
+      description: "PoE2: build a shopping list from the loaded build's needs and real trade2 lots. Each priced slot (up to 3 per call; the rest are deferred to respect trade2 rate limits) gets a 4-20-lot band with the 4th-cheapest price, a median and a search link; prices are converted to Exalted/chaos/divine with the dated rates_poe2.json snapshot. Requires POE_TRADE_ENABLED=true and a POE_SESSION_ID; no price is guessed when the band or currency is unknown.",
       inputSchema: {
         type: "object",
         properties: {

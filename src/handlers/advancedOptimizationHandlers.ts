@@ -299,9 +299,9 @@ export async function handleCreateBudgetBuild(
         high: 'endgame',
       };
       const tier = tierMap[budgetTier] ?? 'budget';
-      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan, resolvePoe2League } = await import(
-        '../services/poe2Shopping.js'
-      );
+      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan, resolvePoe2League, requireTradeSession } =
+        await import('../services/poe2Shopping.js');
+      requireTradeSession();
       const league = leagueArg || process.env.POE2_LEAGUE || (await resolvePoe2League(context.tradeClient));
       const plan = await buildPoe2ShoppingPlan(
         {

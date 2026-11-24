@@ -40,7 +40,7 @@ assert.match(text, /Rate snapshot: 1 divine = /);
 assert.match(text, /Market: \d+ lots/);
 assert.match(text, /4th lot: /);
 assert.match(text, /https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\//);
-assert.match(text, /Total \(4th lots\): /);
+assert.match(text, /Total \(priced slots, 4th lots\): /);
 assert.doesNotMatch(text, /notSupported/);
 assert.doesNotMatch(text, /Tabula Rasa/);
 

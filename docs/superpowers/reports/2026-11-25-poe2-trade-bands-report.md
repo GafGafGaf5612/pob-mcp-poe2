@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 Branch: `poe2-port-foundation`
-Gate: `npm run test:poe2` → `{"ok":94,"notSupported":8,"skipped":11}`, 0 errors
+Gate: `npm run test:poe2` → `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
 Log: `builds/2026-11-23_poe2-port/logs/plan6-final-offline.log`
 
 ## Scope
@@ -44,8 +44,9 @@ x-rate-limit-ip: 8:10:60,15:60:120,60:300:1800,600:10800:3600
 
 The account policy is 3 requests / 5 s; the IP policy is the binding one for a
 multi-slot plan (15 requests / 60 s, 60 / 300 s, 600 / 10800 s). The
-`TradeApiClient` parser now reads `max:period:penalty` correctly (it previously
-read the period as the maximum).
+`TradeApiClient` parser now reads every comma-separated `max:period:penalty`
+rule and keeps the tightest remaining (it previously read only the first rule
+and mistook the period for the maximum).
 
 ## Finding: the first live gate earned a 30-minute penalty
 
@@ -56,18 +57,19 @@ The full gate passed, but the next live shopping call returned:
 Rate limited. Retry after 1800000ms
 ```
 
-Record: `builds/2026-11-23_poe2-port/logs/trade2-penalty.txt`. The 10-slot plan
-and the preceding live tests exceeded the IP windows, so the penalty was 30
-minutes, not the 60 s account penalty.
+Record: `builds/2026-11-23_poe2-port/logs/trade2-penalty.txt` (observed output,
+copied; not a raw HTTP capture — the penalty window blocked a fresh 429 capture).
+The 10-slot plan and the preceding live tests exceeded the IP windows, so the
+penalty was 30 minutes, not the 60 s account penalty.
 
 Fix:
 
-- at most **4 slots per call** (8–12 requests, under 15/60 s);
-- **4 s** between trade calls;
+- at most **3 slots per call** (up to 15 requests, under 15/60 s);
+- **5 s** between trade calls;
 - live tests only with `POE2_LIVE_TRADE=1` (`npm run test:poe2:live`);
-- the default `npm run test:poe2` is offline.
+- the default `npm run test:poe2` is offline (parity now skips `get_leagues`, `get_currency_rates` and `calculate_trading_profit`).
 
-Slots beyond the fourth are listed under `Deferred` with the reason, not
+Slots beyond the third are listed under `Deferred` with the reason, not
 silently dropped. A user can call the tool again for the rest.
 
 ## Band algorithm
@@ -92,21 +94,47 @@ silently dropped. A user can call the tool again for the rest.
 - `tests/poe2/bands.mjs`: **16–25 lots**, 4th lot **2–3 ex**, median 3–7.87 ex,
   band `ok`/`broad` depending on body-armour supply that minute.
 - `tests/poe2/shopping.mjs`: passed with `Market: N lots`, `4th lot:`, a
-  trade2 URL and `Total (4th lots)`.
+  trade2 URL and `Total (4th lots)` (the formatter now prints
+  `Total (priced slots, 4th lots)`).
 - `tests/poe2/budget.mjs`: passed with the same bands, no `Tabula Rasa`, no
   `< 50 Chaos Orbs`.
 
-After the penalty, the final 4-slot/deferred code was verified **offline**:
+After the penalty, the final 3-slot/deferred code was verified **offline**:
 
 - `tests/poe2/bands-offline.mjs`: cap at the 10th lot (2 searches, 1 fetch),
   widening by 10 life/res, divine conversion at 475.69 ex, unknown currency
   excluded and a 3-lot band marked `weak`.
-- `tests/poe2/shopping-plan.mjs`: 4 priced slots, 5 deferred, Arm/Leg/Charm
-  skipped, total 16 ex, `Deferred (5)` and `Total (priced slots, 4th lots)`.
+- `tests/poe2/shopping-plan.mjs`: 3 priced slots, 6 deferred, Arm/Leg/Charm
+  skipped, total 12 ex, `Deferred (6)` and `Total (priced slots, 4th lots)`;
+  a weak plan prints `n/a`, not `0 ex`.
 
 A live re-run of the final code is **not verified** until the 30-minute penalty
 expires; the next `POE2_LIVE_TRADE=1 npm run test:poe2:live` is the confirmation
 step.
+
+## Review fixes
+
+An independent review found three critical and seven important issues; all are
+fixed in the review-fix commit:
+
+- `test:poe2` was not offline: `get_leagues`, `get_currency_rates` and
+  `calculate_trading_profit` are now `NETWORK` skips in parity.
+- Live assertions still expected `Total (4th lots)`; they now expect
+  `Total (priced slots, 4th lots)`.
+- A weak band printed `0 ex`; the formatter now prints `n/a` and counts only
+  bands with a 4th lot.
+- The pacing arithmetic said 8–12 requests; a slot can make five, so the plan
+  is now 3 slots / 5 s (up to 15 requests).
+- Widening now also fires when fewer than four lots convert, not only when the
+  search total is below four.
+- PoE2 item text has no damage/APS lines, so weapons are searched by base type
+  and DPS is not filtered; the PoE1 summary/explicit double-count is guarded.
+- The formatter prints the actual trade filter as the target, not a different
+  PoE1 recommendation; weapons do not get a meaningless attack-DPS target.
+- Handlers now require `POE_SESSION_ID` before any trade call.
+- Live tests use a 5 s client/pacer and cannot run without `POE2_LIVE_TRADE=1`.
+- The rate-header parser reads all comma-separated policies and keeps the
+  tightest remaining.
 
 ## What is not modelled
 

@@ -14,7 +14,7 @@
 
 - PoE2 only. Every price comes from a real fetched lot; an unknown currency or an empty band is an error/`unpriced`, never zero.
 - A slot's band must contain 4–20 lots. A band with fewer than 4 is reported as `band: weak`; a band with more than 20 is tightened to the 10th fetched lot (one extra search, no second fetch).
-- trade2's account policy is **3 requests / 5 s** (measured `x-rate-limit-account: 3:5:60`); the IP policy is `8/10 s, 15/60 s, 60/300 s, 600/10800 s`. The shopping plan prices at most **4 slots per call**, paces every trade call by **4 s**, and defers the rest.
+- trade2's account policy is **3 requests / 5 s** (measured `x-rate-limit-account: 3:5:60`); the IP policy is `8/10 s, 15/60 s, 60/300 s, 600/10800 s`. The shopping plan prices at most **3 slots per call**, paces every trade call by **5 s**, and defers the rest.
 - Live trade tests run only with `POE2_LIVE_TRADE=1` (`npm run test:poe2:live`). A full gate with live tests priced 10 slots, exceeded the IP window and earned a **30-minute** `Retry after 1800000ms` penalty; the default `npm run test:poe2` must stay offline.
 - Budget denomination is **Exalted** (trade2's default price option); chaos and divine are conversions from the dated rate snapshot.
 - `POE_SESSION_ID` is required for live searches. No session means a clear error, not a guessed price.
@@ -199,7 +199,7 @@ Expected: FAIL with the current `notSupported` text.
 
 - [ ] **Step 3: Implement the plan builder and handler**
 
-Remove the PoE2 `notSupported` branch. If `context.tradeClient` is absent, throw `Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.` Build the shopping list with the existing service, then price at most 4 slots sequentially (4 s between calls; 4 slots keep the plan under the 15/60 s IP policy); the rest go to `deferred`. Add `baseType` and `weaponDps` to `currentItem` in `analyzeSlot` (`weaponDps = this.extractWeaponDPS(currentItem)`). A slot without a trade category or an empty weapon goes to `skipped`. Format slots in priority order with: current item, reason, target stats, `Market: N lots`, `4th lot: X ex`, `Median: Z ex`, a link, and up to three sample lots. The total sums the 4th-lot Exalted prices **of priced slots** and converts to chaos and divine; the deferred list says what was not priced and why. The default gate must not call trade2: live tests require `POE2_LIVE_TRADE=1`.
+Remove the PoE2 `notSupported` branch. If `context.tradeClient` is absent, throw `Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.` Build the shopping list with the existing service, then price at most 3 slots sequentially (5 s between calls; 3 slots make at most 15 requests, under the 15/60 s IP policy); the rest go to `deferred`. Add `baseType` to `currentItem` in `analyzeSlot`; do not filter weapon DPS, because PoE2 item text carries no damage/APS lines. A slot without a trade category or an empty weapon goes to `skipped`. Format slots in priority order with: current item, reason, the actual `Target (trade filter)`, `Market: N lots`, `4th lot: X ex`, `Median: Z ex`, a link, and up to three sample lots. The total sums the 4th-lot Exalted prices **of priced slots** and prints `n/a` when no band has a 4th lot; the deferred list says what was not priced and why. The default gate must not call trade2: live tests require `POE2_LIVE_TRADE=1`.
 
 Update the schema description: PoE2, real trade2 lots, Exalted/chaos/divine snapshot, 4–20 band, live session required.
 
@@ -297,7 +297,7 @@ git commit -m "docs(poe2): trade bands report and parity"
 
 ## Acceptance
 
-- [x] `generate_shopping_list` and `create_budget_build` answer from real trade2 lots, with league, rate date, 4th lot, median and a search link per slot; at most 4 slots per call, the rest deferred.
+- [x] `generate_shopping_list` and `create_budget_build` answer from real trade2 lots, with league, rate date, 4th lot, median and a search link per slot; at most 3 slots per call, the rest deferred.
 - [x] No PoE1 chaos tier text (`< 50 Chaos Orbs`, Tabula Rasa) remains in the PoE2 path.
 - [x] `npm run test:poe2` is green offline; `npm run test:poe2:live` is the only path that calls trade2.
 - [x] `AGENTS.md` unchanged.
@@ -305,14 +305,14 @@ git commit -m "docs(poe2): trade bands report and parity"
 ## Status (2026-11-25)
 
 Tasks 1–5 are implemented. Commits: `66da886` (rates), `9353f72` (bands),
-`10f977d` (shopping list), `791b595` (budget build), plus the 4-slot/4-s pacing
+`10f977d` (shopping list), `791b595` (budget build), plus the 3-slot/5-s pacing
 and offline tests committed with this report.
 
-Offline gate: `{"ok":94,"notSupported":8,"skipped":11}`, 0 errors
-(`builds/2026-11-23_poe2-port/logs/plan6-final-offline.log`).
+Offline gate: `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
+(`builds/2026-11-23_poe2-port/logs/plan6-review-fixes.log`).
 
 Live gate: the band/shopping/budget tests passed **before** the 30-minute
-trade2 penalty (see the report). The final 4-slot/deferred code is verified
+trade2 penalty (see the report). The final 3-slot/deferred code is verified
 offline only; `POE2_LIVE_TRADE=1 npm run test:poe2:live` is the pending live
 confirmation. This is recorded as "not verified" in
 `docs/superpowers/reports/2026-11-25-poe2-trade-bands-report.md`.

@@ -259,16 +259,36 @@ export class TradeApiClient {
     const stateHeader = response.headers.get('X-Rate-Limit-Account-State') ?? response.headers.get('X-Rate-Limit-Ip-State');
     const retryAfterHeader = response.headers.get('Retry-After');
 
-    if (limitHeader && stateHeader) {
-      // Header format is max:period:penalty; state is current:period:penalty.
-      const [maxRequests] = limitHeader.split(':').map(Number);
-      const [current] = stateHeader.split(':').map(Number);
+    // Each header is a comma-separated list of max:period:penalty rules; the
+    // state list has current:period:penalty in the same order.
+    const parseRules = (header: string): number[][] =>
+      header
+        .split(',')
+        .map((rule) => rule.split(':').map(Number))
+        .filter((rule) => rule.length >= 2 && rule.every((value) => Number.isFinite(value)));
 
-      this.rateLimitInfo = {
-        limit: maxRequests || 0,
-        remaining: Math.max(0, (maxRequests || 0) - (current || 0)),
-        retryAfter: retryAfterHeader ? parseInt(retryAfterHeader, 10) * 1000 : undefined,
-      };
+    if (limitHeader && stateHeader) {
+      const limitRules = parseRules(limitHeader);
+      const stateRules = parseRules(stateHeader);
+      let tightest: { limit: number; remaining: number } | null = null;
+
+      for (let index = 0; index < limitRules.length; index += 1) {
+        const [max] = limitRules[index];
+        const [current = 0] = stateRules[index] ?? [];
+        if (!(max > 0)) continue;
+        const remaining = Math.max(0, max - current);
+        if (!tightest || remaining < tightest.remaining) {
+          tightest = { limit: max, remaining };
+        }
+      }
+
+      if (tightest) {
+        this.rateLimitInfo = {
+          limit: tightest.limit,
+          remaining: tightest.remaining,
+          retryAfter: retryAfterHeader ? parseInt(retryAfterHeader, 10) * 1000 : undefined,
+        };
+      }
     }
   }
 

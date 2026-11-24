@@ -45,7 +45,7 @@ const text = response.content[0].text;
 assert.match(text, /=== PoE2 budget build: reference\.xml ===/);
 assert.match(text, /Rate snapshot: 1 divine = /);
 assert.match(text, /4th lot: /);
-assert.match(text, /Total \(4th lots\): /);
+assert.match(text, /Total \(priced slots, 4th lots\): /);
 assert.doesNotMatch(text, /Tabula Rasa/);
 assert.doesNotMatch(text, /< 50 Chaos Orbs/);
 assert.doesNotMatch(text, /notSupported/);

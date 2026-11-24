@@ -19,8 +19,8 @@
 
 ## Current state (2026-11-25)
 
-Parity: **94 ok / 8 notSupported / 11 skipped / 0 errors**
-(`builds/2026-11-23_poe2-port/logs/plan6-final-offline.log`).
+Parity: **91 ok / 8 notSupported / 14 skipped / 0 errors**
+(`builds/2026-11-23_poe2-port/logs/plan6-review-fixes.log`).
 
 Remaining `notSupported`:
 
@@ -30,7 +30,7 @@ Remaining `notSupported`:
 | `check_boss_readiness` | D | **done**: client bosses; Jamanra 188,875 HP, TTK from build DPS; skill damage not modelled |
 | `list_craftable_mods` | B | bench crafts do not exist in PoE2; runes/essences not wired |
 | `suggest_crafting` | B | no PoE2 crafting/price source |
-| `generate_shopping_list` | B | **done**: live trade2 bands, 4th lot/median, Exalted/chaos/divine; 4 slots per call (rate policy) |
+| `generate_shopping_list` | B | **done**: live trade2 bands, 4th lot/median, Exalted/chaos/divine; 3 slots per call (rate policy) |
 | `gem_upgrade_path` | B | PoE1 advice (20/21, Hillock); PoE2 gem rules need separate work |
 | `plan_leveling` | D | **done**: 29 rewards in 8 chapters, 24 weapon-set points, client area levels; 17/29 PoB2 levels differ from the 0.5.5h client and both are shown |
 | `create_budget_build` | D | **done**: same real band plan as the shopping list; no PoE1 chaos tiers |

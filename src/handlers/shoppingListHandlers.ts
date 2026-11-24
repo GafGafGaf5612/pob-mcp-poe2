@@ -39,9 +39,10 @@ export async function handleGenerateShoppingList(
       if (!context.tradeClient) {
         throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
       }
-      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan } = await import(
+      const { buildPoe2ShoppingPlan, formatPoe2ShoppingPlan, requireTradeSession } = await import(
         '../services/poe2Shopping.js'
       );
+      requireTradeSession();
       const plan = await buildPoe2ShoppingPlan(
         {
           buildService: context.buildService,

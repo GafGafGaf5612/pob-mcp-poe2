@@ -4,7 +4,7 @@
  * A band is one slot's live trade2 query, tightened until it holds 4–20 lots,
  * with the 4th-cheapest lot as the purchase price and the median as context.
  * The query is price-sorted, so the first fetch contains the cheapest lots;
- * the band then caps the price at the 4th (or 20th) lot and re-runs, which is
+ * the band then caps the price at the 10th fetched lot and re-runs, which is
  * what makes the "4–20" rule measurable instead of aspirational.
  *
  * Prices are converted from the listing currency with the dated
@@ -61,13 +61,17 @@ export interface BandResult {
 interface TierTarget {
   lifeMin: number;
   resMin: number;
-  weaponScale: number;
 }
 
+/**
+ * Tier policy, not a game rule: budget/medium/endgame move the pseudo-life and
+ * pseudo-total-elemental-resistance minimums. The actual band is whatever the
+ * market returns for these filters.
+ */
 const TIER_TARGETS: Record<BandTier, TierTarget> = {
-  budget: { lifeMin: 60, resMin: 60, weaponScale: 0.8 },
-  medium: { lifeMin: 80, resMin: 90, weaponScale: 1 },
-  endgame: { lifeMin: 100, resMin: 110, weaponScale: 1.2 },
+  budget: { lifeMin: 60, resMin: 60 },
+  medium: { lifeMin: 80, resMin: 90 },
+  endgame: { lifeMin: 100, resMin: 110 },
 };
 
 /** Slots the shopping service exposes, mapped to trade2 categories. */
@@ -87,14 +91,16 @@ export function slotCategory(slot: string): string | null {
 }
 
 /**
- * A category request for defensive/jewellery slots, a base-type + DPS request
- * for a weapon the build already wears. An empty weapon slot has no base, so
- * it returns null instead of searching a random weapon class.
+ * A category request for defensive/jewellery slots, a base-type-only request
+ * for a weapon the build already wears. PoE2 item text carries no damage/APS
+ * lines, so a DPS minimum would be invented; the base type is the axis. An
+ * empty weapon slot has no base, so it returns null instead of searching a
+ * random weapon class.
  */
 export function bandRequestForSlot(
   slot: string,
   tier: BandTier,
-  current?: { baseType?: string; weaponDps?: number },
+  current?: { baseType?: string },
 ): BandRequest | null {
   const targets = TIER_TARGETS[tier];
   const category = slotCategory(slot);
@@ -102,11 +108,7 @@ export function bandRequestForSlot(
     return { slot, category, lifeMin: targets.lifeMin, resMin: targets.resMin };
   }
   if (/^Weapon \d$/i.test(slot) && current?.baseType) {
-    const dpsMin =
-      current.weaponDps && current.weaponDps > 0
-        ? Math.max(1, Math.round(current.weaponDps * targets.weaponScale))
-        : undefined;
-    return { slot, baseType: current.baseType, lifeMin: 0, resMin: 0, dpsMin };
+    return { slot, baseType: current.baseType, lifeMin: 0, resMin: 0 };
   }
   return null;
 }
@@ -210,7 +212,7 @@ async function bandOnce(
 
 /**
  * Finds the 4–20-lot band for one slot. A weak first search is widened once by
- * 10 life/res; then a price cap at the 4th (or 20th) lot narrows a broad
+ * 10 life/res; then a price cap at the 10th fetched lot narrows a broad
  * result. A cap that races below 4 lots is discarded in favour of the wide
  * band, and the note says so.
  */
@@ -224,14 +226,14 @@ export async function findBand(
   let effective = { ...request };
   let wide = await bandOnce(trade, league, rates, effective);
 
-  if (wide.total < 4 && (effective.lifeMin > 0 || effective.resMin > 0)) {
+  if ((wide.total < 4 || wide.lots.length < 4) && (effective.lifeMin > 0 || effective.resMin > 0)) {
     effective = {
       ...effective,
       lifeMin: Math.max(0, effective.lifeMin - 10),
       resMin: Math.max(0, effective.resMin - 10),
     };
     wide = await bandOnce(trade, league, rates, effective);
-    notes.push("widened life/res by 10 because the first band had fewer than 4 lots");
+    notes.push("widened life/res by 10 because the first band had fewer than 4 priced lots");
   }
 
   // Broad bands are narrowed to the 10th fetched lot: one extra search, no

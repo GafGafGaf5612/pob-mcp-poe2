@@ -31,7 +31,7 @@ if (process.env.POE2_LIVE_TRADE !== "1") {
 process.env.POE_SESSION_ID = session;
 
 const league = process.env.POE2_LEAGUE || "Forbidden Rites";
-const trade = new TradeApiClient({ requestsPerSecond: 3 });
+const trade = new TradeApiClient({ requestsPerSecond: 0.2 });
 
 const leagues = await trade.getLeagues();
 assert.ok(leagues.result.some((entry) => entry.id === league), `league ${league} missing from trade2 leagues`);

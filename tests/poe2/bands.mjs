@@ -28,10 +28,12 @@ assert.equal(slotCategory("Body Armour"), "body armour");
 assert.equal(slotCategory("Ring 1"), "ring");
 assert.equal(slotCategory("Weapon 1"), null);
 assert.equal(bandRequestForSlot("Weapon 1", "budget", {}), null);
-assert.equal(bandRequestForSlot("Weapon 1", "budget", { baseType: "Expert Dualstring Bow", weaponDps: 200 }).dpsMin, 160);
+const weaponRequest = bandRequestForSlot("Weapon 1", "budget", { baseType: "Expert Dualstring Bow" });
+assert.equal(weaponRequest.baseType, "Expert Dualstring Bow");
+assert.equal(weaponRequest.dpsMin, undefined);
 
 const league = process.env.POE2_LEAGUE ?? "Forbidden Rites";
-const trade = new TradeApiClient({ requestsPerSecond: 3 });
+const trade = new TradeApiClient({ requestsPerSecond: 0.2 });
 const band = await findBand(trade, league, loadPoe2Rates(), {
   slot: "Body Armour",
   category: "body armour",
