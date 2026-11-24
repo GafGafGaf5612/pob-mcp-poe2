@@ -1,10 +1,12 @@
 {
   "game": "poe2",
   "pobVersion": "0.23.1",
-  "generatedAt": "2026-11-24T16:30:36.091Z",
+  "generatedAt": "2026-11-24T16:53:35.397Z",
   "sources": {
     "src/data/tree05.generated.ts": "26fd13883659faca05ae02538ce6dcc500d535fc25df3fd198a5deee4083ac2a",
     "src/data/gems05.generated.ts": "ae8e0c5f1e6fc957b43f361bd37540d66cabb201e2f725d90c183719c56f48a0",
+    "build/data/tree05.generated.js": "25f40ba23935a395ebcec79e23c16dd484d332cf0a5c2400be5235c65d2bc10f",
+    "build/data/gems05.generated.js": "de3a3d0f55871d518bdef397f9d8913b7bd269f8bbdccbc06050130e1058cef2",
     "TreeData/0_5/tree.lua": "20a3a60289ad8275860bfef2b9943f0144f7beaea3d38af603e7a473bda2e055",
     "Data/Gems.lua": "1ccea00a77c66dded39ee6c5d477d705c0e2602348d752982d075ac56136ffe1",
     "Data/Misc.lua": "84de8bf7081d1580146a4ed7f72b3aed32875e078ffd6da16f200c74a4e0ebe7"

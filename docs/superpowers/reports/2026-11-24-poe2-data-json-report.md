@@ -96,7 +96,7 @@ removed on exit. Deferred: compact one-line JSON is not diff-friendly.
 `node tests/poe2/data-json.mjs` before parity. Evidence:
 `builds/2026-11-23_poe2-port/logs/plan8-final.log`.
 
-## 8. Remaining ง4.3 data
+## 8. Remaining ยง4.3 data
 
 `scripts/generate-poe2-derived.mjs` writes the rest of the spec list:
 
@@ -117,7 +117,9 @@ units (`chaos: 1`) from the PoE2 poe.ninja feed: for `Forbidden Rites`,
 would invert every price. It is not part of `--check` (live data).
 
 Two spec numbers are stale for 0.5: the tree has **18** jewel sockets, not 31,
-and **966** gems, not 967. The files record the measured values.
+and **966** unique gem keys, not 967. `Data/Gems.lua` has 967 literal entries
+because `SkillGemSkeletalSniper` is defined twice; the JSON merges the keys. The
+files record the measured values.
 
 `campaign_route_poe2.json` is not generated: PoB2 has no campaign route, and a
 hand-written route would be an assumption. The report leaves it open rather

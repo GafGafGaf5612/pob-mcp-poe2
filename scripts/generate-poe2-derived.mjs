@@ -8,7 +8,6 @@
 // (src/data/*.generated.ts, built to build/data/*.generated.js); the monster
 // table comes from PoB2 Data/Misc.lua. All three are deterministic.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { createHash } from "node:crypto";
@@ -42,16 +41,23 @@ const root = layout.root ?? layout.src;
 function luaNumbers(source, name) {
   const body = source.match(new RegExp(`${name}\\s*=\\s*\\{([^}]*)\\}`))?.[1];
   if (!body) fail(`Data/Misc.lua has no ${name}`);
-  return body.split(",").map((value) => Number(value.trim())).filter(Number.isFinite);
+  return body
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0)
+    .map(Number)
+    .filter(Number.isFinite);
 }
 
 const miscPath = path.join(root, "Data", "Misc.lua");
 const misc = fs.readFileSync(miscPath, "utf8");
-const life = luaNumbers(misc, "monsterLifeTable").slice(0, 100);
-const damage = luaNumbers(misc, "monsterDamageTable").slice(0, 100);
-if (life.length !== 100 || damage.length !== 100) {
-  fail(`monster tables have ${life.length}/${damage.length} levels, expected 100`);
+const lifeAll = luaNumbers(misc, "monsterLifeTable");
+const damageAll = luaNumbers(misc, "monsterDamageTable");
+if (lifeAll.length < 100 || damageAll.length < 100) {
+  fail(`monster tables have ${lifeAll.length}/${damageAll.length} levels, expected at least 100`);
 }
+const life = lifeAll.slice(0, 100);
+const damage = damageAll.slice(0, 100);
 
 const sockets = Object.values(TREE05.nodes)
   .filter((node) => node.isJewelSocket)
@@ -89,12 +95,17 @@ const files = [
   },
 ];
 
+const hashFile = (file) =>
+  sha256(Buffer.from(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")));
+
 const sources = {
-  "src/data/tree05.generated.ts": sha256(fs.readFileSync(path.resolve("src/data/tree05.generated.ts"))),
-  "src/data/gems05.generated.ts": sha256(fs.readFileSync(path.resolve("src/data/gems05.generated.ts"))),
-  "TreeData/0_5/tree.lua": sha256(fs.readFileSync(path.join(root, "TreeData", "0_5", "tree.lua"))),
-  "Data/Gems.lua": sha256(fs.readFileSync(path.join(root, "Data", "Gems.lua"))),
-  "Data/Misc.lua": sha256(fs.readFileSync(miscPath)),
+  "src/data/tree05.generated.ts": hashFile(path.resolve("src/data/tree05.generated.ts")),
+  "src/data/gems05.generated.ts": hashFile(path.resolve("src/data/gems05.generated.ts")),
+  "build/data/tree05.generated.js": hashFile(path.resolve("build/data/tree05.generated.js")),
+  "build/data/gems05.generated.js": hashFile(path.resolve("build/data/gems05.generated.js")),
+  "TreeData/0_5/tree.lua": hashFile(path.join(root, "TreeData", "0_5", "tree.lua")),
+  "Data/Gems.lua": hashFile(path.join(root, "Data", "Gems.lua")),
+  "Data/Misc.lua": hashFile(miscPath),
 };
 
 const bodies = new Map();

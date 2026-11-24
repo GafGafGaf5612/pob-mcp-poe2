@@ -24,6 +24,7 @@ const MOD_FILES = ["ModItem", "ModRunes", "ModCharm", "ModFlask", "Essence", "Li
 const DUMPER = path.resolve("scripts", "dump-poe2-data.lua");
 const checkOnly = process.argv.includes("--check");
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
+const hashFile = (file) => sha256(Buffer.from(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")));
 
 function fail(message) {
   console.error(`generate-poe2-data: ${message}`);
@@ -114,13 +115,13 @@ for (const output of outputs) {
 const sourceHashes = {};
 for (const output of outputs) {
   for (const file of output.inputs) {
-    sourceHashes[file] = sha256(fs.readFileSync(path.join(root, file)));
+    sourceHashes[file] = hashFile(path.join(root, file));
   }
 }
 const specialSources = {};
 for (const name of specialNames) {
-  specialSources[`Data/Uniques/Special/${name}`] = sha256(
-    fs.readFileSync(path.join(dataDir, "Uniques", "Special", name)),
+  specialSources[`Data/Uniques/Special/${name}`] = hashFile(
+    path.join(dataDir, "Uniques", "Special", name),
   );
 }
 
@@ -146,7 +147,7 @@ if (checkOnly) {
     fail(`PoB2 version ${layout.version} changed from ${manifest.pobVersion}; run without --check`);
   }
   for (const [file, hash] of Object.entries(manifest.skipped?.["Data/Uniques/Special"]?.sources ?? {})) {
-    if (sha256(fs.readFileSync(path.join(root, file))) !== hash) fail(`${file} changed; run without --check`);
+    if (hashFile(path.join(root, file)) !== hash) fail(`${file} changed; run without --check`);
   }
   console.log(`poe2 data: up to date (${outputs.length} files)`);
   process.exit(0);

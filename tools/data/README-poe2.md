@@ -66,8 +66,9 @@ node scripts/generate-poe2-derived.mjs
 node scripts/generate-poe2-derived.mjs --check
 ```
 
-The 0.5 tree has **18** jewel sockets and **966** gems; the design doc's
-"31 socket / 967 gems" predates 0.5 and is stale.
+The 0.5 tree has **18** jewel sockets and **966** unique gem keys; the design
+doc's "31 sockets / 967 gems" is stale. `Data/Gems.lua` has 967 literal entries
+because `SkillGemSkeletalSniper` is defined twice; the JSON keys merge them.
 
 ## Rates
 

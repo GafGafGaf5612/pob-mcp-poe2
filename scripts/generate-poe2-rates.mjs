@@ -32,6 +32,9 @@ try {
 }
 
 const chaosLine = overview.lines.find((line) => line.id === overview.secondary);
+if (overview.secondary !== "chaos") {
+  fail(`feed secondary is ${overview.secondary}, expected chaos`);
+}
 if (!chaosLine || !(chaosLine.unitsPerPrimary > 0)) {
   fail(`feed has no usable ${overview.secondary} line`);
 }
