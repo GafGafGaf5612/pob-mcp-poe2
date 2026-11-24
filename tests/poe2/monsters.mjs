@@ -83,7 +83,13 @@ assert.deepEqual(design.bossIndices, [2490]);
 
 const area = areaMonsters("Design");
 assert.equal(area.bosses.length, 1);
-assert.ok(area.bosses[0].name, "boss name is empty");
+assert.equal(area.bosses[0].id, "Metadata/Monsters/RitualWendigo/RitualWendigoBoss");
+assert.equal(area.bosses[0].name, "The Bodach");
+
+// The returned arrays are copies: mutating one must not poison the cache.
+design.bossIndices.push(999);
+assert.deepEqual(worldArea("Design").bossIndices, [2490]);
+assert.equal(areaMonsters("Design").bosses.length, 1);
 
 assert.throws(() => worldArea("NoSuchArea"), /NoSuchArea/);
 console.log("PASS monsters: world areas");

@@ -39,8 +39,7 @@ The JSON keeps raw client indices for `foreignrow` columns. The module joins:
 - `WorldAreas.Bosses_MonsterVarietiesKeys` / `Monsters_…` → `MonsterVarieties`
   row indices.
 
-`bossIndices`/`monsterIndices` are the raw row indices (resolved by
-`areaMonsters`), not monster ids.
+`bossIndices`/`monsterIndices` are the raw row indices (resolved by `areaMonsters`), not monster ids. They are returned as copies: mutating one does not affect later lookups.
 
 ## Resistance profiles
 
@@ -62,6 +61,8 @@ and say so.
 ## Verification
 
 `node tests/poe2/monsters.mjs` checks the level-1/100 anchors, the monkey and
-burrower joins, `Design → The Bodach`, and — when PoB2 is installed — all 100
-levels against `Data/Misc.lua` `monsterLifeTable`/`monsterDamageTable`. The
-client tables and PoB2 agree on all 100 levels (0 mismatches).
+burrower joins, `Design → The Bodach` (exact id and name), and — when PoB2 is
+installed — all 100 levels against `Data/Misc.lua`
+`monsterLifeTable`/`monsterDamageTable`. The client tables and PoB2 agree on all
+100 levels (0 mismatches).
+

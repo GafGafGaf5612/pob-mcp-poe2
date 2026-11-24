@@ -299,7 +299,7 @@ git push origin poe2-port-foundation
 - [ ] `defaultMonsterStats(1).life === 15`, `defaultMonsterStats(100).life === 56106`.
 - [ ] All 100 levels match PoB2 `monsterLifeTable`/`monsterDamageTable`.
 - [ ] `monsterVariety("…/MonkeyJungle").name === "Feral Primate"`, life/damage 65.
-- [ ] `worldArea("Design").bossIds` is `[2490]`; `areaMonsters("Design").bosses[0].name` is non-empty.
+- [ ] `worldArea("Design").bossIndices` is `[2490]`; `areaMonsters("Design").bosses[0]` is exactly `The Bodach` (`Metadata/Monsters/RitualWendigo/RitualWendigoBoss`).
 - [ ] Unknown ids/levels throw with the requested key.
 - [ ] `npm run test:poe2` is green.
 

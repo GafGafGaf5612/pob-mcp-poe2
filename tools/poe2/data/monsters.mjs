@@ -162,8 +162,8 @@ export function worldArea(id) {
     isMapArea: row.IsMapArea,
     isUniqueMapArea: row.IsUniqueMapArea,
     maxLevel: row.MaxLevel,
-    bossIndices: row.Bosses_MonsterVarietiesKeys ?? [],
-    monsterIndices: row.Monsters_MonsterVarietiesKeys ?? [],
+    bossIndices: [...(row.Bosses_MonsterVarietiesKeys ?? [])],
+    monsterIndices: [...(row.Monsters_MonsterVarietiesKeys ?? [])],
   };
 }
 

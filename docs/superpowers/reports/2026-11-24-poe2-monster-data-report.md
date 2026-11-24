@@ -72,3 +72,23 @@ list.
 
 `npm run test:poe2` now runs `node tests/poe2/monsters.mjs` before parity.
 Evidence: `builds/2026-11-23_poe2-port/logs/plan6-final.log`.
+
+## 7. Review fixes
+
+Independent review of `d3ab0b7..3177c9e` found two Important defects:
+
+1. **The area arrays were the cache itself.** `worldArea()` returned
+   `bossIndices`/`monsterIndices` by reference, so `push()` on one lookup
+   changed every later lookup (verified: `Design` became `[2490, 5]` and a new
+   `areaMonsters` returned an extra boss). They are now copies; the test mutates
+   one and re-reads, which failed before the fix and passes after.
+2. **The area test could not catch an off-by-one.** It only checked that the
+   boss name was non-empty, and rows ±1 also have names. It now asserts the
+   exact id and name: `Metadata/Monsters/RitualWendigo/RitualWendigoBoss`,
+   `The Bodach`.
+
+Deferred minors: `resolveAreaMonsters` joins by array position rather than the
+`_index` map (no current difference); `monster()` is a redundant alias;
+numeric-string levels throw a misleading "no row" error; nullable edges
+(`MonsterType`, non-array resistance lists) are untested.
+
