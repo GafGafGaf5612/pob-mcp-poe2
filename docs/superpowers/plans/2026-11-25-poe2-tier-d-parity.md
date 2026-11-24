@@ -19,8 +19,8 @@
 
 ## Current state (2026-11-25)
 
-Parity: **94 ok / 10 notSupported / 9 skipped / 0 errors**
-(`builds/2026-11-23_poe2-port/logs/plan5-leveling.log`).
+Parity: **94 ok / 8 notSupported / 11 skipped / 0 errors**
+(`builds/2026-11-23_poe2-port/logs/plan6-final-offline.log`).
 
 Remaining `notSupported`:
 
@@ -30,10 +30,10 @@ Remaining `notSupported`:
 | `check_boss_readiness` | D | **done**: client bosses; Jamanra 188,875 HP, TTK from build DPS; skill damage not modelled |
 | `list_craftable_mods` | B | bench crafts do not exist in PoE2; runes/essences not wired |
 | `suggest_crafting` | B | no PoE2 crafting/price source |
-| `generate_shopping_list` | B | per-slot prices are hard-coded PoE1 chaos tiers; a conversion would be invented |
+| `generate_shopping_list` | B | **done**: live trade2 bands, 4th lot/median, Exalted/chaos/divine; 4 slots per call (rate policy) |
 | `gem_upgrade_path` | B | PoE1 advice (20/21, Hillock); PoE2 gem rules need separate work |
 | `plan_leveling` | D | **done**: 29 rewards in 8 chapters, 24 weapon-set points, client area levels; 17/29 PoB2 levels differ from the 0.5.5h client and both are shown |
-| `create_budget_build` | D | blocked: needs live per-slot lots and an Exalted/chaos budget model (trade-band slice), not renamed PoE1 chaos tiers |
+| `create_budget_build` | D | **done**: same real band plan as the shopping list; no PoE1 chaos tiers |
 | cluster jewels ×3 | C | PoE2 has no cluster jewels |
 | `suggest_watchers_eye` | C | not in PoB2 data |
 | `find_arbitrage` | C | single rate per currency, no spread |
@@ -102,6 +102,6 @@ Depends on trade bands and rates; implement only after Tasks 2–4, with real lo
 
 ## Acceptance
 
-- [ ] Parity stays at 0 errors; each Tier B/D tool is either working with a test or has a reason naming the missing data.
-- [ ] `npm run test:poe2` is green.
-- [ ] README/`.mcp.json` match the PoE2 setup.
+- [x] Parity stays at 0 errors; each Tier B/D tool is either working with a test or has a reason naming the missing data.
+- [x] `npm run test:poe2` is green (offline; live trade is `npm run test:poe2:live`).
+- [x] README/`.mcp.json` match the PoE2 setup.

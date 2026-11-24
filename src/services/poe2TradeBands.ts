@@ -149,11 +149,12 @@ async function bandOnce(
   rates: Poe2Rates,
   request: BandRequest,
   priceMaxExalted?: number,
+  fetchLots = true,
 ): Promise<BandResult> {
   const search = await trade.searchItems(league, buildQuery(request, priceMaxExalted));
   // One fetch covers at most 10 ids; the account policy for trade2 search is
   // 3 requests / 5 s, so a second fetch would starve the rest of the plan.
-  const ids = (search.result ?? []).slice(0, 10);
+  const ids = fetchLots ? (search.result ?? []).slice(0, 10) : [];
   const listings = ids.length > 0 ? await trade.fetchItems(ids, search.id) : [];
   const notes: string[] = [];
   const lots: BandLot[] = [];
@@ -185,7 +186,8 @@ async function bandOnce(
   lots.sort((a, b) => a.exalted - b.exalted);
   const prices = lots.map((lot) => lot.exalted);
   const total = Number(search.total ?? 0);
-  const band: BandResult["band"] = total < 4 ? "weak" : total > 20 ? "broad" : "ok";
+  const band: BandResult["band"] =
+    total < 4 || lots.length < 4 ? "weak" : total > 20 ? "broad" : "ok";
 
   return {
     slot: request.slot,
@@ -241,7 +243,7 @@ export async function findBand(
 
   if (capPrice !== null && capPrice > 0) {
     const cap = Math.ceil(capPrice * 100) / 100;
-    const capped = await bandOnce(trade, league, rates, effective, cap);
+    const capped = await bandOnce(trade, league, rates, effective, cap, false);
     if (capped.total >= 4) {
       return {
         ...wide,

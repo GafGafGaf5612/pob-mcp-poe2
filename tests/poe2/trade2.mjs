@@ -24,6 +24,10 @@ if (!session) {
   log("SKIP: POE_SESSION_ID is not configured (trade2 live gate)");
   process.exit(0);
 }
+if (process.env.POE2_LIVE_TRADE !== "1") {
+  log("SKIP: POE2_LIVE_TRADE is not 1 (trade2 live gate)");
+  process.exit(0);
+}
 process.env.POE_SESSION_ID = session;
 
 const league = process.env.POE2_LEAGUE || "Forbidden Rites";

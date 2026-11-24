@@ -12,6 +12,10 @@ if (!session) {
   console.log("SKIP bands: POE_SESSION_ID is not configured");
   process.exit(0);
 }
+if (process.env.POE2_LIVE_TRADE !== "1") {
+  console.log("SKIP bands: set POE2_LIVE_TRADE=1 to run the live trade gate");
+  process.exit(0);
+}
 process.env.POE_SESSION_ID = session;
 
 const { TradeApiClient } = await import("../../build/services/tradeClient.js");

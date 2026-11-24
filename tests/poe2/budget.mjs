@@ -12,8 +12,15 @@ if (!session) {
   console.log("SKIP budget: POE_SESSION_ID is not configured");
   process.exit(0);
 }
+if (process.env.POE2_LIVE_TRADE !== "1") {
+  console.log("SKIP budget: set POE2_LIVE_TRADE=1 to run the live trade gate");
+  process.exit(0);
+}
 process.env.POE_SESSION_ID = session;
 process.env.POB_GAME = "poe2";
+
+// The previous live test may have used the 3-request/5-s account window.
+await new Promise((resolve) => setTimeout(resolve, 5000));
 
 const { BuildService } = await import("../../build/services/buildService.js");
 const { TradeApiClient } = await import("../../build/services/tradeClient.js");

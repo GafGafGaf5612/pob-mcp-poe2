@@ -25,6 +25,7 @@ export interface Poe2ShoppingPlan {
   markets: Map<string, BandResult>;
   unpriced: Array<{ slot: string; note: string }>;
   skipped: Array<{ slot: string; note: string }>;
+  deferred: Array<{ slot: string; note: string }>;
   rates: Poe2Rates;
   tier: BandTier;
   totalFourthExalted: number;
@@ -45,7 +46,28 @@ const PRICEABLE_SLOTS = new Set([
 ]);
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-const TRADE_INTERVAL_MS = 1800;
+/**
+ * 4 s between trade2 calls. The measured account policy is 3/5 s and the IP
+ * policy is 15/60 s; pricing four slots makes at most 12 requests, which stays
+ * under both. A tighter pace already earned a 30-minute trade2 penalty.
+ */
+const TRADE_INTERVAL_MS = 4000;
+/** Four slots per call: 8–12 requests, under the 15/60 s IP policy. */
+const DEFAULT_MAX_SLOTS = 4;
+
+/** 4 s before every trade2 call: at most 15 requests in any 60 s window. */
+function pacedTrade(client: TradeApiClient, paceMs = TRADE_INTERVAL_MS): BandTrade {
+  return {
+    searchItems: async (league, query) => {
+      await sleep(paceMs);
+      return client.searchItems(league, query);
+    },
+    fetchItems: async (ids, queryId) => {
+      await sleep(paceMs);
+      return client.fetchItems(ids, queryId);
+    },
+  };
+}
 
 /**
  * The league a tool without an explicit league should price against: the first
@@ -61,26 +83,15 @@ export async function resolvePoe2League(trade: TradeApiClient): Promise<string> 
   return picked.id;
 }
 
-/** 1.8 s before every trade2 call: at most 3 requests in any 5 s window. */
-function pacedTrade(client: TradeApiClient): BandTrade {
-  return {
-    searchItems: async (league, query) => {
-      await sleep(TRADE_INTERVAL_MS);
-      return client.searchItems(league, query);
-    },
-    fetchItems: async (ids, queryId) => {
-      await sleep(TRADE_INTERVAL_MS);
-      return client.fetchItems(ids, queryId);
-    },
-  };
-}
-
 export async function buildPoe2ShoppingPlan(
   deps: {
     buildService: BuildService;
     tradeClient: TradeApiClient;
     league: string;
     tier: BandTier;
+    maxSlots?: number;
+    /** Test hook: 0 removes the 4 s trade pacing. */
+    paceMs?: number;
   },
   buildName: string,
 ): Promise<Poe2ShoppingPlan> {
@@ -93,19 +104,16 @@ export async function buildPoe2ShoppingPlan(
   const markets = new Map<string, BandResult>();
   const unpriced: Poe2ShoppingPlan["unpriced"] = [];
   const skipped: Poe2ShoppingPlan["skipped"] = [];
-  const trade = pacedTrade(deps.tradeClient);
+  const trade = pacedTrade(deps.tradeClient, deps.paceMs);
   let rateLimited: string | null = null;
 
+  const maxSlots = deps.maxSlots ?? DEFAULT_MAX_SLOTS;
+  const candidates: Array<{ item: (typeof list.items)[number]; request: NonNullable<ReturnType<typeof bandRequestForSlot>> }> = [];
   for (const item of list.items) {
     if (!PRICEABLE_SLOTS.has(item.slot)) {
       skipped.push({ slot: item.slot, note: "trade2 has no category for this slot" });
       continue;
     }
-    if (rateLimited) {
-      unpriced.push({ slot: item.slot, note: `skipped after a rate limit: ${rateLimited}` });
-      continue;
-    }
-
     const current = item.currentItem;
     const request = bandRequestForSlot(
       item.slot,
@@ -119,6 +127,23 @@ export async function buildPoe2ShoppingPlan(
       });
       continue;
     }
+    candidates.push({ item, request });
+  }
+  const selected = new Set(candidates.slice(0, maxSlots).map((entry) => entry.item.slot));
+  const deferred: Poe2ShoppingPlan["deferred"] = candidates
+    .slice(maxSlots)
+    .map((entry) => ({
+      slot: entry.item.slot,
+      note: `not priced in this call (max ${maxSlots} slots; trade2 rate policy)`,
+    }));
+
+  for (const { item, request } of candidates) {
+    if (!selected.has(item.slot)) continue;
+    if (rateLimited) {
+      unpriced.push({ slot: item.slot, note: `skipped after a rate limit: ${rateLimited}` });
+      continue;
+    }
+
     try {
       markets.set(item.slot, await findBand(trade, deps.league, rates, request));
     } catch (error) {
@@ -139,7 +164,7 @@ export async function buildPoe2ShoppingPlan(
     if (band.fourthCheapestExalted !== null) totalFourthExalted += band.fourthCheapestExalted;
   }
 
-  return { list, markets, unpriced, skipped, rates, tier: deps.tier, totalFourthExalted };
+  return { list, markets, unpriced, skipped, deferred, rates, tier: deps.tier, totalFourthExalted };
 }
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
@@ -195,10 +220,10 @@ export function formatPoe2ShoppingPlan(
   lines.push(
     `Build life: ${fmt(list.buildNeeds.life)} (no universal PoE2 life target is asserted)`,
     `Resistance gaps: ${needs.length > 0 ? needs.join(", ") : "none"}`,
-    `Total (4th lots): ${fmt(plan.totalFourthExalted)} ex = ` +
+    `Total (priced slots, 4th lots): ${fmt(plan.totalFourthExalted)} ex = ` +
       `${fmt(plan.totalFourthExalted * rates.units.exalted)} chaos = ` +
       `${fmt((plan.totalFourthExalted * rates.units.exalted) / rates.units.divine)} divine`,
-    `Slots priced: ${plan.markets.size}; unpriced: ${plan.unpriced.length}; skipped: ${plan.skipped.length}`,
+    `Slots priced: ${plan.markets.size}; deferred: ${plan.deferred.length}; unpriced: ${plan.unpriced.length}; skipped: ${plan.skipped.length}`,
     "",
   );
 
@@ -246,6 +271,14 @@ export function formatPoe2ShoppingPlan(
       "",
       `Not priced (${plan.skipped.length}): ` +
         plan.skipped.map((entry) => `${entry.slot} (${entry.note})`).join("; "),
+    );
+  }
+
+  if (plan.deferred.length > 0) {
+    lines.push(
+      "",
+      `Deferred (${plan.deferred.length}): ` +
+        plan.deferred.map((entry) => `${entry.slot} (${entry.note})`).join("; "),
     );
   }
 
