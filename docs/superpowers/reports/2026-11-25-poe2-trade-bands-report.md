@@ -3,6 +3,7 @@
 Date: 2026-11-25
 Branch: `poe2-port-foundation`
 Gate: `npm run test:poe2` → `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
+Live trade/network: `npm run test:poe2:live` PASS; live parity `{"ok":98,"notSupported":8,"skipped":7}`, 0 errors
 Log: `builds/2026-11-23_poe2-port/logs/plan6-review-fixes.log`
 
 ## Scope
@@ -114,6 +115,33 @@ Final live gate (2026-11-25, after the penalty and the limiter fix):
 The pricing tools still convert with the dated `rates_poe2.json` snapshot
 (1 divine = 15.1745 chaos); the live 17.3040 is the separate
 `get_currency_rates` check, and every answer prints the snapshot it used.
+
+## Live network parity (2026-11-25)
+
+`POE2_LIVE_NETWORK=1 node tools/poe2/tool-parity.mjs` with the real session:
+`{"ok":98,"notSupported":8,"skipped":7}`, 0 errors
+(`builds/2026-11-23_poe2-port/logs/plan6-network-live.log`). Every live network
+tool answered with real data:
+
+| Tool | Result |
+|---|---|
+| `search_trade_items` | body armour, max 5 ex → 10,000 found, 3 shown |
+| `get_item_price` | Defiance of Destiny, unique → 4,049 listings |
+| `compare_trade_items` | own live test: two real body-armour lots compared (`tests/poe2/compare-trade.mjs`) |
+| `find_resistance_gear` | 40 fire, 20 ex cap, Helmet → 3 lots (1 transmute ≈ 2.17 ex) |
+| `find_weighted_trade_items` | Helmet, reference build → 10,000 found, 3 shown |
+| `get_leagues` | 6 leagues, Forbidden Rites present |
+| `get_currency_rates` | live poe.ninja divine/chaos feed |
+| `calculate_trading_profit` | divine → chaos → divine chain |
+
+An earlier `find_resistance_gear` call asked for 60 fire + 60 cold + 60
+lightning **on one item** and returned none; that is correct (no single helmet
+carries 180 total resistance). The realistic 40-fire request finds lots.
+
+Skipped in that live run and why: `compare_trade_items` is covered by its own
+live test (`tests/poe2/compare-trade.mjs`, two real ids), `lua_import_pobb`
+needs a real paste, and `generate_shopping_list`/`create_budget_build` have
+their own live gate above.
 
 Offline coverage of the final 3-slot/deferred code:
 

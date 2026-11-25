@@ -68,8 +68,16 @@ const args = {
   find_item_upgrades: { slot: "Helmet" },
   find_optimal_links: { build_name: "reference.xml", link_count: 5 },
   find_path_to_node: { target_node_id: "51213" },
-  find_resistance_gear: { league: "Forbidden Rites" },
-  find_weighted_trade_items: { league: "Forbidden Rites", slot: "Helmet" },
+  find_resistance_gear: {
+    league: "Forbidden Rites",
+    fire_resist_needed: 40,
+    max_price_per_item: 20,
+    total_budget: 100,
+    currency: "exalted",
+    slots: ["Helmet"],
+    limit: 3,
+  },
+  find_weighted_trade_items: { league: "Forbidden Rites", slot: "Helmet", limit: 3 },
   gem_upgrade_path: { build_name: "reference.xml" },
   generate_shopping_list: { build_name: "reference.xml", league: "Forbidden Rites" },
   generate_weighted_trade_query: { slot: "Helmet" },
@@ -79,7 +87,7 @@ const args = {
   get_config: {},
   get_currency_rates: { league: "Forbidden Rites" },
   get_equipped_items: {},
-  get_item_price: { item_name: "Exalted Orb", league: "Forbidden Rites" },
+  get_item_price: { item_name: "Defiance of Destiny", league: "Forbidden Rites", rarity: "unique" },
   get_leagues: {},
   get_nearby_nodes: {},
   get_passive_upgrades: { limit: 3 },
@@ -123,7 +131,7 @@ const args = {
   save_tree: { build_name: "reference-save.xml", nodes: [] },
   search_cluster_jewels: { league: "Forbidden Rites", jewel_size: "Large" },
   search_stats: { query: "maximum life" },
-  search_trade_items: { league: "Forbidden Rites" },
+  search_trade_items: { league: "Forbidden Rites", item_type: "body armour", max_price: 5, limit: 3 },
   search_tree_nodes: { query: "Attack Speed" },
   select_item_set: { id: 1 },
   select_spec: { index: 1 },
@@ -156,6 +164,17 @@ const NETWORK = new Set([
   "search_trade_items", "get_item_price", "compare_trade_items", "find_resistance_gear",
   "find_weighted_trade_items", "generate_shopping_list", "create_budget_build",
   "get_leagues", "get_currency_rates", "calculate_trading_profit", "lua_import_pobb",
+]);
+// Live network mode covers the trade2/poe.ninja tools that do not need a
+// dynamic fixture; shopping/budget have their own live tests, compare_trade_items
+// needs two real ids, and lua_import_pobb needs a real paste.
+const LIVE_NETWORK =
+  process.env.POE2_LIVE_NETWORK === "1" || process.env.POE2_LIVE_TRADE === "1";
+const NETWORK_LIVE_SKIP = new Set([
+  "compare_trade_items",
+  "lua_import_pobb",
+  "generate_shopping_list",
+  "create_budget_build",
 ]);
 
 const SKIP = new Set([
@@ -197,6 +216,10 @@ const prepare = {
   load_config_preset: async () => call("save_config_preset", { name: "parity" }),
   restore_snapshot: async () =>
     call("snapshot_build", { build_name: "reference.xml", description: "parity", tag: "latest" }),
+  // Weighted search asks the loaded build for its stat weights; the build must
+  // be in the bridge before find_weighted_trade_items runs.
+  find_weighted_trade_items: async () =>
+    call("lua_load_build", { build_name: "reference.xml" }),
 };
 // delete_spec must see the spec its prepare call created.
 const NO_RELOAD = new Set(["delete_spec"]);
@@ -222,8 +245,13 @@ try {
       continue;
     }
     if (NETWORK.has(name)) {
-      results.push({ name, status: "skipped", text: "network/import tool; covered by its own gate" });
-      continue;
+      if (!LIVE_NETWORK || NETWORK_LIVE_SKIP.has(name)) {
+        results.push({ name, status: "skipped", text: "network/import tool; covered by its own gate" });
+        continue;
+      }
+      // 10 s between live network tools: each tool may make a small burst of
+      // requests, and trade2's IP policy is 15 requests / 60 s.
+      await new Promise((resolve) => setTimeout(resolve, 10000));
     }
     if (SKIP.has(name)) {
       results.push({ name, status: "skipped", text: "lifecycle tool; covered by the boot/reference gate" });

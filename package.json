@@ -54,7 +54,7 @@
     "generate:poe2-derived": "node scripts/generate-poe2-derived.mjs",
     "generate:poe2-derived:check": "node scripts/generate-poe2-derived.mjs --check",
     "generate:poe2-rates": "node scripts/generate-poe2-rates.mjs",
-    "test:poe2:live": "node node_modules/typescript/bin/tsc && node tests/poe2/trade2.mjs && node tests/poe2/bands.mjs && node tests/poe2/shopping.mjs && node tests/poe2/budget.mjs"
+    "test:poe2:live": "node node_modules/typescript/bin/tsc && node tests/poe2/trade2.mjs && node tests/poe2/compare-trade.mjs && node tests/poe2/bands.mjs && node tests/poe2/shopping.mjs && node tests/poe2/budget.mjs && node tools/poe2/tool-parity.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

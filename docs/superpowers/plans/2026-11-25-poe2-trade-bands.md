@@ -316,3 +316,11 @@ integer-reservoir fix (`builds/2026-11-23_poe2-port/logs/plan6-live-final.log`):
 trade2, bands (18 lots, 4th 5.00 ex, median 5.00 ex), shopping and budget all
 passed. The first live re-run hung on `requestsPerSecond: 0.2`; the limiter now
 uses integer reservoirs + `minTimeMs`, pinned by `tests/poe2/trade-limiter.mjs`.
+
+Live network parity: **PASS** (`plan6-network-live.log`),
+`{"ok":98,"notSupported":8,"skipped":7}`, 0 errors: `search_trade_items`,
+`get_item_price`, `find_resistance_gear`, `find_weighted_trade_items`,
+`get_leagues`, `get_currency_rates` and `calculate_trading_profit` answered with
+real data. `compare_trade_items` has its own live test
+(`tests/poe2/compare-trade.mjs`, two real ids); `lua_import_pobb` needs a real
+paste; shopping/budget have their own live gate.
