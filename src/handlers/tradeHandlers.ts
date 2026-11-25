@@ -16,20 +16,76 @@ interface TradeContext {
   ninjaClient?: PoeNinjaClient;
 }
 
+const MAX_WEIGHTED_STATS = 8;
+
+/**
+ * trade2 rejects a weighted search with 25 stats as "Query is too complex".
+ * Keep the highest-weight stats and scale the weighted-sum minimum so the
+ * remaining filters still describe the same relative quality.
+ */
+export function trimWeightedQuery(query: TradeQuery): { query: TradeQuery; note: string | null } {
+  const clone = JSON.parse(JSON.stringify(query)) as TradeQuery;
+  let removed = 0;
+
+  for (const group of clone.query?.stats ?? []) {
+    if (group.type !== 'weight' || !group.filters || group.filters.length <= MAX_WEIGHTED_STATS) continue;
+    const before = group.filters.length;
+    const weights = group.filters.map((filter) => Number(filter.value?.weight) || 0);
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    const ranked = group.filters
+      .map((filter, index) => ({ filter, weight: weights[index] }))
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, MAX_WEIGHTED_STATS);
+    const keptWeight = ranked.reduce((sum, entry) => sum + entry.weight, 0);
+    if (group.value?.min !== undefined && totalWeight > 0) {
+      group.value = {
+        ...group.value,
+        min: Math.floor(group.value.min * (keptWeight / totalWeight)),
+      };
+    }
+    group.filters = ranked.map((entry) => entry.filter);
+    removed += before - group.filters.length;
+  }
+
+  return {
+    query: clone,
+    note:
+      removed > 0
+        ? `Weighted query trimmed by ${removed} stats (trade2 complexity limit; kept the top ${MAX_WEIGHTED_STATS}).`
+        : null,
+  };
+}
+
 export async function handleFindWeightedTradeItems(context: TradeContext & { getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null; ensureLuaClient: () => Promise<void> }, args: { league: string; slot: string; options?: Record<string, unknown>; limit?: number }) {
   return wrapHandler('find weighted trade items', async () => {
     await context.ensureLuaClient();
     const luaClient = context.getLuaClient();
     if (!luaClient) throw new Error('Lua bridge not active. Use lua_load_build first.');
-    const { query, warning } = await luaClient.generateWeightedTradeQuery(args.slot, args.options);
-    const searchResult = await context.tradeClient.searchItems(args.league, query as TradeQuery);
+    const generated = await luaClient.generateWeightedTradeQuery(args.slot, args.options);
+    let query = generated.query as TradeQuery;
+    let warning = generated.warning ?? '';
+
+    let searchResult;
+    try {
+      searchResult = await context.tradeClient.searchItems(args.league, query);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/Query is too complex/i.test(message)) throw error;
+      const trimmed = trimWeightedQuery(query);
+      if (!trimmed.note) throw error;
+      query = trimmed.query;
+      warning = [warning, trimmed.note].filter(Boolean).join(' ');
+      searchResult = await context.tradeClient.searchItems(args.league, query);
+    }
+
+    const prefix = warning ? `${warning}\n\n` : '';
     if (!searchResult.result?.length) {
-      return { content: [{ type: 'text' as const, text: `No weighted items found in ${args.league}.${warning ? ` (${warning})` : ''}` }] };
+      return { content: [{ type: 'text' as const, text: `${prefix}No weighted items found in ${args.league}.` }] };
     }
     const ids = searchResult.result.slice(0, Math.min(args.limit ?? 5, 10));
     const items = await context.tradeClient.fetchItems(ids, searchResult.id);
     const output = await formatSearchResults(items, searchResult.total, args.league, searchResult.id, context.ninjaClient);
-    return { content: [{ type: 'text' as const, text: output }] };
+    return { content: [{ type: 'text' as const, text: `${prefix}${output}` }] };
   });
 }
 

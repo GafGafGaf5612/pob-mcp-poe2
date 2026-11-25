@@ -9,13 +9,23 @@
  * builds/2026-11-23_poe2-port/logs/parity.json and exits non-zero on any
  * unexpected error.
  */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { startMcpServer } from "../../tests/smoke/mcpClient.mjs";
 import { itemListingToPobText } from "../../build/services/itemParser.js";
 
 const logDir = resolve("builds/2026-11-23_poe2-port/logs");
 mkdirSync(logDir, { recursive: true });
+
+// Live network mode needs the user's trade session; the standalone live tests
+// read .poe-session.env themselves, but this process starts its own server.
+if (!process.env.POE_SESSION_ID) {
+  const sessionFile = resolve(".poe-session.env");
+  if (existsSync(sessionFile)) {
+    const match = readFileSync(sessionFile, "utf8").match(/^\s*POE_SESSION_ID\s*=\s*(.+)\s*$/m);
+    if (match) process.env.POE_SESSION_ID = match[1].trim();
+  }
+}
 const workDir = resolve("builds/2026-11-23_poe2-port/parity");
 rmSync(workDir, { recursive: true, force: true });
 mkdirSync(workDir, { recursive: true });

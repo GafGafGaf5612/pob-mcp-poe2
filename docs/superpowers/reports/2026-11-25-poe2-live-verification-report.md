@@ -3,7 +3,9 @@
 Date: 2026-11-25
 Branch: `poe2-port-foundation`
 Offline gate: `npm run test:poe2` → `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
-Log: `builds/2026-11-23_poe2-port/logs/plan7-import-lifecycle.log`
+Live gate: `npm run test:poe2:live` → all PASS, parity `{"ok":98,"notSupported":8,"skipped":7}`, 0 errors
+Logs: `builds/2026-11-23_poe2-port/logs/plan7-offline-final.log`,
+`builds/2026-11-23_poe2-port/logs/plan7-live-final.log`
 
 ## Scope
 
@@ -15,6 +17,27 @@ After Plan 6, the only tools not yet exercised live were:
 - the remaining trade2 / poe.ninja network tools.
 
 All are now verified.
+
+## 0. Full live gate — PASS
+
+`POE2_LIVE_TRADE=1 npm run test:poe2:live` (log `plan7-live-final.log`):
+
+| Step | Result |
+|---|---|
+| `trade2` | 168 lots, rare body armour imported, live 1 divine = 17.3913 chaos |
+| `compare-trade` | two real lots compared |
+| `import-pobb` | `https://pobb.in/0kwDoxV_gSel` → Mercenary 100, Life 1,839, EHP 68,502 |
+| `bands` | 10 lots, 4th lot 2.00 ex, median 6.50 ex, band `ok` |
+| `shopping` | PASS, real bands + 4th lots |
+| `budget` | PASS, no PoE1 tiers |
+| live parity | `{"ok":98,"notSupported":8,"skipped":7}`, 0 errors |
+
+**Finding during the first full run:** parity started its own MCP server without
+`POE_SESSION_ID`, so `find_weighted_trade_items` sent an anonymous 25-stat
+weighted query and got HTTP 400 `Query is too complex`. Fixed by loading
+`.poe-session.env` in `tool-parity.mjs`; the handler also trims a weighted query
+to its top 8 stats and scales the weighted minimum on a 400
+(`tests/poe2/weighted-trim.mjs`).
 
 ## 1. `lua_import_code` — PASS
 
@@ -70,8 +93,9 @@ usable default build.
 ## 4. Network tools — PASS
 
 Live parity with the real session
-(`builds/2026-11-23_poe2-port/logs/plan6-network-live.log`):
-`{"ok":98,"notSupported":8,"skipped":7}`, 0 errors.
+(`builds/2026-11-23_poe2-port/logs/plan7-network-live2.log`):
+`{"ok":98,"notSupported":8,"skipped":7}`, 0 errors. The final full gate repeated
+the same result (`plan7-live-final.log`).
 
 | Tool | Live result |
 |---|---|
@@ -90,7 +114,8 @@ budget all passed.
 
 ## 5. Offline gate
 
-`npm run test:poe2` includes the new offline import-code and lifecycle tests:
+`npm run test:poe2` includes the new offline import-code, lifecycle and
+weighted-trim tests:
 
 ```
 {"ok":91,"notSupported":8,"skipped":14}

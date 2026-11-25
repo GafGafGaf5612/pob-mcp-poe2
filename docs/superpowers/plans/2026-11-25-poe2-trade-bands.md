@@ -311,11 +311,15 @@ and offline tests committed with this report.
 Offline gate: `{"ok":91,"notSupported":8,"skipped":14}`, 0 errors
 (`builds/2026-11-23_poe2-port/logs/plan6-review-fixes.log`).
 
-Live gate: **PASS** on 2026-11-25 after the penalty and the Bottleneck
-integer-reservoir fix (`builds/2026-11-23_poe2-port/logs/plan6-live-final.log`):
-trade2, bands (18 lots, 4th 5.00 ex, median 5.00 ex), shopping and budget all
-passed. The first live re-run hung on `requestsPerSecond: 0.2`; the limiter now
-uses integer reservoirs + `minTimeMs`, pinned by `tests/poe2/trade-limiter.mjs`.
+Live gate: **PASS** end-to-end on 2026-11-25
+(`builds/2026-11-23_poe2-port/logs/plan7-live-final.log`): trade2 (168 lots),
+compare-trade, import-pobb, bands (10 lots, 4th 2.00 ex, median 6.50 ex),
+shopping and budget. The first live re-run hung on `requestsPerSecond: 0.2`; the
+limiter now uses integer reservoirs + `minTimeMs`, pinned by
+`tests/poe2/trade-limiter.mjs`. The first full gate then failed
+`find_weighted_trade_items` because parity started its server without
+`POE_SESSION_ID`; parity now loads `.poe-session.env`, and the handler trims a
+weighted query on a 400 (`tests/poe2/weighted-trim.mjs`).
 
 Live network parity: **PASS** (`plan6-network-live.log`),
 `{"ok":98,"notSupported":8,"skipped":7}`, 0 errors: `search_trade_items`,

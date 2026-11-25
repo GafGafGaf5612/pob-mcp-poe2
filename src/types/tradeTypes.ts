@@ -9,6 +9,8 @@ interface StatFilter {
   value?: {
     min?: number;
     max?: number;
+    /** PoE2 weighted-search weight (present in generated weighted queries). */
+    weight?: number;
   };
   disabled?: boolean;
 }
