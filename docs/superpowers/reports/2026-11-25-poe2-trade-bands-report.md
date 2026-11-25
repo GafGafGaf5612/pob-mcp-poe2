@@ -138,10 +138,10 @@ An earlier `find_resistance_gear` call asked for 60 fire + 60 cold + 60
 lightning **on one item** and returned none; that is correct (no single helmet
 carries 180 total resistance). The realistic 40-fire request finds lots.
 
-Skipped in that live run and why: `compare_trade_items` is covered by its own
-live test (`tests/poe2/compare-trade.mjs`, two real ids), `lua_import_pobb`
-needs a real paste, and `generate_shopping_list`/`create_budget_build` have
-their own live gate above.
+Skipped in that live run and why: `compare_trade_items` and `lua_import_pobb`
+have their own live tests, and `generate_shopping_list`/`create_budget_build`
+have their own live gate above. The import and lifecycle verification is in
+`docs/superpowers/reports/2026-11-25-poe2-live-verification-report.md`.
 
 Offline coverage of the final 3-slot/deferred code:
 

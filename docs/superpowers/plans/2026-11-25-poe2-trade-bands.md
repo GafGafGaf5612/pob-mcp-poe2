@@ -322,5 +322,7 @@ Live network parity: **PASS** (`plan6-network-live.log`),
 `get_item_price`, `find_resistance_gear`, `find_weighted_trade_items`,
 `get_leagues`, `get_currency_rates` and `calculate_trading_profit` answered with
 real data. `compare_trade_items` has its own live test
-(`tests/poe2/compare-trade.mjs`, two real ids); `lua_import_pobb` needs a real
-paste; shopping/budget have their own live gate.
+(`tests/poe2/compare-trade.mjs`, two real ids); `lua_import_code`,
+`lua_import_pobb` and `lua_start`/`lua_stop` are verified in
+`docs/superpowers/reports/2026-11-25-poe2-live-verification-report.md`;
+shopping/budget have their own live gate.

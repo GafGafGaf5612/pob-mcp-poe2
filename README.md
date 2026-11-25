@@ -5,7 +5,7 @@
 > - Current parity: **91 ok / 8 notSupported / 14 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
 > - Data: `tree05.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
 > - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`); `node tools/poe2/pinnacle.mjs check` verifies the snapshot.
-> - Trade: `generate_shopping_list` and `create_budget_build` price real trade2 bands (4th lot + median) in Exalted/chaos/divine, at most 3 slots per call; the rest are deferred. `npm run test:poe2` is offline; `npm run test:poe2:live` is the opt-in live gate (PASS 2026-11-25: trade2, compare, bands, shopping, budget, live network parity 98 ok / 8 notSupported / 7 skipped).
+> - Trade: `generate_shopping_list` and `create_budget_build` price real trade2 bands (4th lot + median) in Exalted/chaos/divine, at most 3 slots per call; the rest are deferred. `npm run test:poe2` is offline and includes import-code/lifecycle; `npm run test:poe2:live` is the opt-in live gate (PASS 2026-11-25: trade2, compare, bands, shopping, budget, import-pobb, network parity 98 ok / 8 notSupported / 7 skipped).
 > - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.
 >
 > Setup: `POB_GAME=poe2`, `POB2_ROOT` pointing at the PoB2 install, `POB_DIRECTORY` at this repo's `builds/`.
