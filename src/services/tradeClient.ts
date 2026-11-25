@@ -53,6 +53,7 @@ export class TradeApiClient {
   // PoE2's trade2 API lives under /api/trade2 and uses the poe2 realm.
   private readonly baseUrl = 'https://www.pathofexile.com/api/trade2';
   private readonly limiter: Bottleneck;
+  private readonly limiterConfig: { reservoir: number; refreshAmount: number; minTime: number };
   // Bounded LRU: entries are TTL-expiring listings/results, but TTL expiry
   // only happens on read — a client that searches many distinct queries
   // would otherwise accumulate cache entries for its whole lifetime.
@@ -68,22 +69,33 @@ export class TradeApiClient {
 
   constructor(options?: {
     requestsPerSecond?: number;
+    /** Explicit spacing; overrides 1000/requestsPerSecond (Bottleneck needs integers). */
+    minTimeMs?: number;
     cacheTTL?: number;
     maxRetries?: number;
     retryBaseDelayMs?: number;
   }) {
     const requestsPerSecond = options?.requestsPerSecond || 4;
+    const minTimeMs = options?.minTimeMs ?? Math.floor(1000 / requestsPerSecond);
     this.defaultCacheTTL = (options?.cacheTTL || 300) * 1000; // Convert to ms
     this.retryMaxAttempts = 1 + Math.max(0, options?.maxRetries ?? 2);
     this.retryBaseDelayMs = options?.retryBaseDelayMs ?? 500;
 
-    // Create rate limiter using token bucket algorithm
+    // Create rate limiter using token bucket algorithm. Bottleneck's reservoir
+    // must be an integer: a fractional requestsPerSecond (e.g. 0.2) leaves a
+    // 0.4-token reservoir that never releases the first job. Callers that need
+    // a slower pace pass minTimeMs and keep requestsPerSecond >= 1.
+    this.limiterConfig = {
+      reservoir: Math.max(1, Math.ceil(requestsPerSecond * 2)),
+      refreshAmount: Math.max(1, Math.ceil(requestsPerSecond)),
+      minTime: minTimeMs,
+    };
     this.limiter = new Bottleneck({
-      reservoir: requestsPerSecond * 2, // Initial tokens
-      reservoirRefreshAmount: requestsPerSecond,
-      reservoirRefreshInterval: 1000, // Refill every second
-      maxConcurrent: 1, // One request at a time
-      minTime: Math.floor(1000 / requestsPerSecond), // Minimum time between requests
+      reservoir: this.limiterConfig.reservoir,
+      reservoirRefreshAmount: this.limiterConfig.refreshAmount,
+      reservoirRefreshInterval: 1000,
+      maxConcurrent: 1,
+      minTime: this.limiterConfig.minTime,
     });
 
     // Set up event handlers for better observability
@@ -102,6 +114,11 @@ export class TradeApiClient {
     this.limiter.on('retry', (_error, jobInfo) => {
       console.error(`[TradeAPI] Retrying request (attempt ${jobInfo.retryCount + 1})`);
     });
+  }
+
+  /** Integer limiter settings; exposed for the offline regression test. */
+  getLimiterConfig(): { reservoir: number; refreshAmount: number; minTime: number } {
+    return { ...this.limiterConfig };
   }
 
   /**

@@ -33,7 +33,7 @@ assert.equal(weaponRequest.baseType, "Expert Dualstring Bow");
 assert.equal(weaponRequest.dpsMin, undefined);
 
 const league = process.env.POE2_LEAGUE ?? "Forbidden Rites";
-const trade = new TradeApiClient({ requestsPerSecond: 0.2 });
+const trade = new TradeApiClient({ requestsPerSecond: 1, minTimeMs: 5000 });
 const band = await findBand(trade, league, loadPoe2Rates(), {
   slot: "Body Armour",
   category: "body armour",

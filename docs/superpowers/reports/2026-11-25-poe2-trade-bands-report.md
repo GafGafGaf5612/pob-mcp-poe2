@@ -89,7 +89,9 @@ silently dropped. A user can call the tool again for the rest.
 6. Report the 4th-cheapest Exalted price, the median of the fetched lots, the
    final filters, the search link and the notes.
 
-## Live evidence (before the penalty fix)
+## Live evidence
+
+Pre-penalty runs:
 
 - `tests/poe2/bands.mjs`: **16–25 lots**, 4th lot **2–3 ex**, median 3–7.87 ex,
   band `ok`/`broad` depending on body-armour supply that minute.
@@ -99,7 +101,21 @@ silently dropped. A user can call the tool again for the rest.
 - `tests/poe2/budget.mjs`: passed with the same bands, no `Tabula Rasa`, no
   `< 50 Chaos Orbs`.
 
-After the penalty, the final 3-slot/deferred code was verified **offline**:
+Final live gate (2026-11-25, after the penalty and the limiter fix):
+`POE2_LIVE_TRADE=1 npm run test:poe2:live` → all PASS
+(`builds/2026-11-23_poe2-port/logs/plan6-live-final.log`):
+
+- `trade2`: 136 lots, a rare body armour imported into PoB2, and the live
+  poe.ninja call reported 1 divine = 17.3040 chaos;
+- `bands`: **18 lots, 4th lot 5.00 ex, median 5.00 ex, band `ok`**;
+- `shopping`: PASS with the final `Total (priced slots, 4th lots)` text;
+- `budget`: PASS, no `Tabula Rasa`, no `< 50 Chaos Orbs`.
+
+The pricing tools still convert with the dated `rates_poe2.json` snapshot
+(1 divine = 15.1745 chaos); the live 17.3040 is the separate
+`get_currency_rates` check, and every answer prints the snapshot it used.
+
+Offline coverage of the final 3-slot/deferred code:
 
 - `tests/poe2/bands-offline.mjs`: cap at the 10th lot (2 searches, 1 fetch),
   widening by 10 life/res, divine conversion at 475.69 ex, unknown currency
@@ -107,10 +123,17 @@ After the penalty, the final 3-slot/deferred code was verified **offline**:
 - `tests/poe2/shopping-plan.mjs`: 3 priced slots, 6 deferred, Arm/Leg/Charm
   skipped, total 12 ex, `Deferred (6)` and `Total (priced slots, 4th lots)`;
   a weak plan prints `n/a`, not `0 ex`.
+- `tests/poe2/trade-limiter.mjs`: integer Bottleneck reservoirs and explicit
+  5 s spacing.
 
-A live re-run of the final code is **not verified** until the 30-minute penalty
-expires; the next `POE2_LIVE_TRADE=1 npm run test:poe2:live` is the confirmation
-step.
+## Limiter fix
+
+The first live re-run hung for 40 minutes on `trade2.mjs`.
+`requestsPerSecond: 0.2` produced a 0.4-token Bottleneck reservoir that never
+released the first job. The client now uses integer reservoirs
+(`Math.max(1, Math.ceil(rps))`) and an explicit `minTimeMs`; the regression test
+`tests/poe2/trade-limiter.mjs` pins it. The final live gate above passed after
+this fix.
 
 ## Review fixes
 

@@ -34,7 +34,7 @@ const response = await handleCreateBudgetBuild(
     pobDirectory: "builds/2026-11-23_poe2-port/reference",
     getLuaClient: () => null,
     ensureLuaClient: async () => {},
-    tradeClient: new TradeApiClient({ requestsPerSecond: 3 }),
+    tradeClient: new TradeApiClient({ requestsPerSecond: 1, minTimeMs: 5000 }),
   },
   "reference.xml",
   "league-start",

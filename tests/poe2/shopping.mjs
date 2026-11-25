@@ -29,7 +29,7 @@ const { handleGenerateShoppingList } = await import("../../build/handlers/shoppi
 const response = await handleGenerateShoppingList(
   {
     buildService: new BuildService("builds/2026-11-23_poe2-port/reference"),
-    tradeClient: new TradeApiClient({ requestsPerSecond: 3 }),
+    tradeClient: new TradeApiClient({ requestsPerSecond: 1, minTimeMs: 5000 }),
   },
   { build_name: "reference.xml", league: "Forbidden Rites", budget: "budget" },
 );
