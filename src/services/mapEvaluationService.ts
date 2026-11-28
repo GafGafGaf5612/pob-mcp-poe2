@@ -84,7 +84,7 @@ export interface EvaluateMapResult {
     items: string[];
     groups: AssignedGroup[];
     dpsBoss: number;
-    ehpMargin: number;
+    ehpMargin: number | null;
   }>;
   gates: GateResult[];
   riskMatrix: RiskCell[];
@@ -214,14 +214,17 @@ export async function evaluateMap(
   });
   const notModeled: string[] = [
     "base monster resistances are not decoded; PoB2 defaults and the Resistant mod are used",
-    "boss-specific resistances are not decoded; PoB2 preset defaults are used",
     "bleed on the player is not modelled",
     "Buffered energy shield is treated as part of the effective life pool",
     "the sustain gate counts only regen and leech; flasks, remnants, on-kill and on-hit recovery are not counted",
     "resistance caps, attribute requirements, socket/link counts and a death simulation are not checked by evaluate_map v1",
+    "DoT carry-over uses IgniteDuration only; poison and bleed durations are not measured",
   ];
   if (options.mapMods > 6) {
     notModeled.push(`mods 7+ are not modelled (map_mods=${options.mapMods})`);
+  }
+  if (targetBoss.resistanceSource === "pob2-default") {
+    notModeled.push("boss-specific resistances are not decoded; PoB2 preset defaults are used");
   }
   for (const group of assigned) {
     if (group.role === "unknown") notModeled.push(group.label);
@@ -293,6 +296,7 @@ export async function evaluateMap(
     "T_map is a model estimate, not a measured map time; compare variants, not absolute minutes",
     "base movement speed is 3.7 m/s; a movement skill adds 0.5 m/s",
     "12 packs x 8 monsters, 3 rares, 1600 path units",
+    "rare HP uses 2.5x the map monster life; pack, rare and boss phases carry 0.3 s, 0.5 s and 3 s overheads",
     "six T3 map mods at their mid-roll: Fecund 45% life, Savage 24% damage, Resistant 40/25, Titan's 35% boss life, Burning 100% phys as fire, Buffered 45% life as ES",
     "map boss life is the median 250% LifeMultiplier; its hit is PoB2's Boss preset (1.5 x 4 / 4.4 of the base damage)",
     "boss slam is bossHit x 2.0; DoT is monsterHit x 0.1 per second for 2 s",
@@ -302,7 +306,7 @@ export async function evaluateMap(
     "there is no death simulation; the EHP gates are the survival proxy",
     "auto clear group = highest clear-config DPS; use policy.clear_group to evaluate another clear skill",
     "pinnacle DPS is measured at enemy level 82 while DPS_ref uses the encounter HP (conservative)",
-    "the target-boss hit is a normal-monster hit from the encounter table, not a boss skill",
+    "the target-boss hit is a normal-monster hit from the encounter table, treated as physical, not a boss skill",
     "the volley gate uses the clear-config enemy damage for both sets",
   ];
   if (options.mapMods < 6) {
@@ -378,12 +382,55 @@ export async function evaluateMap(
     return failureResult("the boss rotation has zero DPS", policyGates, assumptions, notModeled);
   }
 
-  const mapBossDps =
-    mapBossMeasurement.groups
-      .find((entry) => entry.groupIndex === bossGroup.groupIndex)
-      ?.perSet[String(bossSet) as "1" | "2"]?.combinedDps ?? 0;
+  const mapBossAssigned: AssignedGroup[] = assigned.map((group) => {
+    const measured = mapBossMeasurement.groups.find(
+      (entry) => entry.groupIndex === group.groupIndex,
+    );
+    return measured ? { ...group, perSet: measured.perSet } : group;
+  });
+  const mapBossCross = combineBossDps({
+    groups: mapBossAssigned,
+    primaryGroupIndex: bossGroup.groupIndex,
+    utilityGroupIndexes,
+    clearGroupIndex: clearGroup.groupIndex,
+  });
+  const mapBossDps = mapBossCross.dps;
   if (!Number.isFinite(mapBossDps) || mapBossDps <= 0) {
     return failureResult("the chosen boss group has zero DPS against the map boss", policyGates, assumptions, notModeled);
+  }
+  const mapBossUnmodelled = [
+    ...new Set(
+      mapBossCross.notModeled
+        .map((label) => (label && label.trim() ? label.trim() : "unlabelled utility group"))
+        .filter((label) => !notModeled.includes(label) && !unmodelledEffects.includes(label)),
+    ),
+  ];
+  if (mapBossUnmodelled.length > 0) {
+    notModeled.push(`map-boss rotation effects not modelled: ${mapBossUnmodelled.join(", ")}`);
+  }
+  if (
+    mapBossCross.appliedEffects.includes("curse") &&
+    !crossSet.appliedEffects.includes("curse")
+  ) {
+    assumptions.push(
+      "the map-boss rotation includes an enabled persistent curse; no extra resistance delta is added",
+    );
+  }
+  for (const effect of mapBossCross.appliedEffects) {
+    if (!crossSet.appliedEffects.includes(effect)) {
+      assumptions.push(`map-boss rotation adds ${effect} from another group`);
+    }
+  }
+  if (
+    crossSet.clearCoverageMultiplier > 1 ||
+    mapBossCross.clearCoverageMultiplier > 1
+  ) {
+    assumptions.push("proliferation coverage multiplier = 1.25 (model assumption)");
+  }
+  if (mapBossCross.utilityActions.length > 0) {
+    notModeled.push(
+      "pre-pack utility casts are not modelled; utility time is charged only before the boss",
+    );
   }
 
   const clearSkill: ClearSkillModel = {
@@ -409,12 +456,15 @@ export async function evaluateMap(
   if (!(rawMovementSpeedMod > 0)) {
     notModeled.push("EffectiveMovementSpeedMod is missing or zero; movement uses 1.0");
   }
-  const utilityCastSeconds = crossSet.utilityActions.reduce((sum, action) => sum + action.castTime, 0);
+  const utilityCastSeconds = mapBossCross.utilityActions.reduce(
+    (sum, action) => sum + action.castTime,
+    0,
+  );
 
   let currentSet = clearSet;
   let swapsBoss = 0;
-  for (const action of crossSet.utilityActions) {
-    const group = assigned.find((entry) => entry.groupIndex === action.groupIndex);
+  for (const action of mapBossCross.utilityActions) {
+    const group = mapBossAssigned.find((entry) => entry.groupIndex === action.groupIndex);
     if (group?.set && group.set !== currentSet) {
       swapsBoss += 1;
       currentSet = group.set;
@@ -453,84 +503,109 @@ export async function evaluateMap(
     volleyMeasurement.groups
       .find((entry) => entry.groupIndex === groupIndex)
       ?.perSet[String(set) as "1" | "2"]?.defense;
-  const hasVolleyData = (defense: SetDefense | undefined): boolean =>
-    Boolean(
-      defense &&
-        Number.isFinite(defense.totalNumberOfHits) &&
-        defense.totalNumberOfHits > 0,
-    );
 
-  const clearDefense1 = defenseOf(clearGroup, 1);
-  const clearDefense2 = defenseOf(clearGroup, 2);
+  const clearAvailable1 = clearGroup.perSet["1"].available;
+  const clearAvailable2 = clearGroup.perSet["2"].available;
   const bossMeasured = bossMeasurement.groups.find(
     (entry) => entry.groupIndex === bossGroup.groupIndex,
   );
-  const bossDefense1 = bossMeasured?.perSet["1"].defense;
-  const bossDefense2 = bossMeasured?.perSet["2"].defense;
+  const bossAvailable1 = bossMeasured?.perSet["1"].available ?? false;
+  const bossAvailable2 = bossMeasured?.perSet["2"].available ?? false;
+  const clearDefense1 = clearAvailable1 ? defenseOf(clearGroup, 1) : undefined;
+  const clearDefense2 = clearAvailable2 ? defenseOf(clearGroup, 2) : undefined;
+  const bossDefense1 = bossAvailable1 ? bossMeasured?.perSet["1"].defense : undefined;
+  const bossDefense2 = bossAvailable2 ? bossMeasured?.perSet["2"].defense : undefined;
   if (!clearDefense1 || !bossDefense1) {
-    assumptions.push("defense was not measured for at least one phase");
+    assumptions.push("defense was not measured for the active clear/boss set");
   }
 
-  const clearAvailable2 = clearGroup.perSet["2"].available;
-  const bossAvailable2 = bossMeasured?.perSet["2"].available ?? false;
   const clearVolley1 = volleyDefenseOf(clearGroup.groupIndex, 1);
   const clearVolley2 = volleyDefenseOf(clearGroup.groupIndex, 2);
   const bossVolley1 = volleyDefenseOf(bossGroup.groupIndex, 1);
   const bossVolley2 = volleyDefenseOf(bossGroup.groupIndex, 2);
 
-  const clearPhase1 = evaluatePhase(clearDefense1, clearVolley1, 1, clearHits, dots, options.ehpBuffer);
+  const clearPhase1 = clearAvailable1
+    ? evaluatePhase(clearDefense1, clearVolley1, 1, clearHits, dots, options.ehpBuffer)
+    : null;
   const clearPhase2 = clearAvailable2
     ? evaluatePhase(clearDefense2, clearVolley2, 2, clearHits, dots, options.ehpBuffer)
     : null;
-  const bossPhase1 = evaluatePhase(bossDefense1, bossVolley1, 1, bossHits, dots, options.ehpBuffer);
+  const bossPhase1 = bossAvailable1
+    ? evaluatePhase(bossDefense1, bossVolley1, 1, bossHits, dots, options.ehpBuffer)
+    : null;
   const bossPhase2 = bossAvailable2
     ? evaluatePhase(bossDefense2, bossVolley2, 2, bossHits, dots, options.ehpBuffer)
     : null;
-  const slamPhase1 = evaluatePhase(bossDefense1, bossVolley1, 1, slamHits, dots, options.ehpBuffer);
+  const slamPhase1 = bossAvailable1
+    ? evaluatePhase(bossDefense1, bossVolley1, 1, slamHits, dots, options.ehpBuffer)
+    : null;
   const slamPhase2 = bossAvailable2
     ? evaluatePhase(bossDefense2, bossVolley2, 2, slamHits, dots, options.ehpBuffer)
     : null;
 
-  const clearPhase = clearSet === 1 ? clearPhase1 : (clearPhase2 ?? clearPhase1);
-  const bossPhase = bossSet === 1 ? bossPhase1 : (bossPhase2 ?? bossPhase1);
-  const slamPhase = bossSet === 1 ? slamPhase1 : (slamPhase2 ?? slamPhase1);
+  const clearPhase =
+    (clearSet === 1 ? clearPhase1 : clearPhase2) ?? clearPhase1 ?? clearPhase2;
+  const bossPhase = (bossSet === 1 ? bossPhase1 : bossPhase2) ?? bossPhase1 ?? bossPhase2;
+  const slamPhase = (bossSet === 1 ? slamPhase1 : slamPhase2) ?? slamPhase1 ?? slamPhase2;
+  if (!clearPhase || !bossPhase || !slamPhase) {
+    return failureResult(
+      "the chosen clear or boss phase has no measured defense",
+      policyGates,
+      assumptions,
+      notModeled,
+    );
+  }
 
-  const targetPhase1 = bossName === "map" ? null : evaluatePhase(bossDefense1, bossVolley1, 1, targetHits, dots, options.ehpBuffer);
+  const targetPhase1 =
+    bossName === "map" || !bossAvailable1
+      ? null
+      : evaluatePhase(bossDefense1, bossVolley1, 1, targetHits, dots, options.ehpBuffer);
   const targetPhase2 =
     bossName === "map" || !bossAvailable2
       ? null
       : evaluatePhase(bossDefense2, bossVolley2, 2, targetHits, dots, options.ehpBuffer);
-  const targetSlamPhase1 = bossName === "map" ? null : evaluatePhase(bossDefense1, bossVolley1, 1, targetSlamHits, dots, options.ehpBuffer);
+  const targetSlamPhase1 =
+    bossName === "map" || !bossAvailable1
+      ? null
+      : evaluatePhase(bossDefense1, bossVolley1, 1, targetSlamHits, dots, options.ehpBuffer);
   const targetSlamPhase2 =
     bossName === "map" || !bossAvailable2
       ? null
       : evaluatePhase(bossDefense2, bossVolley2, 2, targetSlamHits, dots, options.ehpBuffer);
-  const targetPhase = targetPhase1 && targetPhase2 ? (bossSet === 1 ? targetPhase1 : targetPhase2) : targetPhase1;
+  const targetPhase =
+    (bossSet === 1 ? targetPhase1 : targetPhase2) ?? targetPhase1 ?? targetPhase2;
   const targetSlamPhase =
-    targetSlamPhase1 && targetSlamPhase2
-      ? bossSet === 1
-        ? targetSlamPhase1
-        : targetSlamPhase2
-      : targetSlamPhase1;
+    (bossSet === 1 ? targetSlamPhase1 : targetSlamPhase2) ??
+    targetSlamPhase1 ??
+    targetSlamPhase2;
 
   const gateResults: EhpPhaseResult[] = [clearPhase, bossPhase, slamPhase];
   if (targetPhase) gateResults.push(targetPhase);
   if (targetSlamPhase) gateResults.push(targetSlamPhase);
 
-  const allResults: EhpPhaseResult[] = [clearPhase1, bossPhase1, slamPhase1];
-  if (clearPhase2) allResults.push(clearPhase2);
-  if (bossPhase2) allResults.push(bossPhase2);
-  if (slamPhase2) allResults.push(slamPhase2);
-  if (targetPhase1) allResults.push(targetPhase1);
-  if (targetPhase2) allResults.push(targetPhase2);
-  if (targetSlamPhase1) allResults.push(targetSlamPhase1);
-  if (targetSlamPhase2) allResults.push(targetSlamPhase2);
+  const allResults: EhpPhaseResult[] = [
+    clearPhase1,
+    clearPhase2,
+    bossPhase1,
+    bossPhase2,
+    slamPhase1,
+    slamPhase2,
+    targetPhase1,
+    targetPhase2,
+    targetSlamPhase1,
+    targetSlamPhase2,
+  ].filter((result): result is EhpPhaseResult => result !== null);
 
   const margins = gateResults.map((result) => result.margin).filter((value) => Number.isFinite(value));
   const ehpMargin = margins.length > 0 ? Math.min(...margins) : Number.POSITIVE_INFINITY;
   const threshold = 1 + options.ehpBuffer;
-  const swapMargins = [clearPhase1.margin, clearPhase2?.margin ?? Number.POSITIVE_INFINITY, bossPhase1.margin, bossPhase2?.margin ?? Number.POSITIVE_INFINITY];
-  const swapMargin = Math.min(...swapMargins);
+  const swapMargins = [
+    clearPhase1?.margin,
+    clearPhase2?.margin,
+    bossPhase1?.margin,
+    bossPhase2?.margin,
+  ].filter((value): value is number => value != null && Number.isFinite(value));
+  const swapMargin = swapMargins.length > 0 ? Math.min(...swapMargins) : Number.POSITIVE_INFINITY;
   const stress = gateResults.reduce(
     (acc, result) => {
       acc.breakingMultiplier = Math.min(acc.breakingMultiplier, result.breakingMultiplier);
@@ -548,11 +623,11 @@ export async function evaluateMap(
 
   const riskFlags = [...new Set(allResults.flatMap((result) => result.flags))];
   const riskMatrix: RiskCell[] = [
-    ...phaseCells("A", "clear", clearPhase1),
+    ...(clearPhase1 ? phaseCells("A", "clear", clearPhase1) : []),
     ...(clearPhase2 ? phaseCells("B", "clear", clearPhase2) : []),
-    ...phaseCells("A", "boss", bossPhase1),
+    ...(bossPhase1 ? phaseCells("A", "boss", bossPhase1) : []),
     ...(bossPhase2 ? phaseCells("B", "boss", bossPhase2) : []),
-    ...phaseCells("A", "boss_slam", slamPhase1),
+    ...(slamPhase1 ? phaseCells("A", "boss_slam", slamPhase1) : []),
     ...(slamPhase2 ? phaseCells("B", "boss_slam", slamPhase2) : []),
   ];
   if (targetPhase1) riskMatrix.push(...phaseCells("A", "target", targetPhase1));
@@ -664,7 +739,7 @@ export async function evaluateMap(
     : terms.reduce((worst, term) => (term.value < worst.value ? term : worst)).axis;
 
   const items = await loadItems(client);
-  const setMargin = (state: "A" | "B"): number => {
+  const setMargin = (state: "A" | "B"): number | null => {
     const values = riskMatrix
       .filter(
         (cell) =>
@@ -673,7 +748,7 @@ export async function evaluateMap(
           cell.margin != null,
       )
       .map((cell) => cell.margin as number);
-    return values.length > 0 ? Math.min(...values) : 0;
+    return values.length > 0 ? Math.min(...values) : null;
   };
   const sets = ([1, 2] as const).map((set) => {
     const setGroups = assigned.filter((entry) => entry.set === set);
@@ -718,7 +793,7 @@ export async function evaluateMap(
     gates,
     riskMatrix,
     riskFlags,
-    appliedEffects: crossSet.appliedEffects,
+    appliedEffects: [...new Set([...crossSet.appliedEffects, ...mapBossCross.appliedEffects])],
     assumptions,
     notModeled,
     limitingFactor,

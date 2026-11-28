@@ -1062,7 +1062,7 @@ function M.get_skills()
     end
     if g.gemList then
       for _, gem in ipairs(g.gemList) do
-        if gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
+        if gem.enabled ~= false and gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
           table.insert(supportGems, gem.nameSpec or gem.name or '')
         end
       end
@@ -2306,7 +2306,7 @@ function M.measure_weapon_sets(params)
     end
     if group.gemList then
       for _, gem in ipairs(group.gemList) do
-        if gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
+        if gem.enabled ~= false and gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
           table.insert(supportGems, gem.nameSpec or gem.name or '')
         end
       end

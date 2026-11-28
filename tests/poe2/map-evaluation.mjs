@@ -49,6 +49,12 @@ try {
   assert.ok(result.metrics.mapBossDps > 0, `DPS_map_boss ${result.metrics.mapBossDps}`);
   assert.ok(result.metrics.ehpMargin > 0, `EHP_margin ${result.metrics.ehpMargin}`);
   assert.ok(result.metrics.rScore <= 2, `R_score ${result.metrics.rScore}`);
+  assert.ok(result.riskFlags.includes("shock_risk"), `risk_flags ${result.riskFlags}`);
+  assert.ok(result.appliedEffects.includes("curse"), `applied_effects ${result.appliedEffects}`);
+  assert.ok(
+    result.notModeled.some((line) => /Cast on Dodge/.test(line)),
+    `not_modeled must list the trigger group: ${result.notModeled}`,
+  );
   assert.ok(
     Math.abs(
       result.metrics.tMapMinutes -

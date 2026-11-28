@@ -14,6 +14,13 @@ interface MockOptions {
   swapMod?: number;
   skillTypes?: string[];
   includeSecondary?: boolean;
+  slot?: string;
+  available1?: boolean;
+  available2?: boolean;
+  supportGems?: string[];
+  totalDotDps?: number;
+  igniteDuration?: number;
+  bossDot?: boolean;
 }
 
 function defense(ehp: number, totalHits = 20) {
@@ -43,6 +50,35 @@ function defense(ehp: number, totalHits = 20) {
   };
 }
 
+function setStats(
+  dps: number,
+  ehp: number,
+  totalHits: number | undefined,
+  totalDotDps: number,
+  igniteDuration: number,
+) {
+  return {
+    available: true,
+    combinedDps: dps,
+    speed: 2,
+    areaOfEffectRadiusMetres: 4,
+    projectileCount: 0,
+    chainMax: 0,
+    pierceCount: 0,
+    totalDotDps,
+    igniteDuration,
+    manaCost: 10,
+    manaUnreserved: 100,
+    manaPerSecondCost: 5,
+    manaRegenRecovery: 100,
+    manaLeechGainRate: 0,
+    lifeCost: 0,
+    lifePerSecondCost: 0,
+    lifeUnreserved: 1000,
+    defense: defense(ehp, totalHits),
+  };
+}
+
 function group(options: {
   dps: number;
   ehp: number;
@@ -50,38 +86,41 @@ function group(options: {
   skillTypes?: string[];
   groupIndex?: number;
   label?: string;
+  slot?: string;
+  available1?: boolean;
+  available2?: boolean;
+  supportGems?: string[];
+  totalDotDps?: number;
+  igniteDuration?: number;
 }): MeasuredWeaponGroup {
-  const defenseBlock = defense(options.ehp, options.totalHits);
+  const set1 =
+    options.available1 === false
+      ? { available: false, reason: "inactive weapon set" }
+      : setStats(
+          options.dps,
+          options.ehp,
+          options.totalHits,
+          options.totalDotDps ?? 0,
+          options.igniteDuration ?? 0,
+        );
+  const set2 =
+    options.available2 === true
+      ? setStats(
+          options.dps,
+          options.ehp,
+          options.totalHits,
+          options.totalDotDps ?? 0,
+          options.igniteDuration ?? 0,
+        )
+      : { available: false, reason: "inactive weapon set" };
   return {
     groupIndex: options.groupIndex ?? 1,
     label: options.label ?? "Main",
-    slot: null,
+    slot: options.slot ?? null,
     weaponTypes: [],
     skillTypes: options.skillTypes ?? ["Area", "Fire"],
-    supportGems: [],
-    perSet: {
-      "1": {
-        available: true,
-        combinedDps: options.dps,
-        speed: 2,
-        areaOfEffectRadiusMetres: 4,
-        projectileCount: 0,
-        chainMax: 0,
-        pierceCount: 0,
-        totalDotDps: 0,
-        igniteDuration: 0,
-        manaCost: 10,
-        manaUnreserved: 100,
-        manaPerSecondCost: 5,
-        manaRegenRecovery: 100,
-        manaLeechGainRate: 0,
-        lifeCost: 0,
-        lifePerSecondCost: 0,
-        lifeUnreserved: 1000,
-        defense: defenseBlock,
-      },
-      "2": { available: false, reason: "inactive weapon set" },
-    },
+    supportGems: options.supportGems ?? [],
+    perSet: { "1": set1, "2": set2 },
   };
 }
 
@@ -96,6 +135,12 @@ function measurement(
       ehp,
       totalHits: options.totalHits,
       skillTypes: options.skillTypes,
+      slot: options.slot,
+      available1: options.available1,
+      available2: options.available2,
+      supportGems: options.supportGems,
+      totalDotDps: options.totalDotDps,
+      igniteDuration: options.igniteDuration,
     }),
   ];
   if (options.includeSecondary) {
@@ -106,6 +151,19 @@ function measurement(
         groupIndex: 2,
         label: "Minions",
         skillTypes: ["Minion"],
+      }),
+    );
+  }
+  if (options.bossDot) {
+    groups.push(
+      group({
+        dps: 100,
+        ehp,
+        groupIndex: 2,
+        label: "Dot",
+        skillTypes: ["Attack"],
+        totalDotDps: 200,
+        igniteDuration: 4,
       }),
     );
   }
@@ -356,6 +414,36 @@ describe("evaluateMap", () => {
     assert.ok(scenarios.includes("clear:hit_physical"));
     assert.ok(scenarios.includes("boss_slam:hit_physical"));
     assert.ok(scenarios.includes("target:hit_physical"));
+  });
+
+  it("does not evaluate an unavailable weapon set", async () => {
+    const result = await evaluateMap(
+      clientFor({ slot: "Weapon 1 Swap", available1: false, available2: true }),
+      baseOptions,
+    );
+    assert.equal(result.sets[0].ehpMargin, null);
+    assert.ok(result.sets[1].ehpMargin != null && result.sets[1].ehpMargin > 0);
+    assert.ok(!result.riskFlags.includes("shock_risk"));
+    assert.ok(!result.riskFlags.some((flag) => flag.startsWith("missing_max_hit_")));
+    assert.equal(result.verdict, "pass");
+  });
+
+  it("records the 1.25 proliferation coverage multiplier as an assumption", async () => {
+    const result = await evaluateMap(
+      clientFor({ supportGems: ["Ignite Proliferation"] }),
+      baseOptions,
+    );
+    assert.ok(result.assumptions.some((line) => /1\.25/.test(line)));
+  });
+
+  it("applies the map-boss cross-set DoT to mapBossDps", async () => {
+    const result = await evaluateMap(
+      clientFor({ bossDot: true, skillTypes: ["Attack"] }),
+      baseOptions,
+    );
+    assert.ok(result.metrics.dpsBoss > 1_000_000);
+    assert.ok(result.metrics.mapBossDps > 1_000_000);
+    assert.ok(result.metrics.mapBossDps >= result.metrics.dpsBoss - 1);
   });
 
   it("keeps T_map equal to T_clear plus the boss phase", async () => {

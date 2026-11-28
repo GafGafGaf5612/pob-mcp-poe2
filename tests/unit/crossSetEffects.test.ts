@@ -186,6 +186,77 @@ describe("combineBossDps", () => {
     assert.ok(result.notModeled.some((line) => /ground effect not modelled: Oil Grenade/.test(line)));
   });
 
+  it("does not assume an inactive persistent curse is in the primary set", () => {
+    const primary = assigned({
+      set: 1,
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const curse = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: BLASPHEMY,
+      perSet: {
+        "1": { available: false, reason: "inactive weapon set" },
+        "2": stats(),
+      },
+    });
+    const result = combineBossDps({ groups: [primary, curse], primaryGroupIndex: 1 });
+    assert.ok(!result.appliedEffects.includes("curse"));
+    assert.ok(result.notModeled.some((line) => /curse in an inactive set/.test(line)));
+  });
+
+  it("records a clear-role exposure instead of dropping it", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const exposure = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "clear",
+      supportGems: ["Fire Exposure"],
+      perSet: { "1": stats({ combinedDps: 100 }), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, exposure], primaryGroupIndex: 1 });
+    assert.ok(result.notModeled.some((line) => /exposure not applied separately/.test(line)));
+  });
+
+  it("records a boss-role proliferation as not applied to the clear phase", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const proliferation = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "boss",
+      supportGems: ["Ignite Proliferation"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, proliferation], primaryGroupIndex: 1 });
+    assert.equal(result.clearCoverageMultiplier, 1);
+    assert.ok(result.notModeled.some((line) => /proliferation on a non-clear group/.test(line)));
+  });
+
+  it("does not count a ground DoT with no known duration", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const ground = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "utility",
+      skillTypes: ["CreatesGroundEffect"],
+      perSet: {
+        "1": stats({ totalDotDps: 100, igniteDuration: 0 }),
+        "2": stats(),
+      },
+    });
+    const result = combineBossDps({ groups: [primary, ground], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1000);
+    assert.equal(result.utilityActions.length, 0);
+    assert.ok(result.notModeled.some((line) => /DoT without a known duration/.test(line)));
+  });
+
   it("raises clear coverage for proliferation on the clear group", () => {
     const primary = assigned({
       supportGems: ["Ignite Proliferation"],

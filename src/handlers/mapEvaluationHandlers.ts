@@ -103,7 +103,7 @@ function formatResult(result: EvaluateMapResult): string {
   for (const set of result.sets) {
     lines.push(
       `  set ${set.set}: items=[${set.items.join(", ")}] ` +
-        `dps=${num(set.dpsBoss, 0)} ehp_margin=${num(set.ehpMargin)}`,
+        `dps=${num(set.dpsBoss, 0)} ehp_margin=${set.ehpMargin == null ? "n/a" : num(set.ehpMargin)}`,
     );
     for (const group of set.groups) {
       lines.push(
@@ -120,8 +120,9 @@ function formatResult(result: EvaluateMapResult): string {
   lines.push("");
   lines.push("risk_matrix:");
   for (const cell of result.riskMatrix) {
+    const flags = cell.flags.length > 0 ? ` [${cell.flags.join(",")}]` : "";
     lines.push(
-      `  ${cell.state} | ${cell.scenario} | ${cell.margin == null ? "n/a" : num(cell.margin)} | ${cell.status}`,
+      `  ${cell.state} | ${cell.scenario} | ${cell.margin == null ? "n/a" : num(cell.margin)} | ${cell.status}${flags}`,
     );
   }
   lines.push("");

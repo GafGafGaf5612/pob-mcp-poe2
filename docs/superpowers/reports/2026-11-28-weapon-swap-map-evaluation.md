@@ -23,9 +23,9 @@
   состояния `A` и `B` для клира, босса и слэма, плюс окно swap'а.
 - Live-гейты: `tests/poe2/weapon-set-actions.mjs`,
   `tests/poe2/weapon-set-measure.mjs`, `tests/poe2/map-evaluation.mjs`.
-- Юнит-тесты: 71 в шести файлах (`mapModel` 16, `ehpScenarios` 10,
-  `crossSetEffects` 12, `mapEvaluationService` 19, handler 1,
-  `weaponSetService` 13).
+- Юнит-тесты: 78 в шести файлах (`mapModel`, `ehpScenarios`,
+  `crossSetEffects`, `mapEvaluationService`, `mapEvaluationHandler`,
+  `weaponSetService`).
 
 ## 2. Формула и гейты
 
@@ -131,8 +131,8 @@ applied_effects curse
 335,052 DPS при `Speed = 1.778` и `ManaPerSecondCost = 0`; с
 `policy.clear_group = 14` (и отдельной боссовой группой, если нужно) `sustain`
 проходит, а `T_clear` падает примерно до 4.4 мин. Это не результат
-авто-политики, а явный выбор другого клир-скилла; цифры — из замера
-`measure_weapon_sets` в клир-конфиге.
+авто-политики, а явный выбор другого клир-скилла; 4.4 мин — оценка модели,
+а не отдельный прогон `policy.clear_group` (замеренные входы — в JSON).
 
 ## 4. Допущения и что не смоделировано
 
@@ -169,6 +169,11 @@ applied_effects curse
 - сопротивления на капе, требования атрибутов, сокеты/линки и симуляция
   смертей не проверяются `evaluate_map` v1 (для этого есть отдельные
   инструменты);
+- DoT-перенос использует только `IgniteDuration`; длительности poison/bleed
+  не измеряются;
+- pre-pack utility не моделируется: utility-время списывается только перед
+  боссом;
+- недоступный weapon set не оценивается, его `sets[].ehpMargin` — `n/a`;
 - `Cast on Dodge, Tornado` (meta/trigger) и `Oil Grenade` (ground без
   видимого DoT) — не смоделированы;
 - кросс-сет/ротационные эффекты: Virtuous Barrier, Arctic Armour,
@@ -194,7 +199,7 @@ applied_effects curse
   `verdict=fail`, `score=1.946` и все секции отчёта. Через тот же router
   прошли `set_weapon_set` (сет 2 → сет 1) и `set_skill_slot`
   (`Weapon 1` → `(none)`).
-- Юнит-тесты шести затронутых файлов: 71/71 PASS.
+- Юнит-тесты шести затронутых файлов: 78/78 PASS.
 
 Полный `npm.cmd run test:unit` на этой машине: 11 failed в 5 старых наборах.
 Это не регрессия задачи: падают проверки форматирования чисел
@@ -219,3 +224,26 @@ reference-билда, к `evaluate_map` отношения не имеет. Не
 - Порча/DoT на игроке, отражение и ailment'ы на игроке в v1 не входят в EHP.
 - Легальность проверяется только по мане/жизни (sustain). Сопротивления на
   капе, атрибуты, сокеты и смерть — `not_modeled`, а не «пройдено».
+
+## 7. Второе ревью (2026-11-28)
+
+Закрыто после повторной проверки:
+
+- недоступный weapon set не оценивается: A/B-клетки строятся только для
+  `available`-сетов; `sets[].ehpMargin` для такого сета — `null` → `n/a`,
+  а не ложный ноль;
+- persistent curse в неактивном сете больше не считается применённым:
+  он попадает в `not_modeled` («curse in an inactive set»);
+- clear-role exposure, boss-role proliferation и ground DoT без известной
+  длительности явно попадают в `not_modeled`, а не теряются;
+- отключённый support/meta-гем не попадает в `supportGems`;
+- DoT другой боссовой группы учитывается и в `mapBossDps`/`T_boss`;
+- множитель proliferation `1.25` и pre-pack utility — явные
+  `assumptions`/`not_modeled`;
+- live-гейт проверяет `risk_flags = shock_risk` и
+  `applied_effects = curse`; 78/78 юнит-тестов.
+
+Осознанно оставлено на v1: авто-клир по максимальному DPS
+(`policy.clear_group` для другого скилла), одна консервативная swap-клетка
+(худший из сетов) вместо полной cross-state матрицы, и legality за пределами
+sustain — `not_modeled`.

@@ -84,6 +84,10 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     clearCoverageMultiplier = 1.25;
   }
 
+  const primarySet = primary?.set ?? 1;
+  const isActiveInPrimarySet = (group: AssignedGroup): boolean =>
+    group.perSet[String(primarySet) as "1" | "2"]?.available === true;
+
   for (const group of input.groups) {
     if (group === primary) continue;
     const stats = selectedStats(group);
@@ -92,14 +96,15 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
       input.utilityGroupIndexes.includes(group.groupIndex);
     const isUtilityRole = group.role === "utility" || group.role === "unknown";
     const isUtility = utilityAllowed && isUtilityRole;
+    const active = isActiveInPrimarySet(group);
     const ground = group.skillTypes.includes("CreatesGroundEffect");
     const label = labelOf(group);
     const swap = primary?.set !== group.set;
 
     const dotVisible = Boolean(stats?.available) && (stats?.totalDotDps ?? 0) > 0;
     const dotUptime = Math.min(1, Math.max(0, stats?.igniteDuration ?? 0) / 4);
-    const carriesDot = group.role === "boss" || (ground && utilityAllowed);
-    if (carriesDot && dotVisible) {
+    const carriesDot = group.role === "boss" || (ground && utilityAllowed && active);
+    if (carriesDot && dotVisible && dotUptime > 0) {
       dotDps += (stats?.totalDotDps ?? 0) * dotUptime;
       // A DoT from another group is an actual cast before the boss: charge
       // its cast time and a swap if it lives in the other weapon set.
@@ -111,11 +116,20 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
         swap,
       });
       if (ground && !appliedEffects.includes("ground")) appliedEffects.push("ground");
+    } else if (carriesDot && dotVisible && dotUptime <= 0) {
+      notModeled.push(`DoT without a known duration: ${label}`);
     }
 
     if (!isUtility) {
       if (ground && !dotVisible) {
         notModeled.push(`ground effect not modelled: ${label}`);
+      }
+      const exposureSupport = group.supportGems.find((name) => /exposure/i.test(name));
+      if (exposureSupport) {
+        notModeled.push(`exposure not applied separately: ${label}`);
+      }
+      if (group.supportGems.some((name) => PROLIFERATION.test(name))) {
+        notModeled.push(`proliferation on a non-clear group: ${label}`);
       }
       continue;
     }
@@ -130,11 +144,13 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
 
     if (curse) {
       recognized = true;
-      if (isPersistentCurse(group)) {
+      if (isPersistentCurse(group) && active) {
         // The enabled Blasphemy/aura is already part of PoB's measured DPS
         // (verified on sticky-oil: 747,377.83 with the group, 434,708.58 with
         // it disabled). Do not add a second resistance delta.
-        appliedEffects.push("curse");
+        if (!appliedEffects.includes("curse")) appliedEffects.push("curse");
+      } else if (isPersistentCurse(group)) {
+        notModeled.push(`curse in an inactive set: ${label}`);
       } else {
         notModeled.push(`manual curse not modelled: ${label}`);
       }
@@ -147,8 +163,10 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     }
     if (ground) {
       recognized = true;
-      if (dotVisible) {
+      if (dotVisible && dotUptime > 0) {
         if (!appliedEffects.includes("ground")) appliedEffects.push("ground");
+      } else if (dotVisible) {
+        notModeled.push(`DoT without a known duration: ${label}`);
       } else {
         notModeled.push(`ground effect not modelled: ${label}`);
       }
@@ -171,8 +189,8 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
   return {
     dps: primaryDps + dotDps,
     dotDps,
-    appliedEffects,
-    notModeled,
+    appliedEffects: [...new Set(appliedEffects)],
+    notModeled: [...new Set(notModeled)],
     resistanceDelta: 0,
     clearCoverageMultiplier,
     utilityActions,
