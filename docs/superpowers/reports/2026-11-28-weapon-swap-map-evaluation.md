@@ -153,6 +153,10 @@ swap           250 ms (fallback; WeaponSwapSpeed = 0)
   `groups=14 weaponTypes={"1":["Staff"],"2":["Crossbow"]} restored=true`.
 - `node tests/poe2/map-evaluation.mjs` — PASS (структурный гейт),
   вердикт `fail` только из-за `sustain`.
+- Реальный MCP-путь (stdio, `initialize` → `tools/list` → `tools/call`):
+  `evaluate_map` есть в списке (107 инструментов), вызов с
+  `build_name: 2026-11-28_weapon-set-eval/sticky-oil.xml` вернул тот же
+  `verdict=fail`, `score=2.012` и все секции отчёта.
 - Юнит-тесты затронутых сервисов: 30/30 PASS
   (`mapEvaluationService` 19, `crossSetEffects` 10, handler 1).
 
