@@ -84,8 +84,9 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     clearCoverageMultiplier = 1.25;
   }
 
-  const primarySet = primary?.set ?? 1;
+  const primarySet = primary?.set;
   const isActiveInPrimarySet = (group: AssignedGroup): boolean =>
+    primarySet != null &&
     group.enabled !== false &&
     group.perSet[String(primarySet) as "1" | "2"]?.available === true;
 

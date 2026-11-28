@@ -121,7 +121,7 @@ Input (all fields optional; the defaults are described below):
 Output: `verdict` (`pass`/`fail`/`risk`), `score` (`number` or `null` when a hard
 gate fails), `metrics` (`T_map`, `T_clear`, `T_move`, `T_packs`, `T_rares`,
 `T_boss`, `T_swaps`, `T_utility`, `DPS_boss`, `DPS_map_boss`, `DPS_ref`,
-`T_clear_ref`, `EHP_margin`, `R_score`, `axis_shares`, `weaponSwapSpeedMs`),
+`tClearRefMinutes`, `EHP_margin`, `R_score`, `axis_shares`, `weaponSwapSpeedMs`),
 `stress_test`, `sets`, `gates`, `risk_matrix`, `risk_flags`, `applied_effects`,
 `assumptions`, `not_modeled`, `sanity_warnings`, `limiting_factor`.
 
