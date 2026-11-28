@@ -605,6 +605,7 @@ handlers.create_spec = op(BuildOps.create_spec, 'result')
 handlers.delete_spec = op(BuildOps.delete_spec, 'result')
 handlers.rename_spec = op(BuildOps.rename_spec, 'result')
 handlers.list_item_sets = op(BuildOps.list_item_sets, 'result')
+handlers.set_weapon_set = op(BuildOps.set_weapon_set, 'result')
 handlers.select_item_set = op(BuildOps.select_item_set, 'result')
 handlers.set_socket_group_enabled = op(BuildOps.set_socket_group_enabled, 'result')
 

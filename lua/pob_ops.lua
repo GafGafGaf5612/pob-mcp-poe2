@@ -1609,6 +1609,20 @@ function M.list_item_sets()
   return { itemSets = sets, activeItemSetId = build.itemsTab.activeItemSetId }
 end
 
+function M.set_weapon_set(params)
+  if not build or not build.itemsTab or not build.itemsTab.activeItemSet then
+    return nil, 'items not initialized'
+  end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local value = params.useSecondWeaponSet == true
+  build.itemsTab.activeItemSet.useSecondWeaponSet = value
+  if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+  if build.configTab and build.configTab.BuildModList then build.configTab:BuildModList() end
+  build.buildFlag = true
+  M.get_main_output()
+  return M.list_item_sets()
+end
+
 function M.select_item_set(params)
   if not build or not build.itemsTab then return nil, 'build/itemsTab not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid params' end

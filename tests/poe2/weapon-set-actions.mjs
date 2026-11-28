@@ -1,0 +1,68 @@
+// Live PoE2 weapon-set action gate: switching the active weapon set must
+// change stats and A->B->A must restore them.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
+
+const root =
+  process.env.POB2_ROOT ||
+  join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
+const fixture = resolve("builds/2026-11-28_weapon-set-eval/sticky-oil.xml");
+if (!existsSync(root) || !existsSync(fixture)) {
+  console.log(`SKIP: PoB2 install or weapon-set fixture missing (${root}; ${fixture})`);
+  process.exit(0);
+}
+
+const client = new PoBLuaApiClient({
+  cwd: root,
+  cmd: process.env.POB_CMD || "E:\\pob-mcp\\tools\\luajit\\luajit.exe",
+  args: [resolve("lua/vanilla_stdio_bridge.lua")],
+  env: { POB_GAME: "poe2", POB2_ROOT: root },
+  timeoutMs: 180000,
+});
+
+const stats = ["Life", "TotalEHP"];
+const close = (a, b) =>
+  Object.keys(b)
+    .filter((k) => typeof b[k] === "number")
+    .every((k) => Math.abs((a[k] ?? 0) - b[k]) <= 1e-6 * Math.max(1, Math.abs(b[k])));
+
+try {
+  await client.start();
+  await client.loadBuildXml(readFileSync(fixture, "utf8"), "sticky-oil");
+
+  const before = await client.getStats(stats);
+  const sets = await client.listItemSets();
+  assert.equal(
+    sets.itemSets.find((s) => s.active).useSecondWeaponSet,
+    false,
+    "fixture starts on weapon set 1",
+  );
+
+  const after = await client.setWeaponSet(true);
+  assert.equal(
+    after.itemSets.find((s) => s.active).useSecondWeaponSet,
+    true,
+    "active item set must report weapon set 2",
+  );
+
+  const set2 = await client.getStats(stats);
+  assert.ok(
+    !close(set2, before),
+    "weapon set 2 must change at least one of Life/TotalEHP",
+  );
+
+  await client.setWeaponSet(false);
+  const restored = await client.getStats(stats);
+  assert.ok(
+    close(restored, before),
+    `A->B->A must restore the same Life/TotalEHP (before=${JSON.stringify(before)} restored=${JSON.stringify(restored)})`,
+  );
+
+  console.log(
+    `PASS weapon-set action: set1=${JSON.stringify(before)} set2=${JSON.stringify(set2)}`,
+  );
+} finally {
+  await client.stop().catch(() => {});
+}

@@ -1121,6 +1121,15 @@ async setTree(params: {
     return res.result as ItemSetList;
   }
 
+  async setWeaponSet(useSecondWeaponSet: boolean): Promise<ItemSetList> {
+    const res = await this.send({
+      action: "set_weapon_set",
+      params: { useSecondWeaponSet },
+    });
+    if (!res.ok) throw new Error(res.error || "set_weapon_set failed");
+    return res.result as ItemSetList;
+  }
+
   async selectItemSet(id: number): Promise<ItemSetList> {
     const res = await this.send({ action: "select_item_set", params: { id } });
     if (!res.ok) throw new Error(res.error || "select_item_set failed");

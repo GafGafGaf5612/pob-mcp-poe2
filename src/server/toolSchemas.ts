@@ -507,6 +507,21 @@ export function getLuaToolSchemas(): ToolSchema[] {
       inputSchema: { type: "object", properties: {} },
     },
     {
+      name: "set_weapon_set",
+      description:
+        "Switch the active weapon set (1 or 2) of the active item set in the currently loaded build. Recalculates all stats.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          use_second_weapon_set: {
+            type: "boolean",
+            description: "true selects weapon set 2, false selects weapon set 1",
+          },
+        },
+        required: ["use_second_weapon_set"],
+      },
+    },
+    {
       name: "select_item_set",
       description: "Switch the active item set in the currently loaded build. Recalculates all stats with the selected item set.",
       inputSchema: {

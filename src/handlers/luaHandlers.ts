@@ -1182,6 +1182,21 @@ export async function handleListItemSets(context: LuaHandlerContext) {
   });
 }
 
+export async function handleSetWeaponSet(context: LuaHandlerContext, useSecondWeaponSet: boolean) {
+  return wrapHandler('set weapon set', async () => {
+    await context.ensureLuaClient();
+    const luaClient = context.getLuaClient();
+    if (!luaClient) throw new Error('Lua client not initialized');
+    const result = await luaClient.setWeaponSet(useSecondWeaponSet);
+    const active = result.itemSets.find((s) => s.active);
+    const text = [
+      `Active weapon set: ${active?.useSecondWeaponSet ? 2 : 1}`,
+      `Item set: [${active?.id ?? '?'}] ${active?.title ?? 'unknown'}`,
+    ].join('\n');
+    return { content: [{ type: 'text' as const, text }] };
+  });
+}
+
 export async function handleSelectItemSet(context: LuaHandlerContext, id: number) {
   return wrapHandler('select item set', async () => {
   await context.ensureLuaClient();
