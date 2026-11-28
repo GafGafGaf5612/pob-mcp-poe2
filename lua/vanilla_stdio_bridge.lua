@@ -607,6 +607,7 @@ handlers.rename_spec = op(BuildOps.rename_spec, 'result')
 handlers.list_item_sets = op(BuildOps.list_item_sets, 'result')
 handlers.set_weapon_set = op(BuildOps.set_weapon_set, 'result')
 handlers.set_skill_slot = op(BuildOps.set_skill_slot, 'result')
+handlers.measure_weapon_sets = op(BuildOps.measure_weapon_sets, 'result')
 handlers.select_item_set = op(BuildOps.select_item_set, 'result')
 handlers.set_socket_group_enabled = op(BuildOps.set_socket_group_enabled, 'result')
 

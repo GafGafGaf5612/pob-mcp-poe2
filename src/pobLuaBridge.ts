@@ -8,6 +8,7 @@ import { randomUUID } from "crypto";
 import { atomicWriteFile } from "./utils/atomicWrite.js";
 import { resolvePoBLayout } from "./utils/pobLayout.js";
 import { resolvePoE2Layout, assertPob2Version } from "./utils/pob2Environment.js";
+import type { WeaponSetMeasurement } from "./types/weaponSet.js";
 
 /**
  * Normalise CRLF/CR to LF before handing build XML to PoB, matching what PoB's own
@@ -1146,6 +1147,15 @@ async setTree(params: {
     });
     if (!res.ok) throw new Error(res.error || "set_skill_slot failed");
     return res.result as SkillSlotResult;
+  }
+
+  async measureWeaponSets(params: { config?: Record<string, unknown> } = {}): Promise<WeaponSetMeasurement> {
+    const res = await this.send({
+      action: "measure_weapon_sets",
+      params,
+    });
+    if (!res.ok) throw new Error(res.error || "measure_weapon_sets failed");
+    return res.result as WeaponSetMeasurement;
   }
 
   async selectItemSet(id: number): Promise<ItemSetList> {

@@ -2196,4 +2196,241 @@ function M.batch_modify(params)
   return { applied = #changes, delta = delta }
 end
 
+function M.measure_weapon_sets(params)
+  if not build or not build.itemsTab or not build.skillsTab or not build.calcsTab then
+    return nil, 'build not initialized'
+  end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  if type(_G.loadBuildFromXML) ~= 'function' then
+    return nil, 'cannot snapshot: headless wrapper not initialized'
+  end
+
+  local beforeOutput = M.get_main_output()
+  if not beforeOutput then return nil, 'no output available' end
+  local before = finiteNumbers(beforeOutput)
+  local originalMainSocketGroup = build.mainSocketGroup
+  local originalSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number
+  local snapshot = build:SaveDB('weapon-set-measure')
+  if type(snapshot) ~= 'string' or #snapshot == 0 then
+    return nil, 'cannot snapshot the build, so nothing was measured'
+  end
+  local buildName = build.buildName and tostring(build.buildName) or 'API Build'
+
+  if params.config ~= nil then
+    local configResult, configErr = M.set_config(params.config)
+    if not configResult then return nil, configErr or 'config rejected' end
+    if configResult.rejected and next(configResult.rejected) then
+      local keys = {}
+      for key in pairs(configResult.rejected) do table.insert(keys, tostring(key)) end
+      table.sort(keys)
+      return nil, 'config rejected: ' .. table.concat(keys, ', ')
+    end
+  end
+
+  local function restore()
+    local loaded, loadErr = pcall(_G.loadBuildFromXML, snapshot, buildName)
+    if not loaded then
+      return false, 'ROLLBACK FAILED, the build is in an unknown state: ' .. tostring(loadErr)
+    end
+    if not build or not build.calcsTab then
+      return false, 'ROLLBACK FAILED, the build did not reload'
+    end
+    build.mainSocketGroup = originalMainSocketGroup
+    if build.calcsTab.input and originalSkillNumber ~= nil then
+      build.calcsTab.input.skill_number = originalSkillNumber
+    end
+    local restored = M.get_main_output()
+    if not restored then return false, 'rolled back, but stats could not be re-read' end
+    local after = finiteNumbers(restored)
+    for key, value in pairs(before) do
+      if after[key] == nil or math.abs(after[key] - value) > 1e-6 * math.max(1, math.abs(value)) then
+        return false, 'ROLLBACK FAILED, stat ' .. tostring(key) .. ' differs from before'
+      end
+    end
+    return true
+  end
+
+  local typeNames = {}
+  for name, id in pairs(SkillType or {}) do
+    if type(id) == 'number' then typeNames[id] = name end
+  end
+
+  local function groupMeta(group)
+    local weaponTypes, skillTypes, supportGems = {}, {}, {}
+    local mainSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+    local granted = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect
+    if granted then
+      if granted.weaponTypes then
+        for _, types in ipairs(granted.weaponTypes) do
+          local names = {}
+          for weaponType, enabled in pairs(types) do
+            if enabled then table.insert(names, tostring(weaponType)) end
+          end
+          table.sort(names)
+          table.insert(weaponTypes, names)
+        end
+      end
+      if granted.skillTypes then
+        for id, enabled in pairs(granted.skillTypes) do
+          if enabled and typeNames[id] then table.insert(skillTypes, typeNames[id]) end
+        end
+        table.sort(skillTypes)
+      end
+    end
+    if group.gemList then
+      for _, gem in ipairs(group.gemList) do
+        if gem.skillId and gem.skillId:find('Support') then
+          table.insert(supportGems, gem.nameSpec or gem.name or '')
+        end
+      end
+      table.sort(supportGems)
+    end
+    return weaponTypes, skillTypes, supportGems
+  end
+
+  local function readDefense(output)
+    local function g(key) return tonumber(output[key]) or 0 end
+    return {
+      maximumHitTaken = {
+        Physical = g('PhysicalMaximumHitTaken'),
+        Fire = g('FireMaximumHitTaken'),
+        Cold = g('ColdMaximumHitTaken'),
+        Lightning = g('LightningMaximumHitTaken'),
+        Chaos = g('ChaosMaximumHitTaken'),
+      },
+      dotEhp = {
+        Physical = g('PhysicalDotEHP'),
+        Fire = g('FireDotEHP'),
+        Cold = g('ColdDotEHP'),
+        Lightning = g('LightningDotEHP'),
+        Chaos = g('ChaosDotEHP'),
+      },
+      totalNumberOfHits = g('TotalNumberOfHits'),
+      effectiveMovementSpeedMod = g('EffectiveMovementSpeedMod'),
+      manaRegenRecovery = g('ManaRegenRecovery'),
+      manaLeechGainRate = g('ManaLeechGainRate'),
+      lifeRegenRecovery = g('LifeRegenRecovery'),
+      lifeLeechGainRate = g('LifeLeechGainRate'),
+      shockAvoidChance = g('ShockAvoidChance'),
+      freezeAvoidChance = g('FreezeAvoidChance'),
+    }
+  end
+
+  local function readOffense(output)
+    local function g(key) return tonumber(output[key]) end
+    return {
+      combinedDps = g('CombinedDPS'),
+      totalDps = g('TotalDPS'),
+      averageDamage = g('AverageDamage') or g('AverageHit'),
+      speed = g('Speed'),
+      areaOfEffectRadiusMetres = g('AreaOfEffectRadiusMetres'),
+      projectileCount = g('ProjectileCount'),
+      chainMax = g('ChainMax'),
+      pierceCount = g('PierceCount'),
+      totalDotDps = g('TotalDotDPS'),
+      igniteDps = g('IgniteDPS'),
+      igniteDuration = g('IgniteDuration'),
+      manaCost = g('ManaCost'),
+      manaPerSecondCost = g('ManaPerSecondCost'),
+      manaUnreserved = g('ManaUnreserved'),
+      manaRegenRecovery = g('ManaRegenRecovery'),
+      manaLeechGainRate = g('ManaLeechGainRate'),
+      lifeCost = g('LifeCost'),
+      lifePerSecondCost = g('LifePerSecondCost'),
+      lifeUnreserved = g('LifeUnreserved'),
+    }
+  end
+
+  local groups = {}
+  local weaponTypesBySet = { ['1'] = {}, ['2'] = {} }
+  local activeItemSetId = build.itemsTab.activeItemSetId
+  local measured, measurementErr = pcall(function()
+    for setIndex = 1, 2 do
+      build.itemsTab.activeItemSet.useSecondWeaponSet = setIndex == 2
+      if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+      if build.configTab and build.configTab.BuildModList then build.configTab:BuildModList() end
+      build.buildFlag = true
+
+      local setOutput = M.get_main_output()
+      if not setOutput then error('no output for weapon set ' .. setIndex) end
+
+      local setWeaponTypes = {}
+      for _, slot in pairs(build.itemsTab.slots) do
+        if slot.slotName and slot.slotName:match('^Weapon') and slot.weaponSet == setIndex then
+          local selId = slot.selItemId or 0
+          local item = selId ~= 0 and build.itemsTab.items[selId] or nil
+          if item and item.type and item.type ~= '' then
+            setWeaponTypes[item.type] = true
+          end
+        end
+      end
+      local sortedWeaponTypes = {}
+      for weaponType in pairs(setWeaponTypes) do table.insert(sortedWeaponTypes, weaponType) end
+      table.sort(sortedWeaponTypes)
+      weaponTypesBySet[tostring(setIndex)] = sortedWeaponTypes
+
+      local skillSetId = build.skillsTab.activeSkillSetId or 1
+      local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[skillSetId]
+      local groupList = (skillSet and skillSet.socketGroupList) or build.skillsTab.socketGroupList or {}
+
+      for groupIndex, group in ipairs(groupList) do
+        local entry = groups[groupIndex]
+        if not entry then
+          local weaponTypes, skillTypes, supportGems = groupMeta(group)
+          entry = {
+            groupIndex = groupIndex,
+            label = group.label or '',
+            slot = group.slot,
+            weaponTypes = weaponTypes,
+            skillTypes = skillTypes,
+            supportGems = supportGems,
+            perSet = {},
+          }
+          groups[groupIndex] = entry
+        end
+        local setKey = tostring(setIndex)
+        local slot = group.slot and build.itemsTab.slots[group.slot] or nil
+        if group.slot and (not slot or (slot.weaponSet and slot.weaponSet ~= setIndex)) then
+          entry.perSet[setKey] = {
+            available = false,
+            reason = slot and 'inactive weapon set' or 'unknown slot',
+          }
+        else
+          build.mainSocketGroup = groupIndex
+          if build.calcsTab.input then build.calcsTab.input.skill_number = groupIndex end
+          local groupOutput = M.get_main_output()
+          if not groupOutput then
+            error('no output for group ' .. groupIndex .. ' set ' .. setIndex)
+          end
+          local groupStats = readOffense(groupOutput)
+          groupStats.available = true
+          groupStats.defense = readDefense(groupOutput)
+          entry.perSet[setKey] = groupStats
+        end
+      end
+    end
+    build.itemsTab.activeItemSet.useSecondWeaponSet = false
+  end)
+
+  local restored, restoreErr = restore()
+  if not measured then
+    local suffix = restored and '' or ('; ' .. tostring(restoreErr))
+    return nil, 'measurement failed: ' .. tostring(measurementErr) .. suffix
+  end
+  if not restored then return nil, restoreErr end
+
+  local sortedGroups = {}
+  for _, entry in ipairs(groups) do table.insert(sortedGroups, entry) end
+  table.sort(sortedGroups, function(a, b) return a.groupIndex < b.groupIndex end)
+
+  return {
+    groups = sortedGroups,
+    weaponTypes = weaponTypesBySet,
+    weaponSwapSpeedMs = tonumber(beforeOutput.WeaponSwapSpeed) or 0,
+    weaponSwapSpeedMod = tonumber(beforeOutput.WeaponSwapSpeedMod) or 1,
+    activeItemSetId = activeItemSetId,
+    restored = true,
+  }
+end
+
 return M
