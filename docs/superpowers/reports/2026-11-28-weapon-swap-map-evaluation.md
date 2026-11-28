@@ -79,7 +79,7 @@ swap           250 ms (fallback; WeaponSwapSpeed = 0)
 | `boss_kill` | pass | картовый босс 3.30 с против 10 с |
 | `pinnacle_kill` | pass | 0.16 с против 30 с |
 | `map_time` | pass | 6.71 мин против 16 мин |
-| `sustain` | **fail** | мана 0/825, мана/с 398 против 98.3 |
+| `sustain` | **fail** | clear и boss: мана 0/825, мана/с 398 против 98.3 |
 | `volley` | pass | 331.05 удара против 7 |
 
 Почему `sustain` провален: авто-политика выбрала клир-скиллом **Flameblast**
@@ -153,8 +153,8 @@ swap           250 ms (fallback; WeaponSwapSpeed = 0)
   `groups=14 weaponTypes={"1":["Staff"],"2":["Crossbow"]} restored=true`.
 - `node tests/poe2/map-evaluation.mjs` — PASS (структурный гейт),
   вердикт `fail` только из-за `sustain`.
-- Юнит-тесты затронутых сервисов: 28/28 PASS
-  (`mapEvaluationService` 18, `crossSetEffects` 9, handler 1).
+- Юнит-тесты затронутых сервисов: 30/30 PASS
+  (`mapEvaluationService` 19, `crossSetEffects` 10, handler 1).
 
 Полный `npm.cmd run test:unit` на этой машине: 604 passed, 11 failed в 5
 наборах. Это не регрессия этой задачи: падают проверки форматирования чисел

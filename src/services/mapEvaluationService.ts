@@ -137,11 +137,12 @@ function worstStress(
 
 function phaseCells(
   state: "A" | "B",
+  phase: string,
   result: EhpPhaseResult,
 ): RiskCell[] {
   return result.matrix.map((cell: EhpCell) => ({
     state,
-    scenario: cell.scenario,
+    scenario: `${phase}:${cell.scenario}`,
     margin: cell.margin,
     status: cell.status,
   }));
@@ -246,7 +247,7 @@ export async function evaluateMap(
   let clearGroup = clearCandidate;
   let bossGroup = bossCandidate;
   let moveGroup = assigned.find((group) => group.role === "move");
-  let utilityGroups = assigned.filter((group) => group.role === "utility");
+  let utilityGroupIndexes: number[] | undefined;
   const policyGates: GateResult[] = [];
 
   if (policy !== "auto") {
@@ -266,9 +267,19 @@ export async function evaluateMap(
     bossGroup = pick(policy.bossGroup, "boss") ?? bossGroup;
     moveGroup = pick(policy.moveGroup, "move") ?? moveGroup;
     if (policy.utilityGroups) {
-      utilityGroups = policy.utilityGroups
-        .map((index) => assigned.find((entry) => entry.groupIndex === index))
-        .filter((entry): entry is AssignedGroup => entry !== undefined);
+      utilityGroupIndexes = [];
+      for (const index of policy.utilityGroups) {
+        const group = assigned.find((entry) => entry.groupIndex === index);
+        if (!group) {
+          policyGates.push({
+            id: "policy",
+            status: "fail",
+            detail: `utility group ${index} is not present`,
+          });
+          continue;
+        }
+        utilityGroupIndexes.push(index);
+      }
     }
   }
 
@@ -327,6 +338,7 @@ export async function evaluateMap(
   let crossSet = combineBossDps({
     groups: bossAssigned,
     primaryGroupIndex: bossGroup.groupIndex,
+    utilityGroupIndexes,
   });
   let dpsBoss = crossSet.dps;
 
@@ -357,6 +369,7 @@ export async function evaluateMap(
       groups: adjustedGroups,
       primaryGroupIndex: bossGroup.groupIndex,
       primaryDps: adjustedPrimary,
+      utilityGroupIndexes,
     });
     dpsBoss = crossSet.dps;
     assumptions.push("only the primary boss skill is re-measured under exposure/curse; secondary DoTs are not");
@@ -480,12 +493,14 @@ export async function evaluateMap(
   const clearState: "A" | "B" = clearSet === 1 ? "A" : "B";
   const bossState: "A" | "B" = bossSet === 1 ? "A" : "B";
   const riskMatrix: RiskCell[] = [
-    ...phaseCells(clearState, clearPhase),
-    ...phaseCells(bossState, bossPhase),
-    ...phaseCells(bossState, slamPhase),
+    ...phaseCells(clearState, "clear", clearPhase),
+    ...phaseCells(bossState, "boss", bossPhase),
+    ...phaseCells(bossState, "boss_slam", slamPhase),
   ];
-  if (targetPhase) riskMatrix.push(...phaseCells(bossState, targetPhase));
-  if (targetSlamPhase) riskMatrix.push(...phaseCells(bossState, targetSlamPhase));
+  if (targetPhase) riskMatrix.push(...phaseCells(bossState, "target", targetPhase));
+  if (targetSlamPhase) {
+    riskMatrix.push(...phaseCells(bossState, "target_slam", targetSlamPhase));
+  }
   const swapStatus = riskStatusForMargin(swapMargin, threshold);
   riskMatrix.push({ state: "A→B", scenario: "swap", margin: swapMargin, status: swapStatus });
   riskMatrix.push({ state: "B→A", scenario: "swap", margin: swapMargin, status: swapStatus });
@@ -542,8 +557,8 @@ export async function evaluateMap(
   });
   gates.push({
     id: "sustain",
-    status: sustainOk(clearStats) ? "pass" : "fail",
-    detail: sustainDetail(clearStats),
+    status: sustainOk(clearStats) && sustainOk(bossStats) ? "pass" : "fail",
+    detail: `clear ${sustainDetail(clearStats)}; boss ${sustainDetail(bossStats)}`,
   });
   gates.push({
     id: "volley",

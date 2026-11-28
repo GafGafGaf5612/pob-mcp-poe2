@@ -89,6 +89,33 @@ describe("combineBossDps", () => {
     assert.equal(result.resistanceDelta, -20);
   });
 
+  it("honours an explicit utility-group list", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const curse = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: ["AppliesCurse"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const allowed = combineBossDps({
+      groups: [primary, curse],
+      primaryGroupIndex: 1,
+      utilityGroupIndexes: [2],
+    });
+    assert.ok(allowed.appliedEffects.includes("curse"));
+
+    const blocked = combineBossDps({
+      groups: [primary, curse],
+      primaryGroupIndex: 1,
+      utilityGroupIndexes: [],
+    });
+    assert.ok(!blocked.appliedEffects.includes("curse"));
+    assert.equal(blocked.resistanceDelta, 0);
+  });
+
   it("applies a curse as a negative resistance delta", () => {
     const primary = assigned({
       perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },

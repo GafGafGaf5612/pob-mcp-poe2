@@ -312,6 +312,53 @@ describe("evaluateMap", () => {
     assert.ok(few.assumptions.some((line) => /map_mods=3/.test(line)));
   });
 
+  it("honours an explicit utility-group list when applying a curse", async () => {
+    const build = (scale: number) => {
+      const main = group({ dps: 1000 * scale, ehp: 1_000_000, groupIndex: 1, label: "Main" });
+      const curse = group({
+        dps: 0,
+        ehp: 1_000_000,
+        groupIndex: 2,
+        label: "Curse",
+        skillTypes: ["AppliesCurse"],
+      });
+      return {
+        groups: [main, curse],
+        weaponTypes: { "1": ["Staff"], "2": [] as string[] },
+        weaponSwapSpeedMs: 0,
+        weaponSwapSpeedMod: 1,
+        activeItemSetId: 1,
+        restored: true,
+      };
+    };
+    const client = {
+      measureWeaponSets: async ({ config }: { config?: Record<string, unknown> }) =>
+        build(Number(config?.enemyFireResist) === 30 ? 1.2 : 1),
+      getItems: async () => [],
+    } as never;
+
+    const applied = await evaluateMap(client, {
+      ...baseOptions,
+      policy: { utilityGroups: [2] },
+    });
+    assert.equal(applied.metrics.dpsBoss, 1200);
+
+    const blocked = await evaluateMap(client, {
+      ...baseOptions,
+      policy: { utilityGroups: [] },
+    });
+    assert.equal(blocked.metrics.dpsBoss, 1000);
+  });
+
+  it("prefixes every risk-matrix scenario with its phase", async () => {
+    const result = await evaluateMap(clientFor({}), baseOptions);
+    const scenarios = result.riskMatrix.map((cell) => cell.scenario);
+    assert.ok(scenarios.every((name) => name === "swap" || name.includes(":")));
+    assert.ok(scenarios.includes("clear:hit_physical"));
+    assert.ok(scenarios.includes("boss_slam:hit_physical"));
+    assert.ok(scenarios.includes("target:hit_physical"));
+  });
+
   it("keeps T_map equal to T_clear plus the boss phase", async () => {
     const result = await evaluateMap(clientFor({}), baseOptions);
     assert.ok(

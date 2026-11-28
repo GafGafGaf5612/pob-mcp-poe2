@@ -16,6 +16,8 @@ export interface CrossSetInput {
   groups: AssignedGroup[];
   primaryGroupIndex: number;
   primaryDps?: number;
+  /** When set, only these groups may contribute utility effects. */
+  utilityGroupIndexes?: number[];
 }
 
 export interface CrossSetResult {
@@ -65,13 +67,19 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
   for (const group of input.groups) {
     if (group === primary) continue;
     const stats = selectedStats(group);
-    const isUtility = group.role === "utility" || group.role === "unknown";
+    const utilityAllowed =
+      input.utilityGroupIndexes == null ||
+      input.utilityGroupIndexes.includes(group.groupIndex);
+    const isUtilityRole = group.role === "utility" || group.role === "unknown";
+    const isUtility = utilityAllowed && isUtilityRole;
     const ground = group.skillTypes.includes("CreatesGroundEffect");
 
     // Only DoT from a group the boss rotation actually uses may carry over:
-    // an additional boss group, or a persistent ground effect. A clear-only
-    // group that is never cast at the boss must not inflate DPS_boss.
-    const carriesDot = group.role === "boss" || (group.role === "utility" && ground);
+    // an additional boss group, or a persistent ground effect selected for
+    // the rotation. A clear-only group that is never cast at the boss must not
+    // inflate DPS_boss.
+    const carriesDot =
+      group.role === "boss" || (isUtilityRole && ground && utilityAllowed);
     if (carriesDot && stats?.available && (stats.totalDotDps ?? 0) > 0) {
       const duration = stats.igniteDuration ?? 0;
       const uptime = Math.min(1, Math.max(0, duration) / 4);
