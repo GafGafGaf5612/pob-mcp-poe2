@@ -1,0 +1,277 @@
+import assert from "node:assert/strict";
+import { evaluateMap, scoreFor } from "../../src/services/mapEvaluationService.js";
+import type { EvaluateMapOptions } from "../../src/services/mapEvaluationService.js";
+import type { WeaponSetMeasurement, MeasuredWeaponGroup } from "../../src/types/weaponSet.js";
+
+interface MockOptions {
+  clearDps?: number;
+  bossDps?: number;
+  mapBossDps?: number;
+  clearEhp?: number;
+  bossEhp?: number;
+  totalHits?: number;
+  swapMs?: number;
+  swapMod?: number;
+  skillTypes?: string[];
+  includeSecondary?: boolean;
+}
+
+function defense(ehp: number, totalHits = 20) {
+  return {
+    maximumHitTaken: {
+      Physical: ehp,
+      Fire: ehp,
+      Cold: ehp,
+      Lightning: ehp,
+      Chaos: ehp,
+    },
+    dotEhp: {
+      Physical: ehp * 2,
+      Fire: ehp * 2,
+      Cold: ehp * 2,
+      Lightning: ehp * 2,
+      Chaos: ehp * 2,
+    },
+    totalNumberOfHits: totalHits,
+    effectiveMovementSpeedMod: 1.776,
+    manaRegenRecovery: 100,
+    manaLeechGainRate: 0,
+    lifeRegenRecovery: 0,
+    lifeLeechGainRate: 0,
+    shockAvoidChance: 100,
+    freezeAvoidChance: 100,
+  };
+}
+
+function group(options: {
+  dps: number;
+  ehp: number;
+  totalHits?: number;
+  skillTypes?: string[];
+  groupIndex?: number;
+  label?: string;
+}): MeasuredWeaponGroup {
+  const defenseBlock = defense(options.ehp, options.totalHits);
+  return {
+    groupIndex: options.groupIndex ?? 1,
+    label: options.label ?? "Main",
+    slot: null,
+    weaponTypes: [],
+    skillTypes: options.skillTypes ?? ["Area", "Fire"],
+    supportGems: [],
+    perSet: {
+      "1": {
+        available: true,
+        combinedDps: options.dps,
+        speed: 2,
+        areaOfEffectRadiusMetres: 4,
+        projectileCount: 0,
+        chainMax: 0,
+        pierceCount: 0,
+        totalDotDps: 0,
+        igniteDuration: 0,
+        manaCost: 10,
+        manaUnreserved: 100,
+        manaPerSecondCost: 5,
+        manaRegenRecovery: 100,
+        manaLeechGainRate: 0,
+        lifeCost: 0,
+        lifePerSecondCost: 0,
+        lifeUnreserved: 1000,
+        defense: defenseBlock,
+      },
+      "2": { available: false, reason: "inactive weapon set" },
+    },
+  };
+}
+
+function measurement(
+  options: MockOptions,
+  dps: number,
+  ehp: number,
+): WeaponSetMeasurement {
+  const groups = [
+    group({
+      dps,
+      ehp,
+      totalHits: options.totalHits,
+      skillTypes: options.skillTypes,
+    }),
+  ];
+  if (options.includeSecondary) {
+    groups.push(
+      group({
+        dps: 0,
+        ehp,
+        groupIndex: 2,
+        label: "Minions",
+        skillTypes: ["Minion"],
+      }),
+    );
+  }
+  return {
+    groups,
+    weaponTypes: { "1": ["Staff"], "2": [] },
+    weaponSwapSpeedMs: options.swapMs ?? 0,
+    weaponSwapSpeedMod: options.swapMod ?? 1,
+    activeItemSetId: 1,
+    restored: true,
+  };
+}
+
+function clientFor(options: MockOptions) {
+  const clear = measurement(options, options.clearDps ?? 100_000, options.clearEhp ?? 1_000_000);
+  const boss = measurement(
+    options,
+    options.bossDps ?? 1_000_000,
+    options.bossEhp ?? options.clearEhp ?? 1_000_000,
+  );
+  const mapBoss = measurement(
+    options,
+    options.mapBossDps ?? 1_000_000,
+    options.bossEhp ?? options.clearEhp ?? 1_000_000,
+  );
+  const volley = measurement(
+    options,
+    options.clearDps ?? 100_000,
+    options.clearEhp ?? 1_000_000,
+  );
+  return {
+    measureWeaponSets: async ({ config }: { config?: Record<string, unknown> }) => {
+      if (config?.enemyPhysicalDamage != null) return volley;
+      if (config?.enemyIsBoss === "Pinnacle") return boss;
+      if (config?.enemyIsBoss === "Boss") return mapBoss;
+      return clear;
+    },
+    getItems: async () => [],
+  } as never;
+}
+
+const baseOptions: EvaluateMapOptions = {
+  mapTier: 15,
+  mapMods: 6,
+  boss: "The Arbiter of Ash",
+  targetMapMinutes: 8,
+  maxMapMinutes: 16,
+  targetBossSeconds: 30,
+  targetMapBossSeconds: 10,
+  ehpBuffer: 0.2,
+  rSat: 2,
+  policy: "auto",
+};
+
+describe("evaluateMap", () => {
+  it("passes a fast, survivable build with finite score", async () => {
+    const result = await evaluateMap(clientFor({}), baseOptions);
+    assert.equal(result.verdict, "pass");
+    assert.ok(Number.isFinite(result.score));
+    assert.ok(result.metrics.tClearMinutes > 0);
+    assert.ok(result.metrics.dpsBoss > 0);
+  });
+
+  it("fails when the map boss takes too long", async () => {
+    const result = await evaluateMap(
+      clientFor({ bossDps: 1, mapBossDps: 1 }),
+      baseOptions,
+    );
+    assert.equal(result.verdict, "fail");
+    assert.ok(result.gates.some((gate) => gate.id === "boss_kill" && gate.status === "fail"));
+  });
+
+  it("fails when the EHP margin is below the buffer", async () => {
+    const result = await evaluateMap(clientFor({ clearEhp: 100, bossEhp: 100 }), baseOptions);
+    assert.equal(result.verdict, "fail");
+    assert.ok(result.gates.some((gate) => gate.id === "ehp" && gate.status === "fail"));
+  });
+
+  it("fails when the map time exceeds the maximum", async () => {
+    const result = await evaluateMap(clientFor({ clearDps: 1 }), baseOptions);
+    assert.equal(result.verdict, "fail");
+    assert.ok(result.gates.some((gate) => gate.id === "map_time" && gate.status === "fail"));
+  });
+
+  it("reports missing scenario data as risk", async () => {
+    const result = await evaluateMap(clientFor({ clearEhp: 0, bossEhp: 0 }), baseOptions);
+    assert.equal(result.verdict, "risk");
+  });
+
+  it("uses a single area group for both clear and boss and records the fallback", async () => {
+    const result = await evaluateMap(clientFor({}), baseOptions);
+    assert.ok(result.metrics.dpsBoss > 0);
+    assert.ok(result.assumptions.some((line) => /boss = clear fallback/.test(line)));
+  });
+
+  it("does not count the pinnacle DPS in T_clear and does not count clear DPS in DPS_boss", async () => {
+    const fastClear = await evaluateMap(clientFor({ clearDps: 100_000 }), baseOptions);
+    const slowClear = await evaluateMap(clientFor({ clearDps: 200_000 }), baseOptions);
+    assert.equal(fastClear.metrics.dpsBoss, slowClear.metrics.dpsBoss);
+    assert.notEqual(fastClear.metrics.tClearMinutes, slowClear.metrics.tClearMinutes);
+
+    const lowBoss = await evaluateMap(clientFor({ bossDps: 10, mapBossDps: 1_000_000 }), baseOptions);
+    const highBoss = await evaluateMap(clientFor({ bossDps: 1_000_000 }), baseOptions);
+    assert.equal(lowBoss.metrics.tClearMinutes, highBoss.metrics.tClearMinutes);
+  });
+
+  it("saturates R_score at rSat", async () => {
+    const result = await evaluateMap(clientFor({ clearEhp: 1_000_000_000 }), {
+      ...baseOptions,
+      rSat: 2,
+    });
+    assert.equal(result.metrics.rScore, 2);
+  });
+
+  it("uses the 250 ms weapon-swap fallback divided by the swap modifier", async () => {
+    const result = await evaluateMap(clientFor({ swapMs: 0, swapMod: 1.25 }), baseOptions);
+    assert.equal(result.metrics.weaponSwapSpeedMs, 200);
+    assert.ok(result.assumptions.some((line) => /250 ms/.test(line)));
+  });
+
+  it("marks a stress-test band as risk, not pass", async () => {
+    const result = await evaluateMap(
+      clientFor({ clearEhp: 171, bossEhp: 1_000_000 }),
+      baseOptions,
+    );
+    assert.equal(result.verdict, "risk");
+  });
+
+  it("fails a minion-only build and ignores a secondary minion group", async () => {
+    const onlyMinions = await evaluateMap(
+      clientFor({ skillTypes: ["Minion"], includeSecondary: false }),
+      baseOptions,
+    );
+    assert.equal(onlyMinions.verdict, "fail");
+
+    const secondary = await evaluateMap(
+      clientFor({ includeSecondary: true }),
+      baseOptions,
+    );
+    assert.equal(secondary.verdict, "pass");
+    assert.ok(secondary.notModeled.includes("Minions"));
+  });
+
+  it("fails when the chosen clear group has zero DPS", async () => {
+    const result = await evaluateMap(clientFor({ clearDps: 0 }), baseOptions);
+    assert.equal(result.verdict, "fail");
+  });
+
+  it("keeps T_map equal to T_clear plus the boss phase", async () => {
+    const result = await evaluateMap(clientFor({}), baseOptions);
+    assert.ok(
+      Math.abs(
+        result.metrics.tMapMinutes -
+          (result.metrics.tClearMinutes + result.metrics.tBossSeconds / 60),
+      ) < 0.01,
+    );
+  });
+});
+
+describe("scoreFor", () => {
+  const base = { dpsBoss: 1000, rScore: 2, tClearMinutes: 5, dpsRef: 500, tClearRefMinutes: 8 };
+
+  it("is monotone in each axis", () => {
+    const score = scoreFor(base);
+    assert.ok(scoreFor({ ...base, dpsBoss: 2000 }) > score);
+    assert.ok(scoreFor({ ...base, rScore: 1 }) < score);
+    assert.ok(scoreFor({ ...base, tClearMinutes: 10 }) < score);
+  });
+});
