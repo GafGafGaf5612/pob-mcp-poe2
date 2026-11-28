@@ -104,7 +104,7 @@ Input (all optional except none; defaults in brackets):
   "boss": "The Arbiter of Ash",
   "boss_resistances": { "fire": 0, "cold": 0, "lightning": 0, "chaos": 0 },
   "target_map_minutes": 8,
-  "target_clear_minutes": 7.83,
+  "target_clear_minutes": 7.5,
   "max_map_minutes": 16,
   "target_boss_seconds": 30,
   "target_map_boss_seconds": 10,
