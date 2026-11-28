@@ -154,6 +154,15 @@ export interface SocketGroupEntry {
   mainActiveSkill?: number;
   skills: string[];
   gems: SkillGemEntry[];
+  weaponTypes?: string[][];
+  skillTypes?: string[];
+  supportGems?: string[];
+}
+
+export interface SkillSlotResult {
+  groupIndex: number;
+  slot: string | null;
+  enabled: boolean;
 }
 
 export interface SkillsOutput {
@@ -1128,6 +1137,15 @@ async setTree(params: {
     });
     if (!res.ok) throw new Error(res.error || "set_weapon_set failed");
     return res.result as ItemSetList;
+  }
+
+  async setSkillSlot(groupIndex: number, slot: string | null): Promise<SkillSlotResult> {
+    const res = await this.send({
+      action: "set_skill_slot",
+      params: { groupIndex, slot },
+    });
+    if (!res.ok) throw new Error(res.error || "set_skill_slot failed");
+    return res.result as SkillSlotResult;
   }
 
   async selectItemSet(id: number): Promise<ItemSetList> {

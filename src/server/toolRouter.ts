@@ -18,7 +18,7 @@ import { handleCompareTrees, handleGetNearbyNodes, handleFindPath, handleConnect
 import { handleGetBuildIssues, formatIssuesResponse } from "../handlers/buildGoalsHandlers.js";
 import { handleFindBestAnointment } from "../handlers/anointHandlers.js";
 import { handleLuaStart, handleLuaStop, handleLuaNewBuild, handleLuaSaveBuild, handleLuaLoadBuild, handleLuaImportCode, handleLuaImportPobb, handleLuaGetAilments, handleLuaGetTimelessJewels, handleLuaSimulate, handleLuaStatWeights, handleParseItem, handleExportFullStats, handleBatchModify,
-  handleLuaGetStats, handleLuaGetBuildSnapshot, handleLuaGetTree, handleLuaSetTree, handleSearchTreeNodes, handleLuaGetBuildInfo, handleLuaReloadBuild, handleUpdateTreeDelta, handleCreateSpec, handleListSpecs, handleSelectSpec, handleDeleteSpec, handleRenameSpec, handleListItemSets, handleSetWeaponSet, handleSelectItemSet } from "../handlers/luaHandlers.js";
+  handleLuaGetStats, handleLuaGetBuildSnapshot, handleLuaGetTree, handleLuaSetTree, handleSearchTreeNodes, handleLuaGetBuildInfo, handleLuaReloadBuild, handleUpdateTreeDelta, handleCreateSpec, handleListSpecs, handleSelectSpec, handleDeleteSpec, handleRenameSpec, handleListItemSets, handleSetWeaponSet, handleSetSkillSlot, handleSelectItemSet } from "../handlers/luaHandlers.js";
 import { handleAddItem, handleGetEquippedItems, handleToggleFlask, handleGetSkillSetup, handleSetMainSkill, handleCreateSocketGroup, handleAddGem, handleSetGemLevel, handleSetGemQuality, handleRemoveSkill, handleRemoveGem, handleSetupSkillWithGems, handleAddMultipleItems, handleSetSocketGroupEnabled, handleSetGemEnabled } from "../handlers/itemSkillHandlers.js";
 import { handleAnalyzeDefenses, handleSuggestOptimalNodes, handleOptimizeTree } from "../handlers/optimizationHandlers.js";
 import { handleAnalyzeItems, handleOptimizeSkillLinks, handleCreateBudgetBuild } from "../handlers/advancedOptimizationHandlers.js";
@@ -346,6 +346,15 @@ export async function routeToolCall(
     case "set_weapon_set":
       if (args?.use_second_weapon_set == null) throw new Error("Missing use_second_weapon_set");
       return await handleSetWeaponSet(luaContext, args.use_second_weapon_set === true);
+
+    case "set_skill_slot":
+      if (args?.group_index == null) throw new Error("Missing group_index");
+      if (args?.slot === undefined) throw new Error("Missing slot");
+      return await handleSetSkillSlot(
+        luaContext,
+        args.group_index as number,
+        args.slot as string | null,
+      );
 
     case "select_item_set":
       if (args?.id == null) throw new Error("Missing id");

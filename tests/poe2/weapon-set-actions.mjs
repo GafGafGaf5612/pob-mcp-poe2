@@ -60,6 +60,17 @@ try {
     `A->B->A must restore the same Life/TotalEHP (before=${JSON.stringify(before)} restored=${JSON.stringify(restored)})`,
   );
 
+  const skills = await client.getSkills();
+  const groupIndex = skills.groups[0].index;
+  assert.ok(Array.isArray(skills.groups[0].skillTypes), "get_skills must expose skillTypes");
+  assert.ok(Array.isArray(skills.groups[0].weaponTypes), "get_skills must expose weaponTypes");
+  assert.ok(Array.isArray(skills.groups[0].supportGems), "get_skills must expose supportGems");
+  await client.setSkillSlot(groupIndex, "Weapon 1");
+  assert.equal((await client.getSkills()).groups[0].slot, "Weapon 1");
+  await assert.rejects(() => client.setSkillSlot(groupIndex, "Not A Slot"));
+  await client.setSkillSlot(groupIndex, null);
+  assert.ok((await client.getSkills()).groups[0].slot == null, "slot must be cleared");
+
   console.log(
     `PASS weapon-set action: set1=${JSON.stringify(before)} set2=${JSON.stringify(set2)}`,
   );

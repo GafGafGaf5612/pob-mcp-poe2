@@ -522,6 +522,25 @@ export function getLuaToolSchemas(): ToolSchema[] {
       },
     },
     {
+      name: "set_skill_slot",
+      description:
+        "Assign a skill group to an item slot (Weapon 1, Weapon 1 Swap, Helmet, ...) in the currently loaded build. Use null to clear the assignment.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          group_index: {
+            type: "number",
+            description: "1-based skill group index from get_skills",
+          },
+          slot: {
+            type: ["string", "null"],
+            description: "Item slot name, or null to clear",
+          },
+        },
+        required: ["group_index", "slot"],
+      },
+    },
+    {
       name: "select_item_set",
       description: "Switch the active item set in the currently loaded build. Recalculates all stats with the selected item set.",
       inputSchema: {

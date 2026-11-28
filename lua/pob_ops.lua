@@ -992,6 +992,10 @@ function M.get_skills()
   local skillSetId = build.skillsTab.activeSkillSetId or 1
   local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[skillSetId]
   local groupList = (skillSet and skillSet.socketGroupList) or build.skillsTab.socketGroupList or {}
+  local skillTypeNames = {}
+  for name, id in pairs(SkillType or {}) do
+    if type(id) == 'number' then skillTypeNames[id] = name end
+  end
   local groups = {}
   for idx, g in ipairs(groupList) do
     local names = {}
@@ -1016,6 +1020,35 @@ function M.get_skills()
         })
       end
     end
+    local weaponTypes, skillTypes, supportGems = {}, {}, {}
+    local mainSkill = g.displaySkillList and g.displaySkillList[g.mainActiveSkill or 1]
+    local granted = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect
+    if granted then
+      if granted.weaponTypes then
+        for _, types in ipairs(granted.weaponTypes) do
+          local typeNames = {}
+          for weaponType, enabled in pairs(types) do
+            if enabled then table.insert(typeNames, tostring(weaponType)) end
+          end
+          table.sort(typeNames)
+          table.insert(weaponTypes, typeNames)
+        end
+      end
+      if granted.skillTypes then
+        for id, enabled in pairs(granted.skillTypes) do
+          if enabled and skillTypeNames[id] then table.insert(skillTypes, skillTypeNames[id]) end
+        end
+        table.sort(skillTypes)
+      end
+    end
+    if g.gemList then
+      for _, gem in ipairs(g.gemList) do
+        if gem.skillId and gem.skillId:find('Support') then
+          table.insert(supportGems, gem.nameSpec or gem.name or '')
+        end
+      end
+      table.sort(supportGems)
+    end
     table.insert(groups, {
       index = idx,
       label = g.label,
@@ -1025,6 +1058,9 @@ function M.get_skills()
       mainActiveSkill = g.mainActiveSkill,
       skills = names,
       gems = gems,
+      weaponTypes = weaponTypes,
+      skillTypes = skillTypes,
+      supportGems = supportGems,
     })
   end
   local result = {
@@ -1621,6 +1657,29 @@ function M.set_weapon_set(params)
   build.buildFlag = true
   M.get_main_output()
   return M.list_item_sets()
+end
+
+function M.set_skill_slot(params)
+  if not build or not build.skillsTab then return nil, 'skills not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local index = tonumber(params.groupIndex)
+  if not index then return nil, 'invalid groupIndex' end
+  local skillSetId = build.skillsTab.activeSkillSetId or 1
+  local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[skillSetId]
+  local groupList = (skillSet and skillSet.socketGroupList) or build.skillsTab.socketGroupList or {}
+  local group = groupList[index]
+  if not group then return nil, 'invalid groupIndex' end
+  local slot = params.slot
+  if slot ~= nil then
+    if type(slot) ~= 'string' or not build.itemsTab or not build.itemsTab.slots[slot] then
+      return nil, 'invalid slot: ' .. tostring(slot)
+    end
+  end
+  group.slot = slot
+  if build.skillsTab.ProcessSocketGroup then build.skillsTab:ProcessSocketGroup(group) end
+  build.buildFlag = true
+  M.get_main_output()
+  return { groupIndex = index, slot = group.slot, enabled = group.enabled == true }
 end
 
 function M.select_item_set(params)

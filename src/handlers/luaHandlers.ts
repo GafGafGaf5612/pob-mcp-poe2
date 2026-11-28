@@ -1197,6 +1197,24 @@ export async function handleSetWeaponSet(context: LuaHandlerContext, useSecondWe
   });
 }
 
+export async function handleSetSkillSlot(
+  context: LuaHandlerContext,
+  groupIndex: number,
+  slot: string | null,
+) {
+  return wrapHandler('set skill slot', async () => {
+    await context.ensureLuaClient();
+    const luaClient = context.getLuaClient();
+    if (!luaClient) throw new Error('Lua client not initialized');
+    const result = await luaClient.setSkillSlot(groupIndex, slot);
+    const text = [
+      `Skill group ${result.groupIndex}: slot ${result.slot ?? '(none)'}`,
+      `Enabled: ${result.enabled ? 'yes' : 'no'}`,
+    ].join('\n');
+    return { content: [{ type: 'text' as const, text }] };
+  });
+}
+
 export async function handleSelectItemSet(context: LuaHandlerContext, id: number) {
   return wrapHandler('select item set', async () => {
   await context.ensureLuaClient();
