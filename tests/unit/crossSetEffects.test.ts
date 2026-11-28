@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { combineBossDps } from "../../src/services/crossSetEffects.js";
+import type { AssignedGroup, MeasuredSetStats } from "../../src/types/weaponSet.js";
+
+function stats(overrides: Partial<MeasuredSetStats> = {}): MeasuredSetStats {
+  return {
+    available: true,
+    combinedDps: 0,
+    totalDotDps: 0,
+    igniteDuration: 0,
+    speed: 1,
+    ...overrides,
+  };
+}
+
+function assigned(overrides: Partial<AssignedGroup> = {}): AssignedGroup {
+  return {
+    groupIndex: 1,
+    label: "Group",
+    slot: null,
+    weaponTypes: [],
+    skillTypes: [],
+    supportGems: [],
+    perSet: { "1": stats(), "2": stats() },
+    set: 1,
+    role: "boss",
+    reason: "test",
+    ...overrides,
+  };
+}
+
+describe("combineBossDps", () => {
+  it("carries a full-duration DoT from another group", () => {
+    const primary = assigned({
+      groupIndex: 1,
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const dot = assigned({
+      groupIndex: 2,
+      set: 2,
+      perSet: { "1": stats(), "2": stats({ totalDotDps: 200, igniteDuration: 4 }) },
+    });
+    const result = combineBossDps({ groups: [primary, dot], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1200);
+    assert.equal(result.dotDps, 200);
+  });
+
+  it("scales the DoT by its uptime inside the four-second window", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const dot = assigned({
+      groupIndex: 2,
+      set: 2,
+      perSet: { "1": stats(), "2": stats({ totalDotDps: 200, igniteDuration: 2 }) },
+    });
+    const result = combineBossDps({ groups: [primary, dot], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1100);
+  });
+
+  it("applies a curse as a negative resistance delta", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const curse = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: ["AppliesCurse"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, curse], primaryGroupIndex: 1 });
+    assert.ok(result.appliedEffects.includes("curse"));
+    assert.ok(result.resistanceDelta < 0);
+  });
+
+  it("applies exposure from a support gem, not from a skill name", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const exposure = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      supportGems: ["Fire Exposure"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, exposure], primaryGroupIndex: 1 });
+    assert.ok(result.appliedEffects.includes("exposure"));
+    assert.equal(result.resistanceElement, "Fire");
+  });
+
+  it("records an unsupported utility effect instead of silently adding DPS", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const aura = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      label: "Unmodelled Aura",
+      skillTypes: ["Aura"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, aura], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1000);
+    assert.ok(result.notModeled.includes("Unmodelled Aura"));
+  });
+
+  it("records a ground effect as a utility action with a swap flag", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const ground = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: ["CreatesGroundEffect"],
+      perSet: { "1": stats(), "2": stats({ speed: 2 }) },
+    });
+    const result = combineBossDps({ groups: [primary, ground], primaryGroupIndex: 1 });
+    assert.equal(result.utilityActions.length, 1);
+    assert.equal(result.utilityActions[0].castTime, 0.5);
+    assert.equal(result.utilityActions[0].swap, true);
+  });
+
+  it("raises clear coverage for proliferation without changing single-target DPS", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const proliferation = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      supportGems: ["Ignite Proliferation"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, proliferation], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1000);
+    assert.ok(result.clearCoverageMultiplier > 1);
+    assert.ok(result.appliedEffects.includes("proliferation"));
+  });
+});
