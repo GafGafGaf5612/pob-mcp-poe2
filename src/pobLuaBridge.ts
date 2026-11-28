@@ -234,6 +234,7 @@ interface BridgeCapabilities {
   mode?: string;
   adapter?: string;
   actions?: string[];
+  game?: string;
   /** set only by the offline fallback (no bridge answered) */
   capabilitiesReported?: boolean;
 }

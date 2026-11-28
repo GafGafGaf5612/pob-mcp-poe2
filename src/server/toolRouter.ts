@@ -35,6 +35,7 @@ import { handleCheckBossReadiness } from "../handlers/bossReadinessHandlers.js";
 import { handleSuggestWatchersEye } from "../handlers/jewelAdvisorHandlers.js";
 import { handleSuggestCrafting } from "../handlers/craftingAdvisorHandler.js";
 import { handleFindItemUpgrades as handleFindItemUpgradesNew } from "../handlers/itemShoppingHandler.js";
+import { handleEvaluateMap, type EvaluateMapArgs } from "../handlers/mapEvaluationHandlers.js";
 import * as toolSchemas from "./toolSchemas.js";
 import { handleClassifyItemAffixes, handleListCraftableMods, handleFindAffixTiers } from "../handlers/affixHandlers.js";
 
@@ -355,6 +356,9 @@ export async function routeToolCall(
         args.group_index as number,
         args.slot as string | null,
       );
+
+    case "evaluate_map":
+      return await handleEvaluateMap(luaContext, (args ?? {}) as EvaluateMapArgs);
 
     case "select_item_set":
       if (args?.id == null) throw new Error("Missing id");

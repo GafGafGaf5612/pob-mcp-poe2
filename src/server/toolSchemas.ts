@@ -541,6 +541,53 @@ export function getLuaToolSchemas(): ToolSchema[] {
       },
     },
     {
+      name: "evaluate_map",
+      description:
+        "Evaluate a PoE2 weapon-swap build on a typical T15 map: T_clear, T_map, boss DPS, EHP margin, gates, stress test and a balanced score. PoE2 only.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          build_name: {
+            type: "string",
+            description: "Optional build path relative to the builds directory; omit to use the current build",
+          },
+          map_tier: { type: "number", description: "Map tier (default 15, level 79)" },
+          map_mods: { type: "number", description: "Number of map mods (default 6)" },
+          boss: {
+            type: "string",
+            description: 'Pinnacle encounter name, or "map" for the map boss',
+          },
+          boss_resistances: {
+            type: "object",
+            properties: {
+              fire: { type: "number" },
+              cold: { type: "number" },
+              lightning: { type: "number" },
+              chaos: { type: "number" },
+            },
+            required: ["fire", "cold", "lightning", "chaos"],
+          },
+          target_map_minutes: { type: "number", description: "Target T_clear, minutes (default 8)" },
+          target_clear_minutes: { type: "number", description: "Override T_clear reference in minutes" },
+          max_map_minutes: { type: "number", description: "Maximum allowed T_map, minutes (default 16)" },
+          target_boss_seconds: { type: "number", description: "Pinnacle kill limit, seconds (default 30)" },
+          target_map_boss_seconds: { type: "number", description: "Map boss kill limit, seconds (default 10)" },
+          ehp_buffer: { type: "number", description: "EHP gate buffer (default 0.2)" },
+          r_sat: { type: "number", description: "Saturation point for R_score (default 2.0)" },
+          policy: {
+            type: ["string", "object"],
+            description: 'auto, or {clear_group, boss_group, move_group, utility_groups}',
+            properties: {
+              clear_group: { type: "number" },
+              boss_group: { type: "number" },
+              move_group: { type: "number" },
+              utility_groups: { type: "array", items: { type: "number" } },
+            },
+          },
+        },
+      },
+    },
+    {
       name: "select_item_set",
       description: "Switch the active item set in the currently loaded build. Recalculates all stats with the selected item set.",
       inputSchema: {
