@@ -58,6 +58,37 @@ describe("combineBossDps", () => {
     assert.equal(result.dps, 1100);
   });
 
+  it("ignores a DoT from a clear group that is never cast at the boss", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const clearDot = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "clear",
+      perSet: { "1": stats({ totalDotDps: 500, igniteDuration: 4 }), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, clearDot], primaryGroupIndex: 1 });
+    assert.equal(result.dps, 1000);
+    assert.equal(result.dotDps, 0);
+  });
+
+  it("detects a Blasphemy group as a curse without a skill name", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const blasphemy = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: ["Aura", "Buff", "IsBlasphemy", "Persistent"],
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, blasphemy], primaryGroupIndex: 1 });
+    assert.ok(result.appliedEffects.includes("curse"));
+    assert.equal(result.resistanceDelta, -20);
+  });
+
   it("applies a curse as a negative resistance delta", () => {
     const primary = assigned({
       perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },

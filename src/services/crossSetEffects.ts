@@ -66,8 +66,13 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     if (group === primary) continue;
     const stats = selectedStats(group);
     const isUtility = group.role === "utility" || group.role === "unknown";
+    const ground = group.skillTypes.includes("CreatesGroundEffect");
 
-    if (stats?.available && (stats.totalDotDps ?? 0) > 0) {
+    // Only DoT from a group the boss rotation actually uses may carry over:
+    // an additional boss group, or a persistent ground effect. A clear-only
+    // group that is never cast at the boss must not inflate DPS_boss.
+    const carriesDot = group.role === "boss" || (group.role === "utility" && ground);
+    if (carriesDot && stats?.available && (stats.totalDotDps ?? 0) > 0) {
       const duration = stats.igniteDuration ?? 0;
       const uptime = Math.min(1, Math.max(0, duration) / 4);
       dotDps += (stats.totalDotDps ?? 0) * uptime;
@@ -75,9 +80,10 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
 
     if (!isUtility) continue;
 
-    const curse = group.skillTypes.some((type) => type === "AppliesCurse" || type === "Hex");
+    const curse = group.skillTypes.some(
+      (type) => type === "AppliesCurse" || type === "Hex" || type === "IsBlasphemy",
+    );
     const exposureSupport = group.supportGems.find((name) => /exposure/i.test(name));
-    const ground = group.skillTypes.includes("CreatesGroundEffect");
     const proliferationSupport = group.supportGems.find((name) =>
       /proliferation|fan the flames/i.test(name),
     );

@@ -987,6 +987,23 @@ function M.set_config(params)
 end
 
 
+-- A socket group may have no user label. PoB2 itself falls back to the names
+-- of the enabled non-support gems (CalcSetup.lua:2016-2031); do the same here
+-- so reports and not_modeled entries never show an empty name.
+local function socketGroupLabel(group, index)
+  if type(group.label) == 'string' and group.label:match('%S') then return group.label end
+  local names = {}
+  for _, gem in ipairs(group.gemList or {}) do
+    local granted = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
+    if granted and not granted.support and gem.enabled ~= false then
+      table.insert(names, gem.nameSpec or gem.name or granted.name)
+    end
+  end
+  if #names > 0 then return table.concat(names, ', ') end
+  return 'Group ' .. tostring(index)
+end
+
+
 function M.get_skills()
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
   local skillSetId = build.skillsTab.activeSkillSetId or 1
@@ -1051,7 +1068,7 @@ function M.get_skills()
     end
     table.insert(groups, {
       index = idx,
-      label = g.label,
+      label = socketGroupLabel(g, idx),
       slot = g.slot,
       enabled = g.enabled,
       includeInFullDPS = g.includeInFullDPS,
@@ -2379,7 +2396,7 @@ function M.measure_weapon_sets(params)
           local weaponTypes, skillTypes, supportGems = groupMeta(group)
           entry = {
             groupIndex = groupIndex,
-            label = group.label or '',
+            label = socketGroupLabel(group, groupIndex),
             slot = group.slot,
             weaponTypes = weaponTypes,
             skillTypes = skillTypes,

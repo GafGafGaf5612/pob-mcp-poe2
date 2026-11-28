@@ -18,8 +18,6 @@ import { simulateMapTime, type ClearSkillModel } from "./mapModel.js";
 import { evaluateEhpPhase, type EhpCell, type EhpPhaseResult } from "./ehpScenarios.js";
 import { combineBossDps } from "./crossSetEffects.js";
 
-const DAMAGE_TYPES: DamageType[] = ["Physical", "Fire", "Cold", "Lightning", "Chaos"];
-
 export interface EvaluateMapOptions {
   buildName?: string;
   mapTier: number;
@@ -213,6 +211,7 @@ export async function evaluateMap(
     "boss-specific resistances are not decoded; PoB2 preset defaults are used",
     "bleed on the player is not modelled",
     "Buffered energy shield is treated as part of the effective life pool",
+    "the sustain gate counts only regen and leech; flasks, remnants, on-kill and on-hit recovery are not counted",
   ];
   if (options.mapMods > 6) {
     notModeled.push(`mods 7+ are not modelled (map_mods=${options.mapMods})`);
@@ -337,10 +336,14 @@ export async function evaluateMap(
       const key = `enemy${crossSet.resistanceElement}Resist`;
       adjusted[key] = Number(adjusted[key] ?? 0) + crossSet.resistanceDelta;
     } else {
-      for (const type of DAMAGE_TYPES) {
+      // A generic curse (no exposure gem) lowers all three elemental
+      // resistances. PoB2 has no enemyPhysicalResist config var, so physical
+      // and chaos are left alone in v1.
+      for (const type of ["Fire", "Cold", "Lightning"] as const) {
         const key = `enemy${type}Resist`;
         adjusted[key] = Number(adjusted[key] ?? 0) + crossSet.resistanceDelta;
       }
+      assumptions.push("generic curse resistance delta is applied to fire/cold/lightning only");
     }
     const adjustedMeasurement = await measureBuildWeaponSets(client, { config: adjusted });
     const adjustedGroups: AssignedGroup[] = assigned.map((group) => {
@@ -357,6 +360,16 @@ export async function evaluateMap(
     });
     dpsBoss = crossSet.dps;
     assumptions.push("only the primary boss skill is re-measured under exposure/curse; secondary DoTs are not");
+  }
+  const unmodelledEffects = [
+    ...new Set(
+      crossSet.notModeled
+        .map((label) => (label && label.trim() ? label.trim() : "unlabelled utility group"))
+        .filter((label) => !notModeled.includes(label)),
+    ),
+  ];
+  if (unmodelledEffects.length > 0) {
+    notModeled.push(`boss buffs/effects not modelled: ${unmodelledEffects.join(", ")}`);
   }
   if (!Number.isFinite(dpsBoss) || dpsBoss <= 0) {
     return failureResult("the boss rotation has zero DPS", policyGates, assumptions, notModeled);
