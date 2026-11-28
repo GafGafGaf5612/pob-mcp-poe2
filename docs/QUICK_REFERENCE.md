@@ -84,6 +84,63 @@ POE_TRADE_ENABLED="true"                           # Enable Trade API tools
 | `suggest_optimal_nodes` | Rank best nodes for a goal | "Suggest nodes to maximize life" |
 | `optimize_tree` | Full reallocation optimizer | "Optimize tree for balanced goals" |
 
+### PoE2 Tools (Require Lua Bridge)
+
+| Tool | Purpose | Example |
+|------|---------|---------|
+| `set_weapon_set` | Switch the active weapon set | "Use weapon set 2" |
+| `set_skill_slot` | Pin a skill group to a weapon slot | "Put group 3 on Weapon 1 Swap" |
+| `evaluate_map` | Simulate a T15 map for a weapon-swap build | "Evaluate this build on a T15 map" |
+
+#### `evaluate_map`
+
+Input (all optional except none; defaults in brackets):
+
+```json
+{
+  "build_name": "2026-11-28_weapon-set-eval/sticky-oil.xml",
+  "map_tier": 15,
+  "map_mods": 6,
+  "boss": "The Arbiter of Ash",
+  "boss_resistances": { "fire": 0, "cold": 0, "lightning": 0, "chaos": 0 },
+  "target_map_minutes": 8,
+  "target_clear_minutes": 7.83,
+  "max_map_minutes": 16,
+  "target_boss_seconds": 30,
+  "target_map_boss_seconds": 10,
+  "ehp_buffer": 0.2,
+  "r_sat": 2.0,
+  "policy": "auto"
+}
+```
+
+`boss` is a pinnacle name or `"map"` for the map boss. `policy` is `"auto"` or
+`{ "clear_group", "boss_group", "move_group", "utility_groups" }`.
+`build_name` omitted means the currently loaded build; the measurement restores it.
+
+Output: `verdict` (`pass`/`fail`/`risk`), `score`, `metrics` (`T_map`, `T_clear`,
+`T_move`, `T_packs`, `T_rares`, `T_boss`, `T_swaps`, `T_utility`, `DPS_boss`,
+`DPS_map_boss`, `EHP_margin`, `R_score`, `weaponSwapSpeedMs`), `stress_test`,
+`sets`, `gates`, `risk_matrix`, `assumptions`, `not_modeled`, `limiting_factor`.
+
+Score uses three disjoint axes, so boss DPS is not counted twice:
+
+```
+S = 1/3 * ln(DPS_boss / DPS_ref)
+  + 1/3 * ln(R_score)
+  + 1/3 * ln(T_clear_ref / T_clear)
+
+R_score = min(EHP_margin, r_sat)
+```
+
+`T_map = T_clear + T_boss` and the `k*` stress test are reported and gated but do
+not enter the score. The EHP gate is phase-specific (clear set, boss set, swap
+window) at `1 + ehp_buffer`; `k* = EHP_margin / (1 + ehp_buffer)`, where
+`1.0 <= k* < 1.3` is `risk`. Unknown scenarios are `risk`, never `pass`.
+Direct-damage builds only in v1: minion/totem/brand/trigger groups are listed in
+`not_modeled` (or rejected when they are the only combat group).
+
+
 ## Common Workflows
 
 ### Workflow 1: Quick Build Check
