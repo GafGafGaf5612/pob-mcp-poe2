@@ -186,6 +186,79 @@ describe("combineBossDps", () => {
     assert.ok(result.notModeled.some((line) => /ground effect not modelled: Oil Grenade/.test(line)));
   });
 
+  it("does not apply a disabled curse group", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const curse = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "utility",
+      enabled: false,
+      skillTypes: BLASPHEMY,
+      perSet: { "1": stats(), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, curse], primaryGroupIndex: 1 });
+    assert.ok(!result.appliedEffects.includes("curse"));
+    assert.ok(result.notModeled.some((line) => /group is disabled/.test(line)));
+  });
+
+  it("records an inactive utility ground effect instead of applying it", () => {
+    const primary = assigned({
+      set: 1,
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const ground = assigned({
+      groupIndex: 2,
+      set: 2,
+      role: "utility",
+      skillTypes: ["CreatesGroundEffect"],
+      perSet: {
+        "1": { available: false, reason: "inactive weapon set" },
+        "2": stats({ totalDotDps: 100, igniteDuration: 4 }),
+      },
+    });
+    const result = combineBossDps({ groups: [primary, ground], primaryGroupIndex: 1 });
+    assert.ok(!result.appliedEffects.includes("ground"));
+    assert.equal(result.utilityActions.length, 0);
+    assert.ok(result.notModeled.some((line) => /ground effect in an inactive set/.test(line)));
+  });
+
+  it("records an inactive clear ground effect instead of dropping it", () => {
+    const primary = assigned({
+      set: 1,
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const ground = assigned({
+      groupIndex: 10,
+      set: 2,
+      role: "clear",
+      label: "Oil Grenade",
+      skillTypes: ["CreatesGroundEffect"],
+      perSet: {
+        "1": { available: false, reason: "inactive weapon set" },
+        "2": stats({ totalDotDps: 100, igniteDuration: 4 }),
+      },
+    });
+    const result = combineBossDps({ groups: [primary, ground], primaryGroupIndex: 1 });
+    assert.ok(result.notModeled.some((line) => /ground effect in an inactive set/.test(line)));
+  });
+
+  it("records a clear-role manual curse", () => {
+    const primary = assigned({
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    const curse = assigned({
+      groupIndex: 2,
+      set: 1,
+      role: "clear",
+      skillTypes: ["AppliesCurse"],
+      perSet: { "1": stats({ combinedDps: 100 }), "2": stats() },
+    });
+    const result = combineBossDps({ groups: [primary, curse], primaryGroupIndex: 1 });
+    assert.ok(result.notModeled.some((line) => /manual curse not modelled/.test(line)));
+  });
+
   it("does not assume an inactive persistent curse is in the primary set", () => {
     const primary = assigned({
       set: 1,

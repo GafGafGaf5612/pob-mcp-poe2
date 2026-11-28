@@ -86,6 +86,7 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
 
   const primarySet = primary?.set ?? 1;
   const isActiveInPrimarySet = (group: AssignedGroup): boolean =>
+    group.enabled !== false &&
     group.perSet[String(primarySet) as "1" | "2"]?.available === true;
 
   for (const group of input.groups) {
@@ -96,14 +97,21 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
       input.utilityGroupIndexes.includes(group.groupIndex);
     const isUtilityRole = group.role === "utility" || group.role === "unknown";
     const isUtility = utilityAllowed && isUtilityRole;
+    const isEnabled = group.enabled !== false;
     const active = isActiveInPrimarySet(group);
     const ground = group.skillTypes.includes("CreatesGroundEffect");
     const label = labelOf(group);
     const swap = primary?.set !== group.set;
+    if (!isEnabled) {
+      notModeled.push(`group is disabled: ${label}`);
+      continue;
+    }
 
     const dotVisible = Boolean(stats?.available) && (stats?.totalDotDps ?? 0) > 0;
     const dotUptime = Math.min(1, Math.max(0, stats?.igniteDuration ?? 0) / 4);
-    const carriesDot = group.role === "boss" || (ground && utilityAllowed && active);
+    const carriesDot =
+      (group.role === "boss" && isEnabled) ||
+      (ground && utilityAllowed && active && isEnabled);
     if (carriesDot && dotVisible && dotUptime > 0) {
       dotDps += (stats?.totalDotDps ?? 0) * dotUptime;
       // A DoT from another group is an actual cast before the boss: charge
@@ -120,31 +128,19 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
       notModeled.push(`DoT without a known duration: ${label}`);
     }
 
-    if (!isUtility) {
-      if (ground && !dotVisible) {
-        notModeled.push(`ground effect not modelled: ${label}`);
-      }
-      const exposureSupport = group.supportGems.find((name) => /exposure/i.test(name));
-      if (exposureSupport) {
-        notModeled.push(`exposure not applied separately: ${label}`);
-      }
-      if (group.supportGems.some((name) => PROLIFERATION.test(name))) {
-        notModeled.push(`proliferation on a non-clear group: ${label}`);
-      }
-      continue;
-    }
-
     const curse = group.skillTypes.some(
       (type) => type === "AppliesCurse" || type === "Hex" || type === "IsBlasphemy",
     );
     const exposureSupport = group.supportGems.find((name) => /exposure/i.test(name));
     const proliferationSupport = group.supportGems.some((name) => PROLIFERATION.test(name));
 
-    let recognized = false;
-
-    if (curse) {
-      recognized = true;
-      if (isPersistentCurse(group) && active) {
+    const noteCurse = (): boolean => {
+      if (!curse) return false;
+      if (!utilityAllowed) {
+        notModeled.push(`curse excluded by policy: ${label}`);
+      } else if (!isEnabled) {
+        notModeled.push(`curse group is disabled: ${label}`);
+      } else if (isPersistentCurse(group) && active) {
         // The enabled Blasphemy/aura is already part of PoB's measured DPS
         // (verified on sticky-oil: 747,377.83 with the group, 434,708.58 with
         // it disabled). Do not add a second resistance delta.
@@ -154,23 +150,51 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
       } else {
         notModeled.push(`manual curse not modelled: ${label}`);
       }
-    }
-    if (exposureSupport) {
-      recognized = true;
-      // PoB2 has no parsed exposure magnitude here, and the measured DPS may
-      // already include an applied exposure. Do not invent a delta.
-      notModeled.push(`exposure not applied separately: ${label}`);
-    }
-    if (ground) {
-      recognized = true;
-      if (dotVisible && dotUptime > 0) {
+      return true;
+    };
+
+    const noteGround = (): boolean => {
+      if (!ground) return false;
+      if (!isEnabled) {
+        notModeled.push(`ground effect group is disabled: ${label}`);
+      } else if (!active) {
+        notModeled.push(`ground effect in an inactive set: ${label}`);
+      } else if (!utilityAllowed) {
+        notModeled.push(`ground effect excluded by policy: ${label}`);
+      } else if (dotVisible && dotUptime > 0) {
         if (!appliedEffects.includes("ground")) appliedEffects.push("ground");
       } else if (dotVisible) {
         notModeled.push(`DoT without a known duration: ${label}`);
       } else {
         notModeled.push(`ground effect not modelled: ${label}`);
       }
+      return true;
+    };
+
+    if (!isUtility) {
+      const hasCurse = noteCurse();
+      const hasGround = noteGround();
+      if (exposureSupport) {
+        notModeled.push(`exposure not applied separately: ${label}`);
+      }
+      if (proliferationSupport) {
+        notModeled.push(`proliferation on a non-clear group: ${label}`);
+      }
+      if (!hasCurse && !hasGround && !exposureSupport && !proliferationSupport && dotVisible) {
+        notModeled.push(`DoT not in the boss rotation: ${label}`);
+      }
+      continue;
     }
+
+    let recognized = false;
+    if (noteCurse()) recognized = true;
+    if (exposureSupport) {
+      recognized = true;
+      // PoB2 has no parsed exposure magnitude here, and the measured DPS may
+      // already include an applied exposure. Do not invent a delta.
+      notModeled.push(`exposure not applied separately: ${label}`);
+    }
+    if (noteGround()) recognized = true;
     if (proliferationSupport) {
       recognized = true;
       if (group.groupIndex === clearGroup?.groupIndex) {

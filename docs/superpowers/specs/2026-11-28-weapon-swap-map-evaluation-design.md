@@ -334,6 +334,10 @@ Buff-эффекты, которые не выражаются как DoT/exposur
   с выключенной. Поэтому v1 **не добавляет** фиксированные −20 к
   сопротивлению; `resistanceDelta = 0`. Manual curse и exposure, которые
   PoB не считает, идут в `not_modeled`, а не в выдуманный delta.
+- **Активность группы.** `perSet.available` — это доступность слота, а не
+  включённость группы; `measure_weapon_sets` отдаёт `enabled`, и
+  отключённая группа не считается применённой. Inactive ground/curse идут
+  в `not_modeled`.
 - **Full cross-state matrix.** В v1 матрица содержит `A`/`B` для
   clear/boss/slam/target/target_slam; окно swap — одна консервативная
   клетка (худший из сетов), а не полная `A→B`/`B→A` × scenario матрица.

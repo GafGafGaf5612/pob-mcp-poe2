@@ -2408,6 +2408,7 @@ function M.measure_weapon_sets(params)
             groupIndex = groupIndex,
             label = socketGroupLabel(group, groupIndex),
             slot = group.slot,
+            enabled = group.enabled == true,
             weaponTypes = weaponTypes,
             skillTypes = skillTypes,
             supportGems = supportGems,

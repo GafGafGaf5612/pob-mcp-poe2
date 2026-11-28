@@ -417,6 +417,7 @@ export async function evaluateMap(
     );
   }
   for (const effect of mapBossCross.appliedEffects) {
+    if (effect === "curse") continue;
     if (!crossSet.appliedEffects.includes(effect)) {
       assumptions.push(`map-boss rotation adds ${effect} from another group`);
     }
@@ -427,7 +428,10 @@ export async function evaluateMap(
   ) {
     assumptions.push("proliferation coverage multiplier = 1.25 (model assumption)");
   }
-  if (mapBossCross.utilityActions.length > 0) {
+  if (
+    crossSet.utilityActions.length > 0 ||
+    mapBossCross.utilityActions.length > 0
+  ) {
     notModeled.push(
       "pre-pack utility casts are not modelled; utility time is charged only before the boss",
     );
@@ -515,7 +519,7 @@ export async function evaluateMap(
   const clearDefense2 = clearAvailable2 ? defenseOf(clearGroup, 2) : undefined;
   const bossDefense1 = bossAvailable1 ? bossMeasured?.perSet["1"].defense : undefined;
   const bossDefense2 = bossAvailable2 ? bossMeasured?.perSet["2"].defense : undefined;
-  if (!clearDefense1 || !bossDefense1) {
+  if (!(clearSet === 1 ? clearDefense1 : clearDefense2) || !(bossSet === 1 ? bossDefense1 : bossDefense2)) {
     assumptions.push("defense was not measured for the active clear/boss set");
   }
 

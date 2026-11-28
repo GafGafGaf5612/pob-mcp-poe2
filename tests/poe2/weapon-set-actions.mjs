@@ -105,6 +105,16 @@ try {
     "a re-enabled meta gem must appear in supportGems",
   );
 
+  const blasphemy = skills.groups.find((group) => /Blasphemy/.test(group.label));
+  assert.ok(blasphemy, "fixture must contain a Blasphemy group");
+  await client.setSocketGroupEnabled({ groupIndex: blasphemy.index, enabled: false });
+  const disabledMeasure = await client.measureWeaponSets({});
+  const disabledBlasphemy = disabledMeasure.groups.find(
+    (group) => group.groupIndex === blasphemy.index,
+  );
+  assert.equal(disabledBlasphemy.enabled, false, "a disabled group must report enabled=false");
+  await client.setSocketGroupEnabled({ groupIndex: blasphemy.index, enabled: true });
+
   await client.setSkillSlot(groupIndex, "Weapon 1");
   assert.equal((await client.getSkills()).groups[0].slot, "Weapon 1");
   await assert.rejects(() => client.setSkillSlot(groupIndex, "Not A Slot"));

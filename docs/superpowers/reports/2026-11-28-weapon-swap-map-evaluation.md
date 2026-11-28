@@ -199,7 +199,7 @@ applied_effects curse
   `verdict=fail`, `score=1.946` и все секции отчёта. Через тот же router
   прошли `set_weapon_set` (сет 2 → сет 1) и `set_skill_slot`
   (`Weapon 1` → `(none)`).
-- Юнит-тесты шести затронутых файлов: 78/78 PASS.
+- Юнит-тесты шести затронутых файлов: 82/82 PASS.
 
 Полный `npm.cmd run test:unit` на этой машине: 11 failed в 5 старых наборах.
 Это не регрессия задачи: падают проверки форматирования чисел
@@ -234,6 +234,8 @@ reference-билда, к `evaluate_map` отношения не имеет. Не
   а не ложный ноль;
 - persistent curse в неактивном сете больше не считается применённым:
   он попадает в `not_modeled` («curse in an inactive set»);
+- отключённая **группа** (не только гем) не считается активной;
+  inactive ground и clear/boss curse попадают в `not_modeled`, а не теряются;
 - clear-role exposure, boss-role proliferation и ground DoT без известной
   длительности явно попадают в `not_modeled`, а не теряются;
 - отключённый support/meta-гем не попадает в `supportGems`;
@@ -241,7 +243,7 @@ reference-билда, к `evaluate_map` отношения не имеет. Не
 - множитель proliferation `1.25` и pre-pack utility — явные
   `assumptions`/`not_modeled`;
 - live-гейт проверяет `risk_flags = shock_risk` и
-  `applied_effects = curse`; 78/78 юнит-тестов.
+  `applied_effects = curse`; 82/82 юнит-тестов.
 
 Осознанно оставлено на v1: авто-клир по максимальному DPS
 (`policy.clear_group` для другого скилла), одна консервативная swap-клетка

@@ -46,6 +46,8 @@ export interface MeasuredWeaponGroup {
   groupIndex: number;
   label: string;
   slot: string | null;
+  /** false when the socket group is disabled in PoB. */
+  enabled?: boolean;
   weaponTypes: string[][];
   skillTypes: string[];
   supportGems: string[];

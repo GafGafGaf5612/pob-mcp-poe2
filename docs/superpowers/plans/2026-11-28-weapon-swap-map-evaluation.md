@@ -876,7 +876,7 @@ git commit -m "test: live weapon-swap map evaluation gate"
 ## Review revisions (2026-11-28)
 
 - Task 2/3: PoB2 stores `weaponTypes` as a flat map (`{ ["Crossbow"] = true }`); the implementation returns one inner array and reads it with `pairs`.
-- Task 7: the fixed -20 curse/exposure delta is not applied: PoB2 already applies an enabled persistent curse (747,377.83 vs 434,708.58 with group 12 disabled on the fixture). Manual curses and exposure are `not_modeled`. Proliferation is a 1.25 coverage assumption; a ground DoT needs `IgniteDuration` or it is `not_modeled`.
+- Task 7: the fixed -20 curse/exposure delta is not applied: PoB2 already applies an enabled persistent curse (747,377.83 vs 434,708.58 with group 12 disabled on the fixture). Manual curses and exposure are `not_modeled`. Proliferation is a 1.25 coverage assumption; a ground DoT needs `IgniteDuration` or it is `not_modeled`. `measure_weapon_sets` also returns `enabled`; a disabled group is not treated as active, and inactive ground/curse is `not_modeled`.
 - Task 8: auto clear is the highest clear-config DPS (the plan did not name the metric); a different clear skill is selected with `policy.clear_group`. `sets[].ehpMargin` is `null` for an unavailable set. The A/B matrix is built only for available sets; the swap window remains one conservative cell.
 - Task 8: legality is limited to mana/life sustain in v1; resistance caps, attributes, sockets and a death simulation are `not_modeled`.
 - The report `docs/superpowers/reports/2026-11-28-weapon-swap-map-evaluation.md` is the source of the final live numbers.

@@ -21,6 +21,7 @@ interface MockOptions {
   totalDotDps?: number;
   igniteDuration?: number;
   bossDot?: boolean;
+  radius?: number;
 }
 
 function defense(ehp: number, totalHits = 20) {
@@ -56,12 +57,13 @@ function setStats(
   totalHits: number | undefined,
   totalDotDps: number,
   igniteDuration: number,
+  radius = 4,
 ) {
   return {
     available: true,
     combinedDps: dps,
     speed: 2,
-    areaOfEffectRadiusMetres: 4,
+    areaOfEffectRadiusMetres: radius,
     projectileCount: 0,
     chainMax: 0,
     pierceCount: 0,
@@ -92,6 +94,7 @@ function group(options: {
   supportGems?: string[];
   totalDotDps?: number;
   igniteDuration?: number;
+  radius?: number;
 }): MeasuredWeaponGroup {
   const set1 =
     options.available1 === false
@@ -102,6 +105,7 @@ function group(options: {
           options.totalHits,
           options.totalDotDps ?? 0,
           options.igniteDuration ?? 0,
+          options.radius,
         );
   const set2 =
     options.available2 === true
@@ -111,6 +115,7 @@ function group(options: {
           options.totalHits,
           options.totalDotDps ?? 0,
           options.igniteDuration ?? 0,
+          options.radius,
         )
       : { available: false, reason: "inactive weapon set" };
   return {
@@ -141,6 +146,7 @@ function measurement(
       supportGems: options.supportGems,
       totalDotDps: options.totalDotDps,
       igniteDuration: options.igniteDuration,
+      radius: options.radius,
     }),
   ];
   if (options.includeSecondary) {
@@ -425,15 +431,24 @@ describe("evaluateMap", () => {
     assert.ok(result.sets[1].ehpMargin != null && result.sets[1].ehpMargin > 0);
     assert.ok(!result.riskFlags.includes("shock_risk"));
     assert.ok(!result.riskFlags.some((flag) => flag.startsWith("missing_max_hit_")));
+    assert.ok(!result.assumptions.some((line) => /defense was not measured/.test(line)));
     assert.equal(result.verdict, "pass");
   });
 
-  it("records the 1.25 proliferation coverage multiplier as an assumption", async () => {
-    const result = await evaluateMap(
-      clientFor({ supportGems: ["Ignite Proliferation"] }),
+  it("records the 1.25 proliferation coverage multiplier and shortens T_clear", async () => {
+    const without = await evaluateMap(clientFor({ radius: 2 }), baseOptions);
+    const withProliferation = await evaluateMap(
+      clientFor({ radius: 2, supportGems: ["Ignite Proliferation"] }),
       baseOptions,
     );
-    assert.ok(result.assumptions.some((line) => /1\.25/.test(line)));
+    assert.ok(
+      withProliferation.assumptions.some((line) => /1\.25/.test(line)),
+      "the 1.25 multiplier must be an explicit assumption",
+    );
+    assert.ok(
+      withProliferation.metrics.tClearMinutes < without.metrics.tClearMinutes,
+      "proliferation must shorten the clear time when coverage is the limit",
+    );
   });
 
   it("applies the map-boss cross-set DoT to mapBossDps", async () => {
@@ -441,9 +456,9 @@ describe("evaluateMap", () => {
       clientFor({ bossDot: true, skillTypes: ["Attack"] }),
       baseOptions,
     );
-    assert.ok(result.metrics.dpsBoss > 1_000_000);
-    assert.ok(result.metrics.mapBossDps > 1_000_000);
-    assert.ok(result.metrics.mapBossDps >= result.metrics.dpsBoss - 1);
+    assert.equal(result.metrics.dpsBoss, 1_000_200);
+    assert.equal(result.metrics.mapBossDps, 1_000_200);
+    assert.equal(result.metrics.tUtilitySeconds, 0.5);
   });
 
   it("keeps T_map equal to T_clear plus the boss phase", async () => {
