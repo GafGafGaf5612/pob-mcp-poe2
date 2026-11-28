@@ -156,7 +156,9 @@ swap           250 ms (fallback; WeaponSwapSpeed = 0)
 - Реальный MCP-путь (stdio, `initialize` → `tools/list` → `tools/call`):
   `evaluate_map` есть в списке (107 инструментов), вызов с
   `build_name: 2026-11-28_weapon-set-eval/sticky-oil.xml` вернул тот же
-  `verdict=fail`, `score=2.012` и все секции отчёта.
+  `verdict=fail`, `score=2.012` и все секции отчёта. Через тот же router
+  прошли `set_weapon_set` (сет 2 → сет 1) и `set_skill_slot`
+  (`Weapon 1` → `(none)`).
 - Юнит-тесты затронутых сервисов: 30/30 PASS
   (`mapEvaluationService` 19, `crossSetEffects` 10, handler 1).
 
