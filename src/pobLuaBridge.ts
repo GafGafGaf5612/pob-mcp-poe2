@@ -1150,7 +1150,7 @@ async setTree(params: {
     return res.result as SkillSlotResult;
   }
 
-  async measureWeaponSets(params: { config?: Record<string, unknown> } = {}): Promise<WeaponSetMeasurement> {
+  async measureWeaponSets(params: { config?: Record<string, unknown>; baseline?: Record<string, unknown> } = {}): Promise<WeaponSetMeasurement> {
     const res = await this.send({
       action: "measure_weapon_sets",
       params,

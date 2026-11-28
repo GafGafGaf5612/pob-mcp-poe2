@@ -15,8 +15,11 @@ jest.mock("../../src/services/mapEvaluationService.js", () => ({
       tUtilitySeconds: 1,
       dpsBoss: 123456,
       mapBossDps: 234567,
+      dpsRef: 5000,
+      tClearRefMinutes: 7.5,
       ehpMargin: 1.35,
       rScore: 1.35,
+      axisShares: { dps: 0.6, ehp: 0.2, tClear: 0.2 },
       weaponSwapSpeedMs: 250,
     },
     stressTest: { breakingMultiplier: 1.12, threshold: 1.2, status: "risk" },
@@ -30,6 +33,7 @@ jest.mock("../../src/services/mapEvaluationService.js", () => ({
     appliedEffects: ["curse"],
     assumptions: ["T_map is a model estimate"],
     notModeled: ["Minions"],
+    sanityWarnings: ["movement is more than 60% of T_clear"],
     limitingFactor: "ehp",
   })),
 }));
@@ -61,6 +65,8 @@ describe("handleEvaluateMap", () => {
       "score",
       "applied_effects",
       "risk_flags",
+      "axis_shares",
+      "sanity_warnings",
       "assumptions",
       "not_modeled",
     ]) {

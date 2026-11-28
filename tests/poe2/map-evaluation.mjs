@@ -9,9 +9,18 @@ import { evaluateMap } from "../../build/services/mapEvaluationService.js";
 const root =
   process.env.POB2_ROOT ||
   join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
-const fixture = resolve("builds/2026-11-28_weapon-set-eval/sticky-oil.xml");
+const fixture =
+  [
+    resolve("tests/fixtures/weapon-swap.xml"),
+    resolve("builds/2026-11-28_weapon-set-eval/sticky-oil.xml"),
+  ].find((candidate) => existsSync(candidate)) ?? "";
 if (!existsSync(root) || !existsSync(fixture)) {
-  console.log(`SKIP: PoB2 install or weapon-set fixture missing (${root}; ${fixture})`);
+  const message = `PoB2 install or weapon-set fixture missing (${root}; ${fixture})`;
+  if (process.env.REQUIRE_LIVE === "1") {
+    console.error(`FAIL: ${message}`);
+    process.exit(1);
+  }
+  console.log(`SKIP: ${message}`);
   process.exit(0);
 }
 
@@ -41,9 +50,14 @@ try {
   });
 
   assert.ok(["pass", "fail", "risk"].includes(result.verdict), `verdict ${result.verdict}`);
-  assert.ok(Number.isFinite(result.score), `score ${result.score}`);
+  if (result.verdict === "fail") {
+    assert.equal(result.score, null, `a failed build must not have a score (got ${result.score})`);
+  } else {
+    assert.ok(Number.isFinite(result.score), `score ${result.score}`);
+  }
   assert.ok(result.assumptions.length > 0, "assumptions must not be empty");
   assert.ok(result.notModeled.length > 0, "not_modeled must not be empty");
+  assert.ok(Array.isArray(result.sanityWarnings), "sanity_warnings must be an array");
   assert.ok(result.metrics.tClearMinutes > 0, `T_clear ${result.metrics.tClearMinutes}`);
   assert.ok(result.metrics.dpsBoss > 0, `DPS_boss ${result.metrics.dpsBoss}`);
   assert.ok(result.metrics.mapBossDps > 0, `DPS_map_boss ${result.metrics.mapBossDps}`);
@@ -66,11 +80,13 @@ try {
   const dump = process.env.MAP_EVAL_OUT;
   if (dump) writeFileSync(dump, JSON.stringify(result, null, 2), "utf8");
 
+  const numOrNa = (value, digits = 2) =>
+    value == null ? "n/a" : value.toFixed(digits);
   console.log(
-    `PASS map evaluation: verdict=${result.verdict} score=${result.score.toFixed(3)} ` +
+    `PASS map evaluation: verdict=${result.verdict} score=${numOrNa(result.score, 3)} ` +
       `T_clear=${result.metrics.tClearMinutes.toFixed(2)}min T_map=${result.metrics.tMapMinutes.toFixed(2)}min ` +
       `DPS_boss=${Math.round(result.metrics.dpsBoss)} DPS_map_boss=${Math.round(result.metrics.mapBossDps)} ` +
-      `EHP_margin=${result.metrics.ehpMargin.toFixed(2)} R_score=${result.metrics.rScore.toFixed(2)}`,
+      `EHP_margin=${numOrNa(result.metrics.ehpMargin)} R_score=${numOrNa(result.metrics.rScore)}`,
   );
   console.log("gates:", result.gates.map((g) => `${g.id}=${g.status}`).join(", "));
   console.log("sets:", result.sets.map((s) => `set${s.set}:${s.items.join("/")} dps=${Math.round(s.dpsBoss)}`).join(" | "));

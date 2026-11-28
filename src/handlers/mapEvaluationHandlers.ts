@@ -67,21 +67,33 @@ function num(value: number, digits = 2): string {
   return Number.isFinite(value) ? value.toFixed(digits) : "∞";
 }
 
+function numOrNa(value: number | null, digits = 2): string {
+  return value == null ? "n/a" : num(value, digits);
+}
+
 function formatResult(result: EvaluateMapResult): string {
   const lines: string[] = [];
   lines.push("=== evaluate_map ===");
   lines.push(`verdict: ${result.verdict}`);
-  lines.push(`score: ${num(result.score, 3)}`);
+  lines.push(`score: ${numOrNa(result.score, 3)}`);
   lines.push("");
   lines.push("Three axes:");
-  lines.push(`  DPS_boss: ${num(result.metrics.dpsBoss, 0)}`);
+  lines.push(`  DPS_boss: ${num(result.metrics.dpsBoss, 0)} (ref ${num(result.metrics.dpsRef, 0)})`);
   lines.push(`  DPS_map_boss: ${num(result.metrics.mapBossDps, 0)}`);
   lines.push(
-    `  EHP_margin: ${num(result.metrics.ehpMargin)} (R_score: ${num(result.metrics.rScore)})`,
+    `  EHP_margin: ${numOrNa(result.metrics.ehpMargin)} (R_score: ${numOrNa(result.metrics.rScore)})`,
   );
   lines.push(
-    `  T_clear: ${num(result.metrics.tClearMinutes)} min; T_map: ${num(result.metrics.tMapMinutes)} min`,
+    `  T_clear: ${num(result.metrics.tClearMinutes)} min (ref ${num(result.metrics.tClearRefMinutes)} min); ` +
+      `T_map: ${num(result.metrics.tMapMinutes)} min`,
   );
+  if (result.metrics.axisShares != null) {
+    const shares = result.metrics.axisShares;
+    lines.push(
+      `  axis_shares: dps=${(shares.dps * 100).toFixed(1)}% ehp=${(shares.ehp * 100).toFixed(1)}% ` +
+        `t_clear=${(shares.tClear * 100).toFixed(1)}%`,
+    );
+  }
   lines.push("");
   lines.push("Phase times (s):");
   lines.push(
@@ -92,7 +104,7 @@ function formatResult(result: EvaluateMapResult): string {
   lines.push(`  weapon swap: ${num(result.metrics.weaponSwapSpeedMs, 1)} ms per swap`);
   lines.push("");
   lines.push(
-    `stress_test: k*=${num(result.stressTest.breakingMultiplier, 3)} ` +
+    `stress_test: k*=${numOrNa(result.stressTest.breakingMultiplier, 3)} ` +
       `threshold=${num(result.stressTest.threshold, 3)} status=${result.stressTest.status}`,
   );
   lines.push("");
@@ -133,6 +145,10 @@ function formatResult(result: EvaluateMapResult): string {
   lines.push("");
   lines.push("not_modeled:");
   for (const item of result.notModeled) lines.push(`  - ${item}`);
+  lines.push("");
+  lines.push("sanity_warnings:");
+  if (result.sanityWarnings.length === 0) lines.push("  (none)");
+  else for (const item of result.sanityWarnings) lines.push(`  - ${item}`);
   return lines.join("\n");
 }
 

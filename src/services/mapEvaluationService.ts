@@ -16,7 +16,7 @@ import {
   type TargetBoss,
 } from "./poe2MapData.js";
 import { simulateMapTime, type ClearSkillModel } from "./mapModel.js";
-import { evaluateEhpPhase, type EhpCell, type EhpPhaseResult } from "./ehpScenarios.js";
+import { evaluateEhpPhase, type EhpCell, type EhpPhaseResult, type ScenarioStatus } from "./ehpScenarios.js";
 import { combineBossDps } from "./crossSetEffects.js";
 
 export interface EvaluateMapOptions {
@@ -44,7 +44,7 @@ export interface EvaluateMapOptions {
 
 export interface GateResult {
   id: string;
-  status: "pass" | "fail" | "risk";
+  status: ScenarioStatus;
   detail: string;
 }
 
@@ -52,13 +52,19 @@ export interface RiskCell {
   state: "A" | "B" | "A→B" | "B→A";
   scenario: string;
   margin: number | null;
-  status: "pass" | "fail" | "risk";
+  status: ScenarioStatus;
   flags: string[];
+}
+
+export interface AxisShares {
+  dps: number;
+  ehp: number;
+  tClear: number;
 }
 
 export interface EvaluateMapResult {
   verdict: "pass" | "fail" | "risk";
-  score: number;
+  score: number | null;
   metrics: {
     tMapMinutes: number;
     tClearMinutes: number;
@@ -70,14 +76,17 @@ export interface EvaluateMapResult {
     tUtilitySeconds: number;
     dpsBoss: number;
     mapBossDps: number;
-    ehpMargin: number;
-    rScore: number;
+    dpsRef: number;
+    tClearRefMinutes: number;
+    ehpMargin: number | null;
+    rScore: number | null;
+    axisShares: AxisShares | null;
     weaponSwapSpeedMs: number;
   };
   stressTest: {
-    breakingMultiplier: number;
+    breakingMultiplier: number | null;
     threshold: number;
-    status: "pass" | "risk" | "fail";
+    status: ScenarioStatus;
   };
   sets: Array<{
     set: 1 | 2;
@@ -92,6 +101,7 @@ export interface EvaluateMapResult {
   appliedEffects: string[];
   assumptions: string[];
   notModeled: string[];
+  sanityWarnings: string[];
   limitingFactor: string;
 }
 
@@ -113,6 +123,24 @@ export function scoreFor(metrics: {
 
 const round = (value: number): number => Math.round(value * 100) / 100;
 
+// Every measurement starts from the same enemy/scenario baseline. Without
+// this, a build's saved enemy-damage/condition config leaks into all four
+// measurements and two builds are not comparable.
+const CONFIG_BASELINE: Record<string, unknown> = {
+  enemyIsBoss: "None",
+  enemyLevel: 79,
+  enemyDamageType: "Average",
+  enemyPhysicalDamage: 0,
+  enemyFireDamage: 0,
+  enemyColdDamage: 0,
+  enemyLightningDamage: 0,
+  enemyChaosDamage: 0,
+  enemyFireResist: 0,
+  enemyColdResist: 0,
+  enemyLightningResist: 0,
+  enemyChaosResist: 0,
+};
+
 function mapTargetBoss(profile: MapProfile): TargetBoss {
   return {
     name: "map",
@@ -132,11 +160,12 @@ function riskStatusForMargin(margin: number, threshold: number): "pass" | "fail"
 }
 
 function worstStress(
-  statuses: Array<"pass" | "risk" | "fail">,
-): "pass" | "risk" | "fail" {
+  statuses: ScenarioStatus[],
+): ScenarioStatus {
   if (statuses.includes("fail")) return "fail";
   if (statuses.includes("risk")) return "risk";
-  return "pass";
+  if (statuses.includes("pass")) return "pass";
+  return "n/a";
 }
 
 function phaseCells(
@@ -200,13 +229,25 @@ export async function evaluateMap(
     enemyChaosDamage: 0,
   };
 
-  const clearMeasurement = await measureBuildWeaponSets(client, { config: clearConfig });
-  const bossMeasurement = await measureBuildWeaponSets(client, { config: bossConfig });
+  const clearMeasurement = await measureBuildWeaponSets(client, {
+    baseline: CONFIG_BASELINE,
+    config: clearConfig,
+  });
+  const bossMeasurement = await measureBuildWeaponSets(client, {
+    baseline: CONFIG_BASELINE,
+    config: bossConfig,
+  });
   const mapBossMeasurement =
     bossName === "map"
       ? bossMeasurement
-      : await measureBuildWeaponSets(client, { config: mapBossConfig });
-  const volleyMeasurement = await measureBuildWeaponSets(client, { config: volleyConfig });
+      : await measureBuildWeaponSets(client, {
+          baseline: CONFIG_BASELINE,
+          config: mapBossConfig,
+        });
+  const volleyMeasurement = await measureBuildWeaponSets(client, {
+    baseline: CONFIG_BASELINE,
+    config: volleyConfig,
+  });
 
   const assigned = assignGroups({
     groups: clearMeasurement.groups,
@@ -294,6 +335,7 @@ export async function evaluateMap(
 
   const assumptions: string[] = [
     "T_map is a model estimate, not a measured map time; compare variants, not absolute minutes",
+    "each measurement starts from a fixed enemy/scenario baseline; build-owned buffs and charges stay as saved",
     "base movement speed is 3.7 m/s; a movement skill adds 0.5 m/s",
     "12 packs x 8 monsters, 3 rares, 1600 path units",
     "rare HP uses 2.5x the map monster life; pack, rare and boss phases carry 0.3 s, 0.5 s and 3 s overheads",
@@ -332,8 +374,16 @@ export async function evaluateMap(
     return failureResult("the chosen clear or boss group is an unsupported entity/trigger skill", policyGates, assumptions, notModeled);
   }
 
-  const clearSet = clearGroup.set ?? 1;
-  const bossSet = bossGroup.set ?? 1;
+  const clearSet = clearGroup.set;
+  const bossSet = bossGroup.set;
+  if (clearSet == null || bossSet == null) {
+    return failureResult(
+      "the chosen clear or boss group has no resolved weapon set",
+      policyGates,
+      assumptions,
+      notModeled,
+    );
+  }
   const clearStats = clearGroup.perSet[String(clearSet) as "1" | "2"];
   if (!clearStats?.available || (clearStats.combinedDps ?? 0) <= 0) {
     return failureResult("the chosen clear group has zero DPS in its set", policyGates, assumptions, notModeled);
@@ -476,7 +526,7 @@ export async function evaluateMap(
   }
   if (bossSet !== currentSet) swapsBoss += 1;
 
-  const time = simulateMapTime({
+  const mapTimeInput = {
     profile,
     movementSpeedMod,
     hasMovementSkill: moveGroup !== undefined,
@@ -487,7 +537,8 @@ export async function evaluateMap(
     swapsBoss,
     swapMs,
     utilityCastSeconds,
-  });
+  };
+  const time = simulateMapTime(mapTimeInput);
 
   const burning = MAP_MOD_PROFILE.burningPhysAsFirePct > 0;
   const damageMult = profile.monsterDamageMultiplier;
@@ -600,8 +651,10 @@ export async function evaluateMap(
     targetSlamPhase2,
   ].filter((result): result is EhpPhaseResult => result !== null);
 
-  const margins = gateResults.map((result) => result.margin).filter((value) => Number.isFinite(value));
-  const ehpMargin = margins.length > 0 ? Math.min(...margins) : Number.POSITIVE_INFINITY;
+  const margins = gateResults
+    .map((result) => result.margin)
+    .filter((value): value is number => value != null && Number.isFinite(value));
+  const ehpMargin = margins.length > 0 ? Math.min(...margins) : null;
   const threshold = 1 + options.ehpBuffer;
   const swapMargins = [
     clearPhase1?.margin,
@@ -612,15 +665,23 @@ export async function evaluateMap(
   const swapMargin = swapMargins.length > 0 ? Math.min(...swapMargins) : Number.POSITIVE_INFINITY;
   const stress = gateResults.reduce(
     (acc, result) => {
-      acc.breakingMultiplier = Math.min(acc.breakingMultiplier, result.breakingMultiplier);
+      if (result.breakingMultiplier != null) {
+        acc.breakingMultiplier =
+          acc.breakingMultiplier == null
+            ? result.breakingMultiplier
+            : Math.min(acc.breakingMultiplier, result.breakingMultiplier);
+      }
       acc.statuses.push(result.stressStatus);
       return acc;
     },
-    { breakingMultiplier: Number.POSITIVE_INFINITY, statuses: [] as Array<"pass" | "risk" | "fail"> },
+    {
+      breakingMultiplier: null as number | null,
+      statuses: [] as ScenarioStatus[],
+    },
   );
   const stressStatus = worstStress(stress.statuses);
   const stressTest = {
-    breakingMultiplier: Number.isFinite(stress.breakingMultiplier) ? stress.breakingMultiplier : Number.POSITIVE_INFINITY,
+    breakingMultiplier: stress.breakingMultiplier,
     threshold,
     status: stressStatus,
   };
@@ -666,25 +727,28 @@ export async function evaluateMap(
         : "fail";
 
 
-  const rScore = Number.isFinite(ehpMargin) ? Math.min(ehpMargin, options.rSat) : 0;
+  const rScore = ehpMargin == null ? null : Math.min(ehpMargin, options.rSat);
   const dpsRef = targetBoss.hp / (bossName === "map" ? options.targetMapBossSeconds : options.targetBossSeconds);
   const tClearRefMinutes =
     options.targetClearMinutes ??
     options.targetMapMinutes -
       (bossName === "map" ? options.targetMapBossSeconds : options.targetBossSeconds) / 60;
-  const score = scoreFor({
-    dpsBoss,
-    rScore,
-    tClearMinutes: time.clearSeconds / 60,
-    dpsRef,
-    tClearRefMinutes,
-  });
+  const rawScore =
+    rScore == null
+      ? null
+      : scoreFor({
+          dpsBoss,
+          rScore,
+          tClearMinutes: time.clearSeconds / 60,
+          dpsRef,
+          tClearRefMinutes,
+        });
 
   const gates: GateResult[] = [...policyGates];
   gates.push({
     id: "ehp",
-    status: Number.isFinite(ehpMargin) ? (ehpMargin >= threshold ? "pass" : "fail") : "risk",
-    detail: `minimum phase margin ${format(ehpMargin)} vs ${threshold}`,
+    status: ehpMargin == null ? "risk" : ehpMargin >= threshold ? "pass" : "fail",
+    detail: `minimum phase margin ${ehpMargin == null ? "n/a" : format(ehpMargin)} vs ${threshold}`,
   });
   gates.push({
     id: "boss_kill",
@@ -695,7 +759,7 @@ export async function evaluateMap(
     id: "pinnacle_kill",
     status:
       bossName === "map"
-        ? "pass"
+        ? "n/a"
         : targetBoss.hp / dpsBoss <= options.targetBossSeconds
           ? "pass"
           : "fail",
@@ -709,9 +773,16 @@ export async function evaluateMap(
     status: time.totalMinutes <= options.maxMapMinutes ? "pass" : "fail",
     detail: `map time ${format(time.totalMinutes)} min vs ${options.maxMapMinutes} min`,
   });
+  const clearSustain = sustainStatus(clearStats);
+  const bossSustain = sustainStatus(bossStats);
   gates.push({
     id: "sustain",
-    status: sustainOk(clearStats) && sustainOk(bossStats) ? "pass" : "fail",
+    status:
+      clearSustain === "fail" || bossSustain === "fail"
+        ? "fail"
+        : clearSustain === "risk" || bossSustain === "risk"
+          ? "risk"
+          : "pass",
     detail: `clear ${sustainDetail(clearStats)}; boss ${sustainDetail(bossStats)}`,
   });
   gates.push({
@@ -731,16 +802,68 @@ export async function evaluateMap(
     riskFlags.length > 0 ||
     volleyStatus === "risk";
   const verdict: "pass" | "fail" | "risk" = failures ? "fail" : risks ? "risk" : "pass";
+  const score = failures || rawScore == null ? null : rawScore;
 
-  const terms = [
-    { axis: "dps_boss", value: safeLog(dpsBoss / dpsRef) },
-    { axis: "ehp", value: safeLog(rScore) },
-    { axis: "t_clear", value: safeLog(tClearRefMinutes / (time.clearSeconds / 60)) },
-  ];
+  const terms =
+    rScore == null
+      ? []
+      : [
+          { axis: "dps_boss", value: safeLog(dpsBoss / dpsRef) },
+          { axis: "ehp", value: safeLog(rScore) },
+          { axis: "t_clear", value: safeLog(tClearRefMinutes / (time.clearSeconds / 60)) },
+        ];
+  const axisShares =
+    terms.length === 0
+      ? null
+      : (() => {
+          const total = terms.reduce((sum, term) => sum + Math.max(0, term.value), 0);
+          if (total <= 0) return null;
+          return {
+            dps: Math.max(0, terms[0].value) / total,
+            ehp: Math.max(0, terms[1].value) / total,
+            tClear: Math.max(0, terms[2].value) / total,
+          };
+        })();
   const failedGate = gates.find((gate) => gate.status === "fail");
   const limitingFactor = failedGate
     ? failedGate.id
-    : terms.reduce((worst, term) => (term.value < worst.value ? term : worst)).axis;
+    : terms.length === 0
+      ? "insufficient_data"
+      : terms.reduce((worst, term) => (term.value < worst.value ? term : worst)).axis;
+
+  const sanityWarnings: string[] = [];
+  const referenceKill = targetBoss.hp / dpsBoss;
+  if (referenceKill < 1) {
+    sanityWarnings.push(
+      `pinnacle reference kill is ${referenceKill.toFixed(2)} s; verify the reference HP`,
+    );
+  }
+  if (time.clearSeconds > 0 && time.moveSeconds / time.clearSeconds > 0.6) {
+    sanityWarnings.push("movement is more than 60% of T_clear");
+  }
+  if (profile.packCount > 0 && clearSkill.castTime > 0) {
+    const packSeconds = time.packsSeconds / profile.packCount;
+    if (packSeconds <= clearSkill.castTime + 0.3 + 1e-6) {
+      sanityWarnings.push("pack clear time is limited by the cast-time floor, not DPS");
+    }
+  }
+  if (time.clearSeconds > 0 && clearSkill.dps > 0) {
+    const faster = simulateMapTime({
+      ...mapTimeInput,
+      clear: { ...clearSkill, dps: clearSkill.dps * 1.5 },
+    });
+    if (faster.clearSeconds / time.clearSeconds >= 0.98) {
+      sanityWarnings.push("T_clear changes by less than 2% when clear DPS is raised by 50%");
+    }
+  }
+  if (axisShares != null) {
+    const maxShare = Math.max(axisShares.dps, axisShares.ehp, axisShares.tClear);
+    if (maxShare > 0.8) {
+      sanityWarnings.push(
+        `one score axis carries ${(maxShare * 100).toFixed(1)}% of the result`,
+      );
+    }
+  }
 
   const items = await loadItems(client);
   const setMargin = (state: "A" | "B"): number | null => {
@@ -788,8 +911,11 @@ export async function evaluateMap(
       tUtilitySeconds: time.utilitySeconds,
       dpsBoss,
       mapBossDps,
+      dpsRef,
+      tClearRefMinutes,
       ehpMargin,
       rScore,
+      axisShares,
       weaponSwapSpeedMs: swapMs,
     },
     stressTest,
@@ -800,6 +926,7 @@ export async function evaluateMap(
     appliedEffects: [...new Set([...crossSet.appliedEffects, ...mapBossCross.appliedEffects])],
     assumptions,
     notModeled,
+    sanityWarnings,
     limitingFactor,
   };
 }
@@ -810,10 +937,6 @@ function incoming(physical: number, fire: number): Record<DamageType, number> {
 
 function dotProfile(fire: number): Record<DamageType, number> {
   return { Physical: 0, Fire: fire * 0.1, Cold: 0, Lightning: 0, Chaos: fire * 0.1 };
-}
-
-function emptyDamage(): Record<DamageType, number> {
-  return { Physical: 0, Fire: 0, Cold: 0, Lightning: 0, Chaos: 0 };
 }
 
 function safeLog(ratio: number): number {
@@ -828,44 +951,66 @@ function evaluatePhase(
   dots: Record<DamageType, number>,
   buffer: number,
 ): EhpPhaseResult {
-  const volleyKnown = Boolean(
-    volleyDefense &&
-      Number.isFinite(volleyDefense.totalNumberOfHits) &&
-      volleyDefense.totalNumberOfHits > 0,
-  );
+  const totalHits = volleyDefense?.totalNumberOfHits;
   return evaluateEhpPhase({
     set,
-    maxHit: defense?.maximumHitTaken ?? emptyDamage(),
-    dotEhp: defense?.dotEhp ?? emptyDamage(),
-    totalNumberOfHits: volleyDefense?.totalNumberOfHits ?? 0,
+    maxHit: defense?.maximumHitTaken ?? {},
+    dotEhp: defense?.dotEhp ?? {},
+    totalNumberOfHits: totalHits ?? null,
     incomingHits: hits,
     incomingDotDps: dots,
     volleyHits: 7,
     buffer,
     hasShockImmunity: (defense?.shockAvoidChance ?? 0) >= 100,
     hasFreezeImmunity: (defense?.freezeAvoidChance ?? 0) >= 100,
-    volleyKnown,
+    volleyKnown: totalHits != null,
   });
 }
 
-function sustainOk(stats: MeasuredSetStats): boolean {
-  const manaCost = stats.manaCost ?? 0;
-  const manaPool = stats.manaUnreserved ?? 0;
-  const perSecond = stats.manaPerSecondCost ?? 0;
-  const regen = (stats.manaRegenRecovery ?? 0) + (stats.manaLeechGainRate ?? 0);
-  const lifeCost = stats.lifeCost ?? 0;
-  const lifePool = stats.lifeUnreserved ?? 0;
-  const lifePerSecond = stats.lifePerSecondCost ?? 0;
-  const lifeRegen = (stats.defense?.lifeRegenRecovery ?? 0) + (stats.defense?.lifeLeechGainRate ?? 0);
-  return (
-    manaCost <= manaPool &&
-    perSecond <= regen &&
-    (lifeCost <= 0 || (lifeCost <= lifePool && lifePerSecond <= lifeRegen))
-  );
+function sustainStatus(stats: MeasuredSetStats): ScenarioStatus {
+  const mana = [
+    stats.manaCost,
+    stats.manaUnreserved,
+    stats.manaPerSecondCost,
+    stats.manaRegenRecovery,
+    stats.manaLeechGainRate,
+  ];
+  if (mana.some((value) => value == null)) return "risk";
+  if (
+    (stats.manaCost as number) > (stats.manaUnreserved as number) ||
+    (stats.manaPerSecondCost as number) >
+      (stats.manaRegenRecovery as number) + (stats.manaLeechGainRate as number)
+  ) {
+    return "fail";
+  }
+
+  if ((stats.lifeCost ?? 0) > 0) {
+    const life = [
+      stats.lifeCost,
+      stats.lifeUnreserved,
+      stats.lifePerSecondCost,
+      stats.defense?.lifeRegenRecovery,
+      stats.defense?.lifeLeechGainRate,
+    ];
+    if (life.some((value) => value == null)) return "risk";
+    if (
+      (stats.lifeCost as number) > (stats.lifeUnreserved as number) ||
+      (stats.lifePerSecondCost as number) >
+        (stats.defense?.lifeRegenRecovery as number) +
+          (stats.defense?.lifeLeechGainRate as number)
+    ) {
+      return "fail";
+    }
+  }
+  return "pass";
 }
 
 function sustainDetail(stats: MeasuredSetStats): string {
-  return `mana ${stats.manaCost ?? 0}/${stats.manaUnreserved ?? 0}, mana/s ${stats.manaPerSecondCost ?? 0}/${(stats.manaRegenRecovery ?? 0) + (stats.manaLeechGainRate ?? 0)}`;
+  const regen =
+    stats.manaRegenRecovery == null || stats.manaLeechGainRate == null
+      ? "?"
+      : `${stats.manaRegenRecovery + stats.manaLeechGainRate}`;
+  return `mana ${stats.manaCost ?? "?"}/${stats.manaUnreserved ?? "?"}, mana/s ${stats.manaPerSecondCost ?? "?"}/${regen}`;
 }
 
 function format(value: number): string {
@@ -894,7 +1039,7 @@ function failureResult(
 ): EvaluateMapResult {
   return {
     verdict: "fail",
-    score: -100,
+    score: null,
     metrics: {
       tMapMinutes: 0,
       tClearMinutes: 0,
@@ -906,11 +1051,14 @@ function failureResult(
       tUtilitySeconds: 0,
       dpsBoss: 0,
       mapBossDps: 0,
-      ehpMargin: 0,
-      rScore: 0,
+      dpsRef: 0,
+      tClearRefMinutes: 0,
+      ehpMargin: null,
+      rScore: null,
+      axisShares: null,
       weaponSwapSpeedMs: 0,
     },
-    stressTest: { breakingMultiplier: 0, threshold: 1, status: "fail" },
+    stressTest: { breakingMultiplier: null, threshold: 1, status: "fail" },
     sets: [],
     gates: [
       ...policyGates,
@@ -921,6 +1069,7 @@ function failureResult(
     appliedEffects: [],
     assumptions,
     notModeled,
+    sanityWarnings: [],
     limitingFactor: "no_combat_group",
   };
 }

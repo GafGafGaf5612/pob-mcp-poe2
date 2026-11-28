@@ -8,9 +8,18 @@ import { PoBLuaApiClient } from "../../build/pobLuaBridge.js";
 const root =
   process.env.POB2_ROOT ||
   join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
-const fixture = resolve("builds/2026-11-28_weapon-set-eval/sticky-oil.xml");
+const fixture =
+  [
+    resolve("tests/fixtures/weapon-swap.xml"),
+    resolve("builds/2026-11-28_weapon-set-eval/sticky-oil.xml"),
+  ].find((candidate) => existsSync(candidate)) ?? "";
 if (!existsSync(root) || !existsSync(fixture)) {
-  console.log(`SKIP: PoB2 install or weapon-set fixture missing (${root}; ${fixture})`);
+  const message = `PoB2 install or weapon-set fixture missing (${root}; ${fixture})`;
+  if (process.env.REQUIRE_LIVE === "1") {
+    console.error(`FAIL: ${message}`);
+    process.exit(1);
+  }
+  console.log(`SKIP: ${message}`);
   process.exit(0);
 }
 

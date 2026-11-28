@@ -880,3 +880,5 @@ git commit -m "test: live weapon-swap map evaluation gate"
 - Task 8: auto clear is the highest clear-config DPS (the plan did not name the metric); a different clear skill is selected with `policy.clear_group`. `sets[].ehpMargin` is `null` for an unavailable set. The A/B matrix is built only for available sets; the swap window remains one conservative cell.
 - Task 8: legality is limited to mana/life sustain in v1; resistance caps, attributes, sockets and a death simulation are `not_modeled`.
 - The report `docs/superpowers/reports/2026-11-28-weapon-swap-map-evaluation.md` is the source of the final live numbers.
+
+- Consultation (Opus 5.5): no-data is `null`, not 0; statuses include `n/a`; `score` is null on a hard gate; `measure_weapon_sets` applies a fixed `baseline` before `config`; `sanity_warnings` and `axis_shares` are part of the result; `tools/poe2/sensitivity.mjs`; tracked fixture `tests/fixtures/weapon-swap.xml` and `REQUIRE_LIVE=1`; metamorphic and curse-ablation tests.

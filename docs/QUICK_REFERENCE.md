@@ -118,11 +118,12 @@ Input (all fields optional; the defaults are described below):
 `{ "clear_group", "boss_group", "move_group", "utility_groups" }`.
 `build_name` omitted means the currently loaded build; the measurement restores it.
 
-Output: `verdict` (`pass`/`fail`/`risk`), `score`, `metrics` (`T_map`, `T_clear`,
-`T_move`, `T_packs`, `T_rares`, `T_boss`, `T_swaps`, `T_utility`, `DPS_boss`,
-`DPS_map_boss`, `EHP_margin`, `R_score`, `weaponSwapSpeedMs`), `stress_test`,
-`sets`, `gates`, `risk_matrix`, `risk_flags`, `applied_effects`,
-`assumptions`, `not_modeled`, `limiting_factor`.
+Output: `verdict` (`pass`/`fail`/`risk`), `score` (`number` or `null` when a hard
+gate fails), `metrics` (`T_map`, `T_clear`, `T_move`, `T_packs`, `T_rares`,
+`T_boss`, `T_swaps`, `T_utility`, `DPS_boss`, `DPS_map_boss`, `DPS_ref`,
+`T_clear_ref`, `EHP_margin`, `R_score`, `axis_shares`, `weaponSwapSpeedMs`),
+`stress_test`, `sets`, `gates`, `risk_matrix`, `risk_flags`, `applied_effects`,
+`assumptions`, `not_modeled`, `sanity_warnings`, `limiting_factor`.
 
 Score uses three disjoint axes, so boss DPS is not counted twice:
 
@@ -139,14 +140,22 @@ not enter the score. The EHP gate is phase-specific (clear set, boss set, swap
 window) at `1 + ehp_buffer`; `k* = EHP_margin / (1 + ehp_buffer)`, where
 `1.0 <= k* < 1.3` is `risk`. The `risk_matrix` carries `A` and `B` cells for
 clear/boss/slam/target scenarios; `risk_flags` exposes `shock_risk`/`freeze_risk`
-and missing-data flags. Unknown scenarios are `risk`, never `pass`.
-Direct-damage builds only in v1: minion/totem/brand/trigger groups are listed in
-`not_modeled` (or rejected when they are the only combat group).
+and missing-data flags. Unknown scenarios are `risk`; not-applicable cells are
+`n/a`, never `pass`. Direct-damage builds only in v1: minion/totem/brand/trigger
+groups are listed in `not_modeled` (or rejected when they are the only combat
+group).
+
+`score` is `null` whenever a hard gate fails or the EHP margin is unknown.
+`axis_shares` and `sanity_warnings` expose when one axis or one constant decides
+the result; `tools/poe2/sensitivity.mjs <json>` prints the axis shares and
+±30–50% perturbations of the inputs and references.
 
 Limit of v1: only the mana/life sustain is checked as legality. Resistance caps,
 attribute requirements, socket/link counts and a death simulation are in
 `not_modeled`, not silently passed. The auto clear group is the highest
 clear-config DPS; use `policy.clear_group` to evaluate another clear skill.
+Each measurement starts from a fixed enemy/scenario baseline; build-owned buffs
+and charges stay as saved.
 
 
 ## Common Workflows

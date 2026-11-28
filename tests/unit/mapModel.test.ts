@@ -99,6 +99,36 @@ describe("simulateMapTime", () => {
     assert.ok(Math.abs(doubled.bossSeconds - 3 - (base.bossSeconds - 3) / 2) < 1e-9);
   });
 
+  it("scales HP and DPS together without changing phase times", () => {
+    const base = simulateMapTime(timeInput());
+    const scaled = simulateMapTime(
+      timeInput({
+        profile: {
+          ...profile,
+          monsterLife: profile.monsterLife * 2,
+          bossLife: profile.bossLife * 2,
+        },
+        clear: { ...timeInput().clear, dps: 200_000 },
+        bossDps: 200_000,
+      }),
+    );
+    assert.ok(Math.abs(scaled.packsSeconds - base.packsSeconds) < 1e-9);
+    assert.ok(Math.abs(scaled.raresSeconds - base.raresSeconds) < 1e-9);
+    assert.ok(Math.abs(scaled.bossSeconds - base.bossSeconds) < 1e-9);
+  });
+
+  it("more clear or boss DPS never increases the phase time", () => {
+    const base = simulateMapTime(timeInput());
+    const more = simulateMapTime(
+      timeInput({
+        clear: { ...timeInput().clear, dps: 300_000 },
+        bossDps: 300_000,
+      }),
+    );
+    assert.ok(more.clearSeconds <= base.clearSeconds);
+    assert.ok(more.bossSeconds <= base.bossSeconds);
+  });
+
   it("charges every clear-phase swap and no boss-phase swap", () => {
     const base = simulateMapTime(timeInput());
     const swapped = simulateMapTime(timeInput({ swapsClear: 2 }));

@@ -12,6 +12,7 @@ const base: Omit<EhpPhaseInput, "set"> = {
   buffer: 0.2,
   hasShockImmunity: true,
   hasFreezeImmunity: true,
+  volleyKnown: true,
 };
 
 describe("evaluateEhpPhase", () => {
@@ -38,7 +39,7 @@ describe("evaluateEhpPhase", () => {
       set: 1,
     });
     assert.equal(result.failed, true);
-    assert.ok(result.margin < 1.2);
+    assert.ok(result.margin != null && result.margin < 1.2);
   });
 
   it("fails a seven-projectile volley when fewer than seven hits fit", () => {
@@ -83,7 +84,7 @@ describe("evaluateEhpPhase", () => {
   it("marks a positive hit with no measured max hit as risk, not pass", () => {
     const result = evaluateEhpPhase({
       ...base,
-      maxHit: { ...base.maxHit, Physical: 0 },
+      maxHit: { ...base.maxHit, Physical: undefined },
       incomingHits: { ...base.incomingHits, Physical: 8000, Fire: 0 },
       set: 1,
     });
@@ -103,13 +104,19 @@ describe("evaluateEhpPhase", () => {
     assert.equal(result.matrix.find((cell) => cell.scenario === "volley")?.status, "risk");
   });
 
-  it("marks missing incoming data as risk, not pass", () => {
+  it("marks zero incoming damage as n/a, not pass or risk", () => {
     const result = evaluateEhpPhase({
       ...base,
       incomingHits: { Physical: 0, Fire: 0, Cold: 0, Lightning: 0, Chaos: 0 },
       set: 1,
     });
-    assert.equal(result.risk, true);
+    assert.equal(result.margin, null);
+    assert.equal(result.failed, false);
+    assert.equal(result.risk, false);
+    assert.equal(
+      result.matrix.find((cell) => cell.scenario === "hit_physical")?.status,
+      "n/a",
+    );
   });
 
   it("has one matrix cell per damage type and scenario", () => {

@@ -60,7 +60,7 @@ T_map   = T_clear + T_boss
 
 ```
 verdict        fail
-score          1.946
+score          n/a (formula-only 1.946; hidden because a hard gate fails)
 T_clear        6.65 min
 T_map          6.71 min
 T_move         243.49 s
@@ -196,10 +196,10 @@ applied_effects curse
 - Реальный MCP-путь (stdio, `initialize` → `tools/list` → `tools/call`):
   `evaluate_map` есть в списке (107 инструментов), вызов с
   `build_name: 2026-11-28_weapon-set-eval/sticky-oil.xml` вернул тот же
-  `verdict=fail`, `score=1.946` и все секции отчёта. Через тот же router
+  `verdict=fail`, `score=n/a` (formula-only 1.946) и все секции отчёта. Через тот же router
   прошли `set_weapon_set` (сет 2 → сет 1) и `set_skill_slot`
   (`Weapon 1` → `(none)`).
-- Юнит-тесты шести затронутых файлов: 82/82 PASS.
+- Юнит-тесты шести затронутых файлов: 87/87 PASS.
 
 Полный `npm.cmd run test:unit` на этой машине: 11 failed в 5 старых наборах.
 Это не регрессия задачи: падают проверки форматирования чисел
@@ -243,9 +243,41 @@ reference-билда, к `evaluate_map` отношения не имеет. Не
 - множитель proliferation `1.25` и pre-pack utility — явные
   `assumptions`/`not_modeled`;
 - live-гейт проверяет `risk_flags = shock_risk` и
-  `applied_effects = curse`; 82/82 юнит-тестов.
+  `applied_effects = curse`; 87/87 юнит-тестов.
 
 Осознанно оставлено на v1: авто-клир по максимальному DPS
 (`policy.clear_group` для другого скилла), одна консервативная swap-клетка
 (худший из сетов) вместо полной cross-state матрицы, и legality за пределами
 sustain — `not_modeled`.
+
+## 8. После консультации Opus 5.5
+
+Внедрены четыре приоритета консультанта:
+
+1. **Нет данных ≠ 0.** Lua `readDefense` отдаёт только измеренные числа,
+   отсутствующие ключи — `null`, а не `0`. `SetDefense` стал partial,
+   `volleyKnown` обязателен, статусы получили `n/a`; нулевой входящий урон
+   и `boss=map` — `n/a`, не `pass`. `sustain` трёхзначный: отсутствие
+   маны/регена даёт `risk`, а не «прошло». Группа без сета не оценивается
+   в сете 1. `score`, `ehpMargin`, `rScore`, `k*` — `number | null`.
+2. **Герметичный замер.** `measure_weapon_sets` принимает `baseline` и
+   применяет его до `config`; `evaluate_map` сбрасывает enemy damage/resist/
+   level/boss preset перед всеми четырьмя замерами. Наследуемые баффы и
+   заряды билда остаются как сохранены — это записано в `assumptions`.
+3. **Честный score и sanity.** `score = null`, если провален хотя бы один
+   жёсткий гейт (формула при этом видна в отчёте как formula-only).
+   `sanity_warnings` ловят: reference kill < 1 с, движение > 60% `T_clear`,
+   packs на cast-time floor, `T_clear` не реагирует на +50% DPS, одна ось
+   даёт > 80% результата. `metrics.axisShares` показывает доли осей.
+   `tools/poe2/sensitivity.mjs` печатает доли и ±30–50% по осям/референсам.
+4. **Регрессия.** Фикстура скопирована в `tests/fixtures/weapon-swap.xml`
+   (локальный `builds/` остаётся fallback); `REQUIRE_LIVE=1` превращает
+   отсутствие движка/фикстуры в FAIL, а не SKIP. Добавлены metamorphic-тесты
+   (масштаб HP/DPS, монотонность DPS/EHP, `n/a` для map-boss) и live
+   ablation-тест проклятия: `enabled 747,377.83`, `disabled 434,708.58`,
+   модель `747,377.83`, `delta=0`.
+
+Текущий live-результат: `score=n/a` из-за `sustain`, formula-only 1.946;
+`axis_shares = 86.1% DPS / 11.9% EHP / 2.1% T_clear`; `sanity_warnings`
+перечисляют четыре причины не доверять абсолютной цифре на этой фикстуре.
+Это ожидаемое поведение после консультации: сначала честность, потом балл.

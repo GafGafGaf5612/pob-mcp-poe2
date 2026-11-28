@@ -5,16 +5,16 @@ export type DamageType = "Physical" | "Fire" | "Cold" | "Lightning" | "Chaos";
 export type GroupRole = "clear" | "boss" | "move" | "utility" | "unknown";
 
 export interface SetDefense {
-  maximumHitTaken: Record<DamageType, number>;
-  dotEhp: Record<DamageType, number>;
-  totalNumberOfHits: number;
-  effectiveMovementSpeedMod: number;
-  manaRegenRecovery: number;
-  manaLeechGainRate: number;
-  lifeRegenRecovery: number;
-  lifeLeechGainRate: number;
-  shockAvoidChance: number;
-  freezeAvoidChance: number;
+  maximumHitTaken: Partial<Record<DamageType, number>>;
+  dotEhp: Partial<Record<DamageType, number>>;
+  totalNumberOfHits?: number;
+  effectiveMovementSpeedMod?: number;
+  manaRegenRecovery?: number;
+  manaLeechGainRate?: number;
+  lifeRegenRecovery?: number;
+  lifeLeechGainRate?: number;
+  shockAvoidChance?: number;
+  freezeAvoidChance?: number;
 }
 
 export interface MeasuredSetStats {

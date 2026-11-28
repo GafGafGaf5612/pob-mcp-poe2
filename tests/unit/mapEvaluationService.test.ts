@@ -25,6 +25,21 @@ interface MockOptions {
 }
 
 function defense(ehp: number, totalHits = 20) {
+  if (ehp < 0) {
+    // Negative sentinel: the engine returned no defence data at all.
+    return {
+      maximumHitTaken: {},
+      dotEhp: {},
+      totalNumberOfHits: undefined,
+      effectiveMovementSpeedMod: 1.776,
+      manaRegenRecovery: 100,
+      manaLeechGainRate: 0,
+      lifeRegenRecovery: 0,
+      lifeLeechGainRate: 0,
+      shockAvoidChance: 100,
+      freezeAvoidChance: 100,
+    };
+  }
   return {
     maximumHitTaken: {
       Physical: ehp,
@@ -228,7 +243,7 @@ describe("evaluateMap", () => {
   it("passes a fast, survivable build with finite score", async () => {
     const result = await evaluateMap(clientFor({}), baseOptions);
     assert.equal(result.verdict, "pass");
-    assert.ok(Number.isFinite(result.score));
+    assert.ok(result.score != null && Number.isFinite(result.score));
     assert.ok(result.metrics.tClearMinutes > 0);
     assert.ok(result.metrics.dpsBoss > 0);
   });
@@ -255,7 +270,7 @@ describe("evaluateMap", () => {
   });
 
   it("reports missing scenario data as risk", async () => {
-    const result = await evaluateMap(clientFor({ clearEhp: 0, bossEhp: 0 }), baseOptions);
+    const result = await evaluateMap(clientFor({ clearEhp: -1, bossEhp: -1 }), baseOptions);
     assert.equal(result.verdict, "risk");
   });
 
@@ -459,6 +474,36 @@ describe("evaluateMap", () => {
     assert.equal(result.metrics.dpsBoss, 1_000_200);
     assert.equal(result.metrics.mapBossDps, 1_000_200);
     assert.equal(result.metrics.tUtilitySeconds, 0.5);
+  });
+
+  it("returns a null score when a hard gate fails", async () => {
+    const result = await evaluateMap(clientFor({ bossDps: 1 }), baseOptions);
+    assert.equal(result.verdict, "fail");
+    assert.equal(result.score, null);
+  });
+
+  it("marks the pinnacle gate n/a for a map-boss evaluation", async () => {
+    const result = await evaluateMap(clientFor({}), { ...baseOptions, boss: "map" });
+    assert.equal(
+      result.gates.find((gate) => gate.id === "pinnacle_kill")?.status,
+      "n/a",
+    );
+  });
+
+  it("more EHP never lowers the raw margin and more clear DPS never slows T_clear", async () => {
+    const low = await evaluateMap(clientFor({ clearEhp: 1_000_000 }), baseOptions);
+    const high = await evaluateMap(clientFor({ clearEhp: 2_000_000 }), baseOptions);
+    assert.ok(
+      (high.metrics.ehpMargin ?? 0) >= (low.metrics.ehpMargin ?? 0),
+      "more max hit must not lower EHP_margin",
+    );
+
+    const slow = await evaluateMap(clientFor({ clearDps: 100_000 }), baseOptions);
+    const fast = await evaluateMap(clientFor({ clearDps: 200_000 }), baseOptions);
+    assert.ok(
+      fast.metrics.tClearMinutes <= slow.metrics.tClearMinutes,
+      "more clear DPS must not increase T_clear",
+    );
   });
 
   it("keeps T_map equal to T_clear plus the boss phase", async () => {

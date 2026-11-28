@@ -2258,14 +2258,15 @@ function M.measure_weapon_sets(params)
     return true
   end
 
-  if params.config ~= nil then
-    local configResult, configErr = M.set_config(params.config)
+  local function applyConfig(configTable, label)
+    if configTable == nil then return true end
+    local configResult, configErr = M.set_config(configTable)
     if not configResult then
       -- set_config applies the keys it accepts before reporting a failure, so
       -- put the snapshot back instead of leaving a half-applied config.
       local restored, restoreErr = restore()
       if not restored then return nil, restoreErr end
-      return nil, configErr or 'config rejected'
+      return nil, (label or 'config') .. ' rejected: ' .. tostring(configErr or 'unknown key')
     end
     if configResult.rejected and next(configResult.rejected) then
       local keys = {}
@@ -2273,9 +2274,15 @@ function M.measure_weapon_sets(params)
       table.sort(keys)
       local restored, restoreErr = restore()
       if not restored then return nil, restoreErr end
-      return nil, 'config rejected: ' .. table.concat(keys, ', ')
+      return nil, (label or 'config') .. ' rejected: ' .. table.concat(keys, ', ')
     end
+    return true
   end
+
+  local baselineOk, baselineErr = applyConfig(params.baseline, 'baseline')
+  if not baselineOk then return nil, baselineErr end
+  local configOk, configApplyErr = applyConfig(params.config, 'config')
+  if not configOk then return nil, configApplyErr end
 
   local typeNames = {}
   for name, id in pairs(SkillType or {}) do
@@ -2316,22 +2323,20 @@ function M.measure_weapon_sets(params)
   end
 
   local function readDefense(output)
-    local function g(key) return tonumber(output[key]) or 0 end
+    -- Missing keys stay nil (JSON null), never 0: "no data" must not look like
+    -- "a measured zero" in the TypeScript model.
+    local function g(key) return tonumber(output[key]) end
+    local function byType(suffix)
+      local row = {}
+      for _, damageType in ipairs({ 'Physical', 'Fire', 'Cold', 'Lightning', 'Chaos' }) do
+        local value = tonumber(output[damageType .. suffix])
+        if value ~= nil then row[damageType] = value end
+      end
+      return row
+    end
     return {
-      maximumHitTaken = {
-        Physical = g('PhysicalMaximumHitTaken'),
-        Fire = g('FireMaximumHitTaken'),
-        Cold = g('ColdMaximumHitTaken'),
-        Lightning = g('LightningMaximumHitTaken'),
-        Chaos = g('ChaosMaximumHitTaken'),
-      },
-      dotEhp = {
-        Physical = g('PhysicalDotEHP'),
-        Fire = g('FireDotEHP'),
-        Cold = g('ColdDotEHP'),
-        Lightning = g('LightningDotEHP'),
-        Chaos = g('ChaosDotEHP'),
-      },
+      maximumHitTaken = byType('MaximumHitTaken'),
+      dotEhp = byType('DotEHP'),
       totalNumberOfHits = g('TotalNumberOfHits'),
       effectiveMovementSpeedMod = g('EffectiveMovementSpeedMod'),
       manaRegenRecovery = g('ManaRegenRecovery'),

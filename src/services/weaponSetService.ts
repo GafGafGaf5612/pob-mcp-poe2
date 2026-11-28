@@ -140,9 +140,12 @@ export function assignGroups(input: {
 
 export async function measureBuildWeaponSets(
   client: PoBLuaApiClient,
-  params?: { config?: Record<string, unknown> },
+  params?: { config?: Record<string, unknown>; baseline?: Record<string, unknown> },
 ): Promise<WeaponSetMeasurement> {
-  const measurement = await client.measureWeaponSets({ config: params?.config });
+  const measurement = await client.measureWeaponSets({
+    config: params?.config,
+    baseline: params?.baseline,
+  });
   if (!measurement.restored) {
     throw new Error("weapon-set measurement did not restore the build");
   }
