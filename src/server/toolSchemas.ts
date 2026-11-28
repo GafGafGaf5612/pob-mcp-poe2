@@ -567,7 +567,7 @@ export function getLuaToolSchemas(): ToolSchema[] {
             },
             required: ["fire", "cold", "lightning", "chaos"],
           },
-          target_map_minutes: { type: "number", description: "Target T_clear, minutes (default 8)" },
+          target_map_minutes: { type: "number", description: "Target map time, minutes (default 8)" },
           target_clear_minutes: { type: "number", description: "Override T_clear reference in minutes" },
           max_map_minutes: { type: "number", description: "Maximum allowed T_map, minutes (default 16)" },
           target_boss_seconds: { type: "number", description: "Pinnacle kill limit, seconds (default 30)" },

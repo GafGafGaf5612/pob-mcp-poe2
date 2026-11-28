@@ -65,6 +65,14 @@ try {
   assert.ok(Array.isArray(skills.groups[0].skillTypes), "get_skills must expose skillTypes");
   assert.ok(Array.isArray(skills.groups[0].weaponTypes), "get_skills must expose weaponTypes");
   assert.ok(Array.isArray(skills.groups[0].supportGems), "get_skills must expose supportGems");
+  const crossbow = skills.groups.find((group) =>
+    (group.gems || []).some((gem) => gem.name === "Crossbow Shot"),
+  );
+  assert.ok(crossbow, "fixture must contain Crossbow Shot");
+  assert.ok(
+    crossbow.weaponTypes.some((types) => types.includes("Crossbow")),
+    `Crossbow Shot weaponTypes must name Crossbow, got ${JSON.stringify(crossbow.weaponTypes)}`,
+  );
   await client.setSkillSlot(groupIndex, "Weapon 1");
   assert.equal((await client.getSkills()).groups[0].slot, "Weapon 1");
   await assert.rejects(() => client.setSkillSlot(groupIndex, "Not A Slot"));

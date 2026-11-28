@@ -63,6 +63,21 @@ describe("detectGroupRole", () => {
     );
   });
 
+  it("refuses a Cast on meta group and says why", () => {
+    const meta = group({
+      supportGems: ["Cast on Dodge"],
+      skillTypes: ["Area", "Spell"],
+      perSet: { "1": stats({ combinedDps: 1000 }), "2": stats() },
+    });
+    assert.equal(detectGroupRole(meta), "unknown");
+    const assigned = assignGroups({
+      groups: [meta],
+      weaponTypes: { "1": ["Staff"], "2": [] },
+    })[0];
+    assert.equal(assigned.role, "unknown");
+    assert.match(assigned.reason, /trigger\/meta/);
+  });
+
   it("refuses entity and trigger skills, but not support permissions", () => {
     for (const skillType of ["Minion", "SummonsTotem", "Brand", "Triggered", "InbuiltTrigger"]) {
       assert.equal(detectGroupRole(group({ skillTypes: [skillType] })), "unknown");

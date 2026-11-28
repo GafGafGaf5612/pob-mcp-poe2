@@ -71,6 +71,11 @@ describe("packCoverage", () => {
     assert.equal(packCoverage(clear({ projectiles: 4 }), 8), 4);
   });
 
+  it("scales coverage with a proliferation multiplier", () => {
+    assert.equal(packCoverage(clear({ radius: 2, coverageMultiplier: 1.25 }), 8), 2.5);
+    assert.equal(packCoverage(clear({ radius: 4, coverageMultiplier: 1.25 }), 8), 8);
+  });
+
   it("combines area and projectiles as a union, not a sum", () => {
     assert.equal(packCoverage(clear({ radius: 1, projectiles: 4 }), 8), 4.25);
   });

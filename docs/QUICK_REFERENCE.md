@@ -94,7 +94,7 @@ POE_TRADE_ENABLED="true"                           # Enable Trade API tools
 
 #### `evaluate_map`
 
-Input (all optional except none; defaults in brackets):
+Input (all fields optional; the defaults are described below):
 
 ```json
 {
@@ -121,7 +121,8 @@ Input (all optional except none; defaults in brackets):
 Output: `verdict` (`pass`/`fail`/`risk`), `score`, `metrics` (`T_map`, `T_clear`,
 `T_move`, `T_packs`, `T_rares`, `T_boss`, `T_swaps`, `T_utility`, `DPS_boss`,
 `DPS_map_boss`, `EHP_margin`, `R_score`, `weaponSwapSpeedMs`), `stress_test`,
-`sets`, `gates`, `risk_matrix`, `assumptions`, `not_modeled`, `limiting_factor`.
+`sets`, `gates`, `risk_matrix`, `risk_flags`, `applied_effects`,
+`assumptions`, `not_modeled`, `limiting_factor`.
 
 Score uses three disjoint axes, so boss DPS is not counted twice:
 
@@ -136,9 +137,16 @@ R_score = min(EHP_margin, r_sat)
 `T_map = T_clear + T_boss` and the `k*` stress test are reported and gated but do
 not enter the score. The EHP gate is phase-specific (clear set, boss set, swap
 window) at `1 + ehp_buffer`; `k* = EHP_margin / (1 + ehp_buffer)`, where
-`1.0 <= k* < 1.3` is `risk`. Unknown scenarios are `risk`, never `pass`.
+`1.0 <= k* < 1.3` is `risk`. The `risk_matrix` carries `A` and `B` cells for
+clear/boss/slam/target scenarios; `risk_flags` exposes `shock_risk`/`freeze_risk`
+and missing-data flags. Unknown scenarios are `risk`, never `pass`.
 Direct-damage builds only in v1: minion/totem/brand/trigger groups are listed in
 `not_modeled` (or rejected when they are the only combat group).
+
+Limit of v1: only the mana/life sustain is checked as legality. Resistance caps,
+attribute requirements, socket/link counts and a death simulation are in
+`not_modeled`, not silently passed. The auto clear group is the highest
+clear-config DPS; use `policy.clear_group` to evaluate another clear skill.
 
 
 ## Common Workflows

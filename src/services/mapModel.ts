@@ -7,6 +7,8 @@ export interface ClearSkillModel {
   projectiles: number;
   chains: number;
   pierce: number;
+  /** Proliferation or another effect that spreads the clear hit. */
+  coverageMultiplier?: number;
 }
 
 export interface MapTimeInput {
@@ -46,7 +48,7 @@ export function packCoverage(clear: ClearSkillModel, packSize: number): number {
   const projectiles = Math.min(1, Math.max(0, clear.projectiles) / packSize);
   const chains = Math.min(1, (Math.max(0, clear.chains) + Math.max(0, clear.pierce)) / packSize);
   const covered = packSize * (1 - (1 - area) * (1 - projectiles) * (1 - chains));
-  return clamp(covered, 1, packSize);
+  return clamp(covered * Math.max(1, clear.coverageMultiplier ?? 1), 1, packSize);
 }
 
 function timeToKill(hp: number, dps: number): number {

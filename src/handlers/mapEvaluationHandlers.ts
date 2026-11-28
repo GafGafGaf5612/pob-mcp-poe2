@@ -96,12 +96,21 @@ function formatResult(result: EvaluateMapResult): string {
       `threshold=${num(result.stressTest.threshold, 3)} status=${result.stressTest.status}`,
   );
   lines.push("");
+  lines.push(`applied_effects: ${result.appliedEffects.length > 0 ? result.appliedEffects.join(", ") : "(none)"}`);
+  lines.push(`risk_flags: ${result.riskFlags.length > 0 ? result.riskFlags.join(", ") : "(none)"}`);
+  lines.push("");
   lines.push("sets:");
   for (const set of result.sets) {
     lines.push(
-      `  set ${set.set}: items=[${set.items.join(", ")}] groups=${set.groups.length} ` +
+      `  set ${set.set}: items=[${set.items.join(", ")}] ` +
         `dps=${num(set.dpsBoss, 0)} ehp_margin=${num(set.ehpMargin)}`,
     );
+    for (const group of set.groups) {
+      lines.push(
+        `    [${group.role}] group ${group.groupIndex} "${group.label}" ` +
+          `set=${group.set ?? "-"} slot=${group.slot ?? "-"} reason=${group.reason}`,
+      );
+    }
   }
   lines.push("");
   lines.push("gates:");

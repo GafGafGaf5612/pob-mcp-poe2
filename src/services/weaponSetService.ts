@@ -29,6 +29,7 @@ const ENTITY_TYPES = new Set([
   "InbuiltTrigger",
 ]);
 const AREA_TYPES = ["Area", "Projectile", "Chains", "Nova"];
+const TRIGGER_SUPPORT = /^Cast on /i;
 
 function bestStats(group: MeasuredWeaponGroup): MeasuredSetStats | undefined {
   const candidates = [group.perSet["1"], group.perSet["2"]].filter(
@@ -50,6 +51,7 @@ function hasType(group: MeasuredWeaponGroup, types: Set<string> | string[]): boo
 
 export function detectGroupRole(group: MeasuredWeaponGroup): GroupRole {
   if (hasType(group, MOVE_TYPES)) return "move";
+  if (group.supportGems.some((name) => TRIGGER_SUPPORT.test(name))) return "unknown";
 
   const dps = bestDps(group);
   if (dps <= 0 && hasType(group, UTILITY_TYPES)) return "utility";
@@ -108,21 +110,31 @@ export function assignGroups(input: {
 }): AssignedGroup[] {
   return input.groups.map((group) => {
     const role = detectGroupRole(group);
+    const trigger = group.supportGems.some((name) => TRIGGER_SUPPORT.test(name));
+    const entity = group.skillTypes.some((type) => ENTITY_TYPES.has(type));
+    const unsupported = trigger
+      ? "v1 unsupported trigger/meta skill"
+      : entity
+        ? "v1 unsupported entity skill"
+        : undefined;
+    const withReason = (reason: string): string =>
+      unsupported ? `${reason}; ${unsupported}` : reason;
+
     const explicitSet = weaponSlotSet(group.slot);
     if (explicitSet !== null) {
-      return { ...group, set: explicitSet, role, reason: "explicit slot" };
+      return { ...group, set: explicitSet, role, reason: withReason("explicit slot") };
     }
 
     const weaponSet = matchingSet(group, input.weaponTypes);
     if (weaponSet !== null) {
-      return { ...group, set: weaponSet, role, reason: "weapon requirement" };
+      return { ...group, set: weaponSet, role, reason: withReason("weapon requirement") };
     }
 
     const chosen = chooseByDps(group);
     if (chosen.set === null) {
-      return { ...group, set: null, role: "unknown", reason: chosen.reason };
+      return { ...group, set: null, role: "unknown", reason: withReason(chosen.reason) };
     }
-    return { ...group, set: chosen.set, role, reason: chosen.reason };
+    return { ...group, set: chosen.set, role, reason: withReason(chosen.reason) };
   });
 }
 

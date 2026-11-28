@@ -80,6 +80,29 @@ describe("evaluateEhpPhase", () => {
     assert.ok(result.flags.includes("freeze_risk"));
   });
 
+  it("marks a positive hit with no measured max hit as risk, not pass", () => {
+    const result = evaluateEhpPhase({
+      ...base,
+      maxHit: { ...base.maxHit, Physical: 0 },
+      incomingHits: { ...base.incomingHits, Physical: 8000, Fire: 0 },
+      set: 1,
+    });
+    assert.equal(result.failed, false);
+    assert.equal(result.risk, true);
+    assert.ok(result.flags.includes("missing_max_hit_physical"));
+    assert.equal(
+      result.matrix.find((cell) => cell.scenario === "hit_physical")?.status,
+      "risk",
+    );
+  });
+
+  it("marks an unknown volley measurement as risk, not pass", () => {
+    const result = evaluateEhpPhase({ ...base, volleyKnown: false, set: 1 });
+    assert.equal(result.risk, true);
+    assert.ok(result.flags.includes("volley_unknown"));
+    assert.equal(result.matrix.find((cell) => cell.scenario === "volley")?.status, "risk");
+  });
+
   it("marks missing incoming data as risk, not pass", () => {
     const result = evaluateEhpPhase({
       ...base,

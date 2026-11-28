@@ -1042,14 +1042,16 @@ function M.get_skills()
     local granted = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect
     if granted then
       if granted.weaponTypes then
-        for _, types in ipairs(granted.weaponTypes) do
-          local typeNames = {}
-          for weaponType, enabled in pairs(types) do
-            if enabled then table.insert(typeNames, tostring(weaponType)) end
+        -- PoB2 stores weaponTypes as a flat map ({ ["Crossbow"] = true }),
+        -- not as a list of maps; pairs() is required here.
+        local typeNames = {}
+        for weaponType, enabled in pairs(granted.weaponTypes) do
+          if enabled and weaponType ~= 'None' then
+            table.insert(typeNames, tostring(weaponType))
           end
-          table.sort(typeNames)
-          table.insert(weaponTypes, typeNames)
         end
+        table.sort(typeNames)
+        if #typeNames > 0 then table.insert(weaponTypes, typeNames) end
       end
       if granted.skillTypes then
         for id, enabled in pairs(granted.skillTypes) do
@@ -1060,7 +1062,7 @@ function M.get_skills()
     end
     if g.gemList then
       for _, gem in ipairs(g.gemList) do
-        if gem.skillId and gem.skillId:find('Support') then
+        if gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
           table.insert(supportGems, gem.nameSpec or gem.name or '')
         end
       end
@@ -2233,17 +2235,6 @@ function M.measure_weapon_sets(params)
   end
   local buildName = build.buildName and tostring(build.buildName) or 'API Build'
 
-  if params.config ~= nil then
-    local configResult, configErr = M.set_config(params.config)
-    if not configResult then return nil, configErr or 'config rejected' end
-    if configResult.rejected and next(configResult.rejected) then
-      local keys = {}
-      for key in pairs(configResult.rejected) do table.insert(keys, tostring(key)) end
-      table.sort(keys)
-      return nil, 'config rejected: ' .. table.concat(keys, ', ')
-    end
-  end
-
   local function restore()
     local loaded, loadErr = pcall(_G.loadBuildFromXML, snapshot, buildName)
     if not loaded then
@@ -2267,6 +2258,25 @@ function M.measure_weapon_sets(params)
     return true
   end
 
+  if params.config ~= nil then
+    local configResult, configErr = M.set_config(params.config)
+    if not configResult then
+      -- set_config applies the keys it accepts before reporting a failure, so
+      -- put the snapshot back instead of leaving a half-applied config.
+      local restored, restoreErr = restore()
+      if not restored then return nil, restoreErr end
+      return nil, configErr or 'config rejected'
+    end
+    if configResult.rejected and next(configResult.rejected) then
+      local keys = {}
+      for key in pairs(configResult.rejected) do table.insert(keys, tostring(key)) end
+      table.sort(keys)
+      local restored, restoreErr = restore()
+      if not restored then return nil, restoreErr end
+      return nil, 'config rejected: ' .. table.concat(keys, ', ')
+    end
+  end
+
   local typeNames = {}
   for name, id in pairs(SkillType or {}) do
     if type(id) == 'number' then typeNames[id] = name end
@@ -2278,14 +2288,14 @@ function M.measure_weapon_sets(params)
     local granted = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect
     if granted then
       if granted.weaponTypes then
-        for _, types in ipairs(granted.weaponTypes) do
-          local names = {}
-          for weaponType, enabled in pairs(types) do
-            if enabled then table.insert(names, tostring(weaponType)) end
+        local names = {}
+        for weaponType, enabled in pairs(granted.weaponTypes) do
+          if enabled and weaponType ~= 'None' then
+            table.insert(names, tostring(weaponType))
           end
-          table.sort(names)
-          table.insert(weaponTypes, names)
         end
+        table.sort(names)
+        if #names > 0 then table.insert(weaponTypes, names) end
       end
       if granted.skillTypes then
         for id, enabled in pairs(granted.skillTypes) do
@@ -2296,7 +2306,7 @@ function M.measure_weapon_sets(params)
     end
     if group.gemList then
       for _, gem in ipairs(group.gemList) do
-        if gem.skillId and gem.skillId:find('Support') then
+        if gem.skillId and (gem.skillId:find('Support') or gem.skillId:find('Meta')) then
           table.insert(supportGems, gem.nameSpec or gem.name or '')
         end
       end

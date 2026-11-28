@@ -312,28 +312,25 @@ describe("evaluateMap", () => {
     assert.ok(few.assumptions.some((line) => /map_mods=3/.test(line)));
   });
 
-  it("honours an explicit utility-group list when applying a curse", async () => {
-    const build = (scale: number) => {
-      const main = group({ dps: 1000 * scale, ehp: 1_000_000, groupIndex: 1, label: "Main" });
-      const curse = group({
-        dps: 0,
-        ehp: 1_000_000,
-        groupIndex: 2,
-        label: "Curse",
-        skillTypes: ["AppliesCurse"],
-      });
-      return {
-        groups: [main, curse],
-        weaponTypes: { "1": ["Staff"], "2": [] as string[] },
-        weaponSwapSpeedMs: 0,
-        weaponSwapSpeedMod: 1,
-        activeItemSetId: 1,
-        restored: true,
-      };
+  it("honours an explicit utility-group list", async () => {
+    const main = group({ dps: 1000, ehp: 1_000_000, groupIndex: 1, label: "Main" });
+    const curse = group({
+      dps: 0,
+      ehp: 1_000_000,
+      groupIndex: 2,
+      label: "Curse",
+      skillTypes: ["Aura", "IsBlasphemy", "Persistent"],
+    });
+    const measurement = {
+      groups: [main, curse],
+      weaponTypes: { "1": ["Staff"], "2": [] as string[] },
+      weaponSwapSpeedMs: 0,
+      weaponSwapSpeedMod: 1,
+      activeItemSetId: 1,
+      restored: true,
     };
     const client = {
-      measureWeaponSets: async ({ config }: { config?: Record<string, unknown> }) =>
-        build(Number(config?.enemyFireResist) === 30 ? 1.2 : 1),
+      measureWeaponSets: async () => measurement,
       getItems: async () => [],
     } as never;
 
@@ -341,12 +338,14 @@ describe("evaluateMap", () => {
       ...baseOptions,
       policy: { utilityGroups: [2] },
     });
-    assert.equal(applied.metrics.dpsBoss, 1200);
+    assert.ok(applied.appliedEffects.includes("curse"));
+    assert.equal(applied.metrics.dpsBoss, 1000);
 
     const blocked = await evaluateMap(client, {
       ...baseOptions,
       policy: { utilityGroups: [] },
     });
+    assert.ok(!blocked.appliedEffects.includes("curse"));
     assert.equal(blocked.metrics.dpsBoss, 1000);
   });
 

@@ -44,6 +44,17 @@ try {
     "measurement must report equipped weapon types per set",
   );
 
+  const crossbow = m.groups.find((x) => x.label === "Crossbow Shot");
+  assert.ok(crossbow, "measurement must label Crossbow Shot");
+  assert.ok(
+    crossbow.weaponTypes.some((types) => types.includes("Crossbow")),
+    `Crossbow Shot weaponTypes must name Crossbow, got ${JSON.stringify(crossbow.weaponTypes)}`,
+  );
+  const meta = m.groups.find((x) =>
+    x.supportGems.some((name) => /^Cast on Dodge/i.test(name)),
+  );
+  assert.ok(meta, "meta/trigger gems must be visible in supportGems");
+
   const g = m.groups.find((x) => x.slot === "Weapon 1 Swap") ?? m.groups[0];
   assert.ok(g.perSet["1"] && g.perSet["2"], "every group must have both set entries");
   assert.ok(
@@ -78,6 +89,18 @@ try {
     close(await client.getStats(stats), before),
     "measurement must restore the same stats",
   );
+
+  const beforeInvalid = await client.getStats(stats);
+  await assert.rejects(
+    () => client.measureWeaponSets({ config: { enemyPhysicalResist: -20 } }),
+    /config rejected/,
+    "an unknown config key must be rejected",
+  );
+  assert.ok(
+    close(await client.getStats(stats), beforeInvalid),
+    "a rejected config must still restore the build",
+  );
+
   await client.setSkillSlot(skills.groups[0].index, null);
 
   console.log(

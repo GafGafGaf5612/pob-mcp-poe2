@@ -7,7 +7,7 @@ import type {
 export interface UtilityAction {
   groupIndex: number;
   label: string;
-  effect: "curse" | "exposure" | "ground" | "proliferation";
+  effect: "curse" | "exposure" | "ground" | "proliferation" | "dot";
   castTime: number;
   swap: boolean;
 }
@@ -18,6 +18,8 @@ export interface CrossSetInput {
   primaryDps?: number;
   /** When set, only these groups may contribute utility effects. */
   utilityGroupIndexes?: number[];
+  /** The group used for the clear phase; proliferation is read from it. */
+  clearGroupIndex?: number;
 }
 
 export interface CrossSetResult {
@@ -25,6 +27,10 @@ export interface CrossSetResult {
   dotDps: number;
   appliedEffects: string[];
   notModeled: string[];
+  /**
+   * Kept at 0 in v1: PoB2 already applies enabled persistent curses to the
+   * measured DPS, so adding a flat resistance delta would double count.
+   */
   resistanceDelta: number;
   resistanceElement?: DamageType;
   clearCoverageMultiplier: number;
@@ -36,17 +42,24 @@ function selectedStats(group: AssignedGroup): MeasuredSetStats | undefined {
   return group.perSet[String(group.set) as "1" | "2"];
 }
 
-function exposureElement(name: string): DamageType | undefined {
-  if (/fire/i.test(name)) return "Fire";
-  if (/cold/i.test(name)) return "Cold";
-  if (/lightning/i.test(name)) return "Lightning";
-  if (/chaos/i.test(name)) return "Chaos";
-  return undefined;
-}
-
 function castTimeOf(group: AssignedGroup): number {
   const speed = selectedStats(group)?.speed ?? 0;
   return speed > 0 ? 1 / speed : 0;
+}
+
+function labelOf(group: AssignedGroup): string {
+  return group.label || `group ${group.groupIndex}`;
+}
+
+const PROLIFERATION = /proliferation|fan the flames/i;
+
+function hasProliferation(group: AssignedGroup | undefined): boolean {
+  return group?.supportGems.some((name) => PROLIFERATION.test(name)) ?? false;
+}
+
+function isPersistentCurse(group: AssignedGroup): boolean {
+  const types = new Set(group.skillTypes);
+  return types.has("IsBlasphemy") || (types.has("Persistent") && types.has("Aura"));
 }
 
 export function combineBossDps(input: CrossSetInput): CrossSetResult {
@@ -60,9 +73,16 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
   const appliedEffects: string[] = [];
   const notModeled: string[] = [];
   const utilityActions: UtilityAction[] = [];
-  let resistanceDelta = 0;
-  let resistanceElement: DamageType | undefined;
   let clearCoverageMultiplier = 1;
+
+  const clearGroup =
+    input.clearGroupIndex == null
+      ? primary
+      : input.groups.find((group) => group.groupIndex === input.clearGroupIndex);
+  if (hasProliferation(clearGroup)) {
+    appliedEffects.push("proliferation");
+    clearCoverageMultiplier = 1.25;
+  }
 
   for (const group of input.groups) {
     if (group === primary) continue;
@@ -73,76 +93,78 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     const isUtilityRole = group.role === "utility" || group.role === "unknown";
     const isUtility = utilityAllowed && isUtilityRole;
     const ground = group.skillTypes.includes("CreatesGroundEffect");
+    const label = labelOf(group);
+    const swap = primary?.set !== group.set;
 
-    // Only DoT from a group the boss rotation actually uses may carry over:
-    // an additional boss group, or a persistent ground effect selected for
-    // the rotation. A clear-only group that is never cast at the boss must not
-    // inflate DPS_boss.
-    const carriesDot =
-      group.role === "boss" || (isUtilityRole && ground && utilityAllowed);
-    if (carriesDot && stats?.available && (stats.totalDotDps ?? 0) > 0) {
-      const duration = stats.igniteDuration ?? 0;
-      const uptime = Math.min(1, Math.max(0, duration) / 4);
-      dotDps += (stats.totalDotDps ?? 0) * uptime;
+    const dotVisible = Boolean(stats?.available) && (stats?.totalDotDps ?? 0) > 0;
+    const dotUptime = Math.min(1, Math.max(0, stats?.igniteDuration ?? 0) / 4);
+    const carriesDot = group.role === "boss" || (ground && utilityAllowed);
+    if (carriesDot && dotVisible) {
+      dotDps += (stats?.totalDotDps ?? 0) * dotUptime;
+      // A DoT from another group is an actual cast before the boss: charge
+      // its cast time and a swap if it lives in the other weapon set.
+      utilityActions.push({
+        groupIndex: group.groupIndex,
+        label,
+        effect: "dot",
+        castTime: castTimeOf(group),
+        swap,
+      });
+      if (ground && !appliedEffects.includes("ground")) appliedEffects.push("ground");
     }
 
-    if (!isUtility) continue;
+    if (!isUtility) {
+      if (ground && !dotVisible) {
+        notModeled.push(`ground effect not modelled: ${label}`);
+      }
+      continue;
+    }
 
     const curse = group.skillTypes.some(
       (type) => type === "AppliesCurse" || type === "Hex" || type === "IsBlasphemy",
     );
     const exposureSupport = group.supportGems.find((name) => /exposure/i.test(name));
-    const proliferationSupport = group.supportGems.find((name) =>
-      /proliferation|fan the flames/i.test(name),
-    );
+    const proliferationSupport = group.supportGems.some((name) => PROLIFERATION.test(name));
 
     let recognized = false;
-    const swap = primary?.set !== group.set;
 
     if (curse) {
       recognized = true;
-      if (!appliedEffects.includes("curse")) appliedEffects.push("curse");
-      resistanceDelta = Math.min(resistanceDelta, -20);
-      utilityActions.push({
-        groupIndex: group.groupIndex,
-        label: group.label,
-        effect: "curse",
-        castTime: castTimeOf(group),
-        swap,
-      });
+      if (isPersistentCurse(group)) {
+        // The enabled Blasphemy/aura is already part of PoB's measured DPS
+        // (verified on sticky-oil: 747,377.83 with the group, 434,708.58 with
+        // it disabled). Do not add a second resistance delta.
+        appliedEffects.push("curse");
+      } else {
+        notModeled.push(`manual curse not modelled: ${label}`);
+      }
     }
     if (exposureSupport) {
       recognized = true;
-      if (!appliedEffects.includes("exposure")) appliedEffects.push("exposure");
-      resistanceDelta = Math.min(resistanceDelta, -20);
-      resistanceElement = exposureElement(exposureSupport) ?? resistanceElement;
-      utilityActions.push({
-        groupIndex: group.groupIndex,
-        label: group.label,
-        effect: "exposure",
-        castTime: castTimeOf(group),
-        swap,
-      });
+      // PoB2 has no parsed exposure magnitude here, and the measured DPS may
+      // already include an applied exposure. Do not invent a delta.
+      notModeled.push(`exposure not applied separately: ${label}`);
     }
     if (ground) {
       recognized = true;
-      if (!appliedEffects.includes("ground")) appliedEffects.push("ground");
-      utilityActions.push({
-        groupIndex: group.groupIndex,
-        label: group.label,
-        effect: "ground",
-        castTime: castTimeOf(group),
-        swap,
-      });
+      if (dotVisible) {
+        if (!appliedEffects.includes("ground")) appliedEffects.push("ground");
+      } else {
+        notModeled.push(`ground effect not modelled: ${label}`);
+      }
     }
     if (proliferationSupport) {
       recognized = true;
-      if (!appliedEffects.includes("proliferation")) appliedEffects.push("proliferation");
-      clearCoverageMultiplier = Math.max(clearCoverageMultiplier, 1.25);
+      if (group.groupIndex === clearGroup?.groupIndex) {
+        appliedEffects.push("proliferation");
+        clearCoverageMultiplier = 1.25;
+      } else {
+        notModeled.push(`proliferation on a non-clear group: ${label}`);
+      }
     }
 
     if (!recognized) {
-      notModeled.push(group.label);
+      notModeled.push(label);
     }
   }
 
@@ -151,8 +173,7 @@ export function combineBossDps(input: CrossSetInput): CrossSetResult {
     dotDps,
     appliedEffects,
     notModeled,
-    resistanceDelta,
-    resistanceElement,
+    resistanceDelta: 0,
     clearCoverageMultiplier,
     utilityActions,
   };
