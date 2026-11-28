@@ -214,13 +214,38 @@ export async function evaluateMap(
     "bleed on the player is not modelled",
     "Buffered energy shield is treated as part of the effective life pool",
   ];
+  if (options.mapMods > 6) {
+    notModeled.push(`mods 7+ are not modelled (map_mods=${options.mapMods})`);
+  }
   for (const group of assigned) {
     if (group.role === "unknown") notModeled.push(group.label);
   }
 
   const policy = options.policy;
-  let clearGroup = assigned.find((group) => group.role === "clear");
-  let bossGroup = assigned.find((group) => group.role === "boss");
+  const dpsIn = (group: AssignedGroup, measurement: WeaponSetMeasurement): number => {
+    const measured = measurement.groups.find((entry) => entry.groupIndex === group.groupIndex);
+    const set = group.set ?? 1;
+    return measured?.perSet[String(set) as "1" | "2"]?.combinedDps ?? 0;
+  };
+  const bestByDps = (
+    groups: AssignedGroup[],
+    measurement: WeaponSetMeasurement,
+  ): AssignedGroup | undefined =>
+    groups.reduce<AssignedGroup | undefined>(
+      (best, group) =>
+        !best || dpsIn(group, measurement) > dpsIn(best, measurement) ? group : best,
+      undefined,
+    );
+
+  const clearCandidate =
+    bestByDps(assigned.filter((group) => group.role === "clear"), clearMeasurement) ??
+    bestByDps(assigned.filter((group) => group.role === "boss"), clearMeasurement);
+  const bossCandidate = bestByDps(
+    assigned.filter((group) => group.role === "boss"),
+    bossMeasurement,
+  );
+  let clearGroup = clearCandidate;
+  let bossGroup = bossCandidate;
   let moveGroup = assigned.find((group) => group.role === "move");
   let utilityGroups = assigned.filter((group) => group.role === "utility");
   const policyGates: GateResult[] = [];
@@ -258,6 +283,11 @@ export async function evaluateMap(
     "DoT carry-over uses a four-second boss window",
     "exposure/curse applies a fixed 20% resistance delta",
   ];
+  if (options.mapMods < 6) {
+    assumptions.push(
+      `map_mods=${options.mapMods}, but the fixed six-mod profile is used (conservative)`,
+    );
+  }
 
   if (!bossGroup && clearGroup) {
     bossGroup = clearGroup;

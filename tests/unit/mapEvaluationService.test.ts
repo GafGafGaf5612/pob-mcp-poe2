@@ -254,6 +254,64 @@ describe("evaluateMap", () => {
     assert.equal(result.verdict, "fail");
   });
 
+  it("picks the highest-DPS clear group, not the first one", async () => {
+    const measurement = (dps: number, groupIndex: number, label: string) => ({
+      groups: [group({ dps, ehp: 1_000_000, groupIndex, label })],
+      weaponTypes: { "1": ["Staff"], "2": [] as string[] },
+      weaponSwapSpeedMs: 0,
+      weaponSwapSpeedMod: 1,
+      activeItemSetId: 1,
+      restored: true,
+    });
+    const low = measurement(100, 1, "Low");
+    const high = measurement(10_000, 2, "High");
+    const combined = { ...high, groups: [...low.groups, ...high.groups] };
+    const client = {
+      measureWeaponSets: async () => combined,
+      getItems: async () => [],
+    } as never;
+    const result = await evaluateMap(client, baseOptions);
+    assert.equal(result.metrics.mapBossDps, 10_000);
+  });
+
+  it("honours an explicit policy group and fails a missing policy group", async () => {
+    const measurement = (dps: number, groupIndex: number, label: string) => ({
+      groups: [group({ dps, ehp: 1_000_000, groupIndex, label })],
+      weaponTypes: { "1": ["Staff"], "2": [] as string[] },
+      weaponSwapSpeedMs: 0,
+      weaponSwapSpeedMod: 1,
+      activeItemSetId: 1,
+      restored: true,
+    });
+    const first = measurement(100, 1, "Low");
+    const second = measurement(10_000, 2, "High");
+    const combined = { ...second, groups: [...first.groups, ...second.groups] };
+    const client = {
+      measureWeaponSets: async () => combined,
+      getItems: async () => [],
+    } as never;
+
+    const lowBoss = await evaluateMap(client, { ...baseOptions, policy: { bossGroup: 1 } });
+    assert.equal(lowBoss.metrics.dpsBoss, 100);
+    assert.ok(!lowBoss.gates.some((gate) => gate.id === "policy"));
+
+    const missing = await evaluateMap(client, { ...baseOptions, policy: { bossGroup: 99 } });
+    assert.equal(missing.verdict, "fail");
+    assert.ok(
+      missing.gates.some(
+        (gate) => gate.id === "policy" && gate.status === "fail" && /group 99/.test(gate.detail),
+      ),
+    );
+  });
+
+  it("records mods 7+ as not modelled and a short mod profile as conservative", async () => {
+    const many = await evaluateMap(clientFor({}), { ...baseOptions, mapMods: 8 });
+    assert.ok(many.notModeled.some((line) => /mods 7\+/.test(line)));
+
+    const few = await evaluateMap(clientFor({}), { ...baseOptions, mapMods: 3 });
+    assert.ok(few.assumptions.some((line) => /map_mods=3/.test(line)));
+  });
+
   it("keeps T_map equal to T_clear plus the boss phase", async () => {
     const result = await evaluateMap(clientFor({}), baseOptions);
     assert.ok(
