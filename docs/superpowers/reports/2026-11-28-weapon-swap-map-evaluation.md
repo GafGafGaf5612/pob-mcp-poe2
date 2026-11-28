@@ -171,8 +171,8 @@ applied_effects curse
   инструменты);
 - `Cast on Dodge, Tornado` (meta/trigger) и `Oil Grenade` (ground без
   видимого DoT) — не смоделированы;
-- баффы боссовой ротации: Virtuous Barrier, Arctic Armour, Mana Remnants,
-  Infernal Cry.
+- кросс-сет/ротационные эффекты: Virtuous Barrier, Arctic Armour,
+  Mana Remnants, Infernal Cry.
 
 ## 5. Проверки
 

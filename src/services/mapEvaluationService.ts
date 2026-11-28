@@ -317,7 +317,7 @@ export async function evaluateMap(
   }
   if (!clearGroup && bossGroup) {
     clearGroup = bossGroup;
-    assumptions.push("clear = boss fallback (only one damage group)");
+    assumptions.push("clear = boss fallback (no clear-role group)");
   }
 
   if (!clearGroup || !bossGroup) {
@@ -372,7 +372,7 @@ export async function evaluateMap(
     ),
   ];
   if (unmodelledEffects.length > 0) {
-    notModeled.push(`boss buffs/effects not modelled: ${unmodelledEffects.join(", ")}`);
+    notModeled.push(`cross-set/rotation effects not modelled: ${unmodelledEffects.join(", ")}`);
   }
   if (!Number.isFinite(dpsBoss) || dpsBoss <= 0) {
     return failureResult("the boss rotation has zero DPS", policyGates, assumptions, notModeled);
