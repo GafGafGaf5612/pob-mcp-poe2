@@ -575,14 +575,19 @@ export function getLuaToolSchemas(): ToolSchema[] {
           ehp_buffer: { type: "number", description: "EHP gate buffer (default 0.2)" },
           r_sat: { type: "number", description: "Saturation point for R_score (default 2.0)" },
           policy: {
-            type: ["string", "object"],
             description: 'auto, or {clear_group, boss_group, move_group, utility_groups}',
-            properties: {
-              clear_group: { type: "number" },
-              boss_group: { type: "number" },
-              move_group: { type: "number" },
-              utility_groups: { type: "array", items: { type: "number" } },
-            },
+            anyOf: [
+              { type: "string", enum: ["auto"] },
+              {
+                type: "object",
+                properties: {
+                  clear_group: { type: "number" },
+                  boss_group: { type: "number" },
+                  move_group: { type: "number" },
+                  utility_groups: { type: "array", items: { type: "number" } },
+                },
+              },
+            ],
           },
         },
       },
