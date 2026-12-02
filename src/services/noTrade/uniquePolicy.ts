@@ -5,8 +5,8 @@
  * exists in the item dump and the name is not in a visible exclusion list.
  * Where the list has no source, the report says "не проверено".
  */
-import exclusionsJson from "../../data/noTradeUniqueExclusions.json";
 import type { Poe2Data } from "./data.js";
+import { loadUniqueExclusions } from "./config.js";
 
 export type UniquePolicy = "none" | "droppable" | "all";
 
@@ -22,8 +22,6 @@ export interface UniqueExclusions {
   note: string;
   sources: Record<string, string>;
 }
-
-export const DEFAULT_UNIQUE_EXCLUSIONS = exclusionsJson as UniqueExclusions;
 
 function slotForBaseType(type: string): string | null {
   if (["Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring"].includes(type)) {
@@ -83,7 +81,7 @@ export function uniqueCandidatesForSlot(
   data: Poe2Data,
   slot: string,
   policy: UniquePolicy,
-  exclusions: UniqueExclusions = DEFAULT_UNIQUE_EXCLUSIONS,
+  exclusions: UniqueExclusions = loadUniqueExclusions(),
 ): UniqueCandidate[] {
   if (policy === "none") return [];
   const excluded = new Set(policy === "all" ? [] : exclusions.excluded);

@@ -65,6 +65,7 @@ export interface RunResult {
   slots: SlotOutcome[];
   grow?: GrowResult;
   stats: { original: StatPair; after: StatPair };
+  finalStats: Record<string, number | string>;
   notes: string[];
 }
 
@@ -202,7 +203,8 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
 
   const savedPath = path.join(args.buildDir, args.saveName);
   await lua.saveBuild(savedPath, true);
-  const afterStats = pair(await lua.getStats(STAT_FIELDS));
+  const finalStats = await lua.getStats(STAT_FIELDS);
+  const afterStats = pair(finalStats);
 
   return {
     mode: args.mode,
@@ -210,6 +212,7 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     slots,
     grow,
     stats: { original: startStats, after: afterStats },
+    finalStats,
     notes,
   };
 }

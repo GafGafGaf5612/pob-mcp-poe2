@@ -1,15 +1,17 @@
 import { loadPoe2Data, type Poe2Data } from "../../../src/services/noTrade/data";
 import {
-  DEFAULT_UNIQUE_EXCLUSIONS,
   parseUniqueBlocks,
   uniqueCandidatesForSlot,
   type UniqueExclusions,
 } from "../../../src/services/noTrade/uniquePolicy";
+import { loadUniqueExclusions } from "../../../src/services/noTrade/config";
 
 let data: Poe2Data;
+let exclusionsData: UniqueExclusions;
 
 beforeAll(async () => {
   data = await loadPoe2Data();
+  exclusionsData = loadUniqueExclusions();
 });
 
 test("variant blocks dedupe to a single Current candidate", () => {
@@ -20,18 +22,18 @@ test("variant blocks dedupe to a single Current candidate", () => {
 });
 
 test("candidates match the slot by base type", () => {
-  const amulets = uniqueCandidatesForSlot(data, "Amulet", "droppable", DEFAULT_UNIQUE_EXCLUSIONS);
+  const amulets = uniqueCandidatesForSlot(data, "Amulet", "droppable", exclusionsData);
   expect(amulets.length).toBeGreaterThan(0);
   expect(amulets.every((unique) => data.bases[unique.baseName]?.type === "Amulet")).toBe(true);
 
-  const rings = uniqueCandidatesForSlot(data, "Ring 1", "droppable", DEFAULT_UNIQUE_EXCLUSIONS);
+  const rings = uniqueCandidatesForSlot(data, "Ring 1", "droppable", exclusionsData);
   expect(rings.every((unique) => data.bases[unique.baseName]?.type === "Ring")).toBe(true);
 });
 
 test("policy none returns nothing; droppable honors the exclusion list; all keeps them", () => {
-  expect(uniqueCandidatesForSlot(data, "Amulet", "none", DEFAULT_UNIQUE_EXCLUSIONS)).toEqual([]);
+  expect(uniqueCandidatesForSlot(data, "Amulet", "none", exclusionsData)).toEqual([]);
 
-  const first = uniqueCandidatesForSlot(data, "Amulet", "droppable", DEFAULT_UNIQUE_EXCLUSIONS)[0];
+  const first = uniqueCandidatesForSlot(data, "Amulet", "droppable", exclusionsData)[0];
   const exclusions: UniqueExclusions = { excluded: [first.name], note: "test", sources: {} };
   const droppable = uniqueCandidatesForSlot(data, "Amulet", "droppable", exclusions);
   expect(droppable.some((unique) => unique.name === first.name)).toBe(false);
@@ -40,6 +42,6 @@ test("policy none returns nothing; droppable honors the exclusion list; all keep
 });
 
 test("excluded list is data-driven and names its source", () => {
-  expect(Array.isArray(DEFAULT_UNIQUE_EXCLUSIONS.excluded)).toBe(true);
-  expect(DEFAULT_UNIQUE_EXCLUSIONS.note).toMatch(/не проверено/);
+  expect(Array.isArray(exclusionsData.excluded)).toBe(true);
+  expect(exclusionsData.note).toMatch(/не проверено/);
 });
