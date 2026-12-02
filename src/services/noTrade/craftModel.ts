@@ -31,6 +31,7 @@ export interface CraftedItem {
   implicitLines: string[];
   modLines: string[];
   runeLines: string[];
+  req?: { level?: number; str?: number; dex?: number; int?: number };
   text: string;
 }
 
@@ -102,6 +103,17 @@ export function buildItemText(item: CraftedItem): string {
     lines.push("Rarity: Rare", `Crafted ${item.baseName}`, item.baseName);
   } else {
     lines.push("Rarity: Normal", item.baseName);
+  }
+
+  const req = item.req ?? {};
+  const reqParts = [
+    req.level ? `Level ${req.level}` : "",
+    req.str ? `${req.str} Str` : "",
+    req.dex ? `${req.dex} Dex` : "",
+    req.int ? `${req.int} Int` : "",
+  ].filter(Boolean);
+  if (reqParts.length > 0) {
+    lines.push("Requirements:", `Requires: ${reqParts.join(", ")}`);
   }
 
   if (item.runes.length > 0) {
@@ -185,6 +197,7 @@ export function craftItem(args: CraftItemArgs): CraftedItem {
     runeLines: runeOffers.flatMap((rune) =>
       rune.record.lines.filter(isModLike).map(medianRoll),
     ),
+    req: base.req,
     text: "",
   };
   item.text = buildItemText(item);
@@ -202,7 +215,7 @@ export function craftVariants(args: CraftItemArgs, count: number): CraftedItem[]
 export function whiteItem(
   slot: string,
   baseName: string,
-  base: { type: string; implicit?: string },
+  base: { type: string; implicit?: string; req?: { level?: number; str?: number; dex?: number; int?: number } },
   ilvl: number,
 ): CraftedItem {
   const item: CraftedItem = {
@@ -217,8 +230,21 @@ export function whiteItem(
     implicitLines: base.implicit ? [medianRoll(base.implicit)] : [],
     modLines: [],
     runeLines: [],
+    req: base.req,
     text: "",
   };
   item.text = buildItemText(item);
   return item;
+}
+
+/** Same item with its runes removed: the fallback when PoB2 cannot parse a rune. */
+export function withoutRunes(item: CraftedItem): CraftedItem {
+  const stripped: CraftedItem = {
+    ...item,
+    runes: [],
+    runeLines: [],
+    text: "",
+  };
+  stripped.text = buildItemText(stripped);
+  return stripped;
 }

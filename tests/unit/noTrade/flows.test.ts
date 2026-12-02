@@ -116,9 +116,9 @@ beforeAll(async () => {
 
 test("regear equips all ten slots and never keeps a traded item", async () => {
   const items = [
-    { slot: "Helmet", baseName: "Ancient Visor" },
+    { slot: "Helmet", baseName: "Avian Mask" },
     { slot: "Body Armour", baseName: "Steel Plate" },
-    { slot: "Gloves", baseName: "Ancient Gauntlets" },
+    { slot: "Gloves", baseName: "Burnished Gauntlets" },
     { slot: "Boots", baseName: "Bronze Greaves" },
     { slot: "Belt", baseName: "Heavy Belt" },
     { slot: "Amulet", baseName: "Amber Amulet" },
@@ -150,7 +150,7 @@ test("assemble creates the build, gems and tree before gearing", async () => {
     className: "Ranger",
     ascendancy: "Deadeye",
     primarySkill: "Lightning Arrow",
-    weaponBase: "Bow",
+    weaponBase: "Composite Bow",
     lua,
   });
 
@@ -166,4 +166,26 @@ test("regear without build_name fails before touching the bridge", async () => {
   await expect(
     runNoTrade({ ...args(), mode: "regear", lua, readBuildXml: async () => "" }),
   ).rejects.toThrow(/build_name/);
+});
+
+test("an unknown weapon_base fails with the base name and an example", async () => {
+  const lua = fakeFlow();
+  await expect(
+    runNoTrade({ ...args(), mode: "assemble", className: "Ranger", primarySkill: "Lightning Arrow", weaponBase: "Bow", lua }),
+  ).rejects.toThrow(/weapon_base Bow.*base name/i);
+});
+
+test("slots whose base could not be resolved are reported as empty, not omitted", async () => {
+  const lua = fakeFlow({ items: [{ slot: "Helmet", baseName: "Avian Mask" }] });
+  const result = await runNoTrade({
+    ...args(),
+    mode: "regear",
+    buildName: "reference.xml",
+    lua,
+    readBuildXml: async () => "<PathOfBuilding2 />",
+  });
+  const weapon = result.slots.find((slot) => slot.slot === "Weapon 1");
+  expect(weapon).toBeDefined();
+  expect(weapon?.item).toBeNull();
+  expect(weapon?.rejected.join(" ")).toMatch(/no base/i);
 });

@@ -11,7 +11,7 @@ import { GEMS05 } from "../../data/gems05.generated.js";
 import type { Tree05Snapshot } from "../../data/tree05.generated.js";
 import type { Poe2Data } from "./data.js";
 import { GEAR_SLOTS, optimizeGear, STAT_FIELDS, unmetRequirements, type GearLua, type SlotOutcome } from "./gearOptimizer.js";
-import type { CraftEffort, NoTradePolicy } from "./policy.js";
+import { isBaseAvailable, type CraftEffort, type NoTradePolicy } from "./policy.js";
 import { growTree, type GrowResult, type TreeLua } from "./treeGrower.js";
 import type { UniqueCandidate, UniquePolicy } from "./uniquePolicy.js";
 
@@ -52,6 +52,7 @@ export interface RunArgs {
   uniqueCandidates?: Record<string, UniqueCandidate[]>;
   supportsFor?: (skill: string) => string[];
   growBudget?: number;
+  maxCandidatesPerSlot?: number;
   log?: (line: string) => void;
 }
 
@@ -109,7 +110,7 @@ export function pickBaseForSlot(
   const maxDex = num(stats.Dex);
   const maxInt = num(stats.Int);
   const candidates = Object.entries(data.bases)
-    .filter(([, base]) => base.type === type && !base.hidden)
+    .filter(([name, base]) => base.type === type && isBaseAvailable(name, base, policy))
     .filter(([, base]) => (base.req?.level ?? 1) <= ilvl)
     .filter(
       ([, base]) =>
@@ -124,7 +125,6 @@ export function pickBaseForSlot(
         (base.armour?.Armour ?? 0) + (base.armour?.Evasion ?? 0) + (base.armour?.EnergyShield ?? 0);
       return defence(b) - defence(a);
     });
-  void policy;
   return candidates[0]?.[0];
 }
 
@@ -165,7 +165,7 @@ function gemRequirements(skill: string): { str: number; dex: number; int: number
 
 export async function runNoTrade(args: RunArgs): Promise<RunResult> {
   const { lua, data, policy, level, effort, seed } = args;
-  const ilvl = level;
+  let ilvl = level;
   let slotBases: Record<string, string> = {};
   let grow: GrowResult | undefined;
   let startStats: StatPair = { dps: 0, ehp: 0 };
@@ -179,7 +179,10 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     if (!args.readBuildXml) throw new Error("regear requires a build reader");
     const xml = await args.readBuildXml(args.buildName);
     await lua.loadBuildXml(xml, args.buildName);
+    const levelMatch = xml.match(/<Build\b[^>]*\blevel="(\d+)"/i);
+    if (levelMatch) ilvl = Number(levelMatch[1]);
     baseline = await lua.getStats(STAT_FIELDS);
+    baseline.Level = ilvl;
     startStats = pair(baseline);
     const equipped = await lua.getItems();
     for (const slot of GEAR_SLOTS) {
@@ -200,6 +203,7 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     const gemReq = gemRequirements(args.primarySkill);
     const weaponReq = data.bases[args.weaponBase]?.req ?? {};
     baseline = await lua.getStats(STAT_FIELDS);
+    baseline.Level = level;
     startStats = pair(baseline);
     grow = await growTree({
       lua,
@@ -219,12 +223,21 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
       `tree growth stopped: ${grow.stoppedBecause}; ascendancy: ${args.ascendancy ?? "none (not allocated)"}`,
     );
     baseline = await lua.getStats(STAT_FIELDS);
+    baseline.Level = level;
 
-    slotBases["Weapon 1"] = args.weaponBase;
     const weapon = data.bases[args.weaponBase];
     if (!weapon) {
-      notes.push(`weapon_base ${args.weaponBase} is not in the base dump; Weapon 1 left empty`);
-    } else {
+      const suggestion = Object.entries(data.bases)
+        .filter(([, base]) => base.tags?.includes("weapon") && (base.req?.level ?? 1) <= ilvl)
+        .slice(0, 3)
+        .map(([name]) => name)
+        .join(", ");
+      throw new Error(
+        `weapon_base ${args.weaponBase} is not a base name in the dump; use a base name, e.g. ${suggestion || "Composite Bow"}`,
+      );
+    }
+    slotBases["Weapon 1"] = args.weaponBase;
+    {
       const req = weapon.req ?? {};
       const reqText =
         req.level || req.str || req.dex || req.int
@@ -262,13 +275,34 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     effort,
     seed,
     uniqueCandidates: args.uniqueCandidates,
+    maxCandidatesPerSlot: args.maxCandidatesPerSlot,
     log: args.log,
   });
+
+  const attempted = new Set(slots.map((slot) => slot.slot));
+  for (const slot of GEAR_SLOTS) {
+    if (attempted.has(slot)) continue;
+    slots.push({
+      slot,
+      item: null,
+      before: startStats.dps,
+      after: startStats.dps,
+      ehpBefore: startStats.ehp,
+      ehpAfter: startStats.ehp,
+      rejected: ["no base resolved for this slot"],
+      considered: 0,
+    });
+  }
 
   const savedPath = path.join(args.buildDir, args.saveName);
   await lua.saveBuild(savedPath, true);
   const finalStats = await lua.getStats(STAT_FIELDS);
   const afterStats = pair(finalStats);
+  if (startStats.dps === 0 && afterStats.dps === 0) {
+    notes.push(
+      "DPS is not measurable in this build (main skill disabled or unselected); gear was chosen on EHP and resist caps only",
+    );
+  }
 
   return {
     mode: args.mode,

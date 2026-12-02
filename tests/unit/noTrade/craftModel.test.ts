@@ -68,7 +68,7 @@ test("rune count never exceeds socketLimit", () => {
 });
 
 test("white fallback is legal and has no mods", () => {
-  const item = whiteItem("Helmet", "Ancient Visor", data.bases["Ancient Visor"], 80);
+  const item = whiteItem("Helmet", "Avian Mask", data.bases["Avian Mask"], 80);
   expect(item.rarity).toBe("Normal");
   expect(item.prefixes).toEqual([]);
   expect(item.suffixes).toEqual([]);

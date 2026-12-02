@@ -50,9 +50,23 @@ test("generated weapon text keeps rune lines as implicits, not unknowns", () => 
 });
 
 test("white item text parses as NORMAL with no mods", () => {
-  const item = whiteItem("Helmet", "Ancient Visor", data.bases["Ancient Visor"], 80);
+  const item = whiteItem("Helmet", "Avian Mask", data.bases["Avian Mask"], 80);
   const parsed = parseItem(item.text);
   expect(parsed.unknown).toEqual([]);
   expect(parsed.rarity).toBe("NORMAL");
   expect(parsed.explicits).toEqual([]);
+});
+
+test("generated text carries the base Requirements line", () => {
+  const item = craftItem({
+    data,
+    policy,
+    slot: "Body Armour",
+    baseName: "Steel Plate",
+    ilvl: 80,
+    effort: "league-start",
+    rng: createRng(2),
+  });
+  expect(item.text).toMatch(/Requires: Level \d+/);
+  expect(parseItem(item.text).unknown).toEqual([]);
 });

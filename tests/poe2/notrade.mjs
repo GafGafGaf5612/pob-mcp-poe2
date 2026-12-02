@@ -70,6 +70,9 @@ try {
   }
 
   for (const item of equipped) {
+    if (item.raw && !/Rarity: Rare/i.test(item.raw)) {
+      throw new Error(`${item.slot} is ${item.raw.split("\n")[1] ?? "unknown"}: expected a crafted Rare`);
+    }
     if (!item.raw) continue;
     const parsed = await client.parseItem(item.raw);
     if (parsed.unparsed.length > 0) {

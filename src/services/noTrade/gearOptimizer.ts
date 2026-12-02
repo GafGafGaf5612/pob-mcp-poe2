@@ -6,9 +6,9 @@
  * requirements) reject a candidate before it can win. A slot with nothing
  * usable receives a white base, never the item that was there before.
  */
-import { craftVariants, whiteItem, type CraftedItem } from "./craftModel.js";
+import { craftVariants, whiteItem, withoutRunes, type CraftedItem } from "./craftModel.js";
 import { checkLegality } from "./legality.js";
-import { essencesForSlot, type CraftEffort, type NoTradePolicy } from "./policy.js";
+import { essencesForSlot, isBaseAvailable, type CraftEffort, type NoTradePolicy } from "./policy.js";
 import type { Poe2Data } from "./data.js";
 import type { UniqueCandidate } from "./uniquePolicy.js";
 
@@ -52,6 +52,8 @@ export const STAT_FIELDS = [
 export interface SlotOutcome {
   slot: string;
   item: CraftedItem | null;
+  unique?: UniqueCandidate;
+  text?: string;
   before: number;
   after: number;
   ehpBefore: number;
@@ -77,6 +79,7 @@ interface Candidate {
   label: string;
   text: string;
   item?: CraftedItem;
+  unique?: UniqueCandidate;
 }
 
 const num = (value: number | string | undefined): number => {
@@ -87,6 +90,22 @@ const num = (value: number | string | undefined): number => {
 export function metric(dps: number, ehp: number): number {
   if (dps <= 0 && ehp <= 0) return 0;
   return Math.log(Math.max(1, dps)) + 0.5 * Math.log(Math.max(1, ehp));
+}
+
+const ELEMENTAL_RESISTS = ["FireResist", "ColdResist", "LightningResist"] as const;
+
+/**
+ * Metric with a hard-ish cap penalty: each point of missing elemental
+ * resistance costs 0.05, so a capped item wins at comparable DPS/EHP.
+ */
+export function scoreStats(stats: Record<string, number | string>): number {
+  const dps = num(stats.TotalDPS) || num(stats.CombinedDPS);
+  const ehp = num(stats.TotalEHP);
+  const missing = ELEMENTAL_RESISTS.reduce(
+    (sum, key) => sum + Math.max(0, 75 - num(stats[key])),
+    0,
+  );
+  return metric(dps, ehp) - 0.05 * missing;
 }
 
 function requirementsOf(text: string): { level: number; str: number; dex: number; int: number } {
@@ -153,6 +172,12 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
       continue;
     }
 
+    if (!isBaseAvailable(baseName, base, policy)) {
+      rejected.push(`base ${baseName} is excluded by the availability policy`);
+      outcomes.push({ slot, item: null, before, after: before, ehpBefore, ehpAfter: ehpBefore, rejected, considered: 0 });
+      continue;
+    }
+
     const baseReq = base.req ?? {};
     const reqText =
       baseReq.level || baseReq.str || baseReq.dex || baseReq.int
@@ -189,13 +214,20 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
       candidates.push({ label: "no essence", text: item.text, item });
     }
     for (const unique of (uniqueCandidates?.[slot] ?? []).slice(0, args.maxCandidatesPerSlot ?? 5)) {
-      candidates.push({ label: `unique ${unique.name}`, text: unique.text });
+      candidates.push({ label: `unique ${unique.name}`, text: unique.text, unique });
     }
 
-    let best: { candidate: Candidate; score: number } | null = null;
+    let best: {
+      candidate: Candidate;
+      text: string;
+      item?: CraftedItem;
+      score: number;
+    } | null = null;
     for (const candidate of candidates) {
-      if (candidate.item) {
-        const issues = checkLegality(candidate.item, data);
+      let text = candidate.text;
+      let item = candidate.item;
+      if (item) {
+        const issues = checkLegality(item, data);
         if (issues.length > 0) {
           rejected.push(`${candidate.label}: ${issues.join("; ")}`);
           continue;
@@ -203,10 +235,23 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
       }
       if (lua.parseItem) {
         try {
-          const parsed = await lua.parseItem(candidate.text);
+          const parsed = await lua.parseItem(text);
           if (parsed.unparsed && parsed.unparsed.length > 0) {
-            rejected.push(`${candidate.label}: unparsed ${parsed.unparsed.join(" | ")}`);
-            continue;
+            // A rune PoB2 cannot parse must not cost the whole item: retry the
+            // same rare without runes.
+            if (item && item.runes.length > 0) {
+              const stripped = withoutRunes(item);
+              const retry = await lua.parseItem(stripped.text);
+              if (retry.unparsed && retry.unparsed.length > 0) {
+                rejected.push(`${candidate.label}: unparsed ${retry.unparsed.join(" | ")}`);
+                continue;
+              }
+              item = stripped;
+              text = stripped.text;
+            } else {
+              rejected.push(`${candidate.label}: unparsed ${parsed.unparsed.join(" | ")}`);
+              continue;
+            }
           }
         } catch (error) {
           rejected.push(`${candidate.label}: parse failed ${error instanceof Error ? error.message : String(error)}`);
@@ -214,33 +259,34 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
         }
       }
       try {
-        await lua.addItem(candidate.text, slot);
+        await lua.addItem(text, slot);
         const stats = await lua.getStats(STAT_FIELDS);
-        const unmet = unmetRequirements(candidate.text, stats);
+        const unmet = unmetRequirements(text, stats);
         if (unmet) {
           rejected.push(`${candidate.label}: requirements ${unmet}`);
           continue;
         }
-        const score = metric(num(stats.TotalDPS) || num(stats.CombinedDPS), num(stats.TotalEHP));
-        if (!best || score > best.score) best = { candidate, score };
+        const score = scoreStats(stats);
+        if (!best || score > best.score) best = { candidate, text, item, score };
       } catch (error) {
         rejected.push(`${candidate.label}: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
 
     let item: CraftedItem | null = null;
+    let unique: UniqueCandidate | undefined;
+    let equippedText: string | undefined;
     if (best) {
-      await lua.addItem(best.candidate.text, slot);
-      item = best.candidate.item ?? null;
-      if (!item) {
-        // Unique text: report it as a Normal-rarity placeholder carrying its text.
-        item = { ...whiteItem(slot, baseName, base, ilvl), rarity: "Normal", text: best.candidate.text };
-      }
+      await lua.addItem(best.text, slot);
+      item = best.item ?? null;
+      unique = best.candidate.unique;
+      equippedText = best.text;
     } else {
       const white = whiteItem(slot, baseName, base, ilvl);
       try {
         await lua.addItem(white.text, slot);
         item = white;
+        equippedText = white.text;
       } catch (error) {
         rejected.push(`white fallback: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -249,10 +295,12 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
     const afterStats = await lua.getStats(STAT_FIELDS);
     const after = num(afterStats.TotalDPS) || num(afterStats.CombinedDPS);
     const ehpAfter = num(afterStats.TotalEHP);
-    log?.(`${slot}: ${item ? item.baseName : "empty"} ${before} -> ${after} dps, ${ehpBefore} -> ${ehpAfter} ehp`);
+    log?.(`${slot}: ${unique ? unique.name : item ? item.baseName : "empty"} ${before} -> ${after} dps, ${ehpBefore} -> ${ehpAfter} ehp`);
     outcomes.push({
       slot,
       item,
+      unique,
+      text: equippedText,
       before,
       after,
       ehpBefore,

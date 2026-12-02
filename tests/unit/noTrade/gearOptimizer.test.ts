@@ -1,5 +1,5 @@
 import { loadPoe2Data, type Poe2Data } from "../../../src/services/noTrade/data";
-import { GEAR_SLOTS, metric, optimizeGear, type GearLua } from "../../../src/services/noTrade/gearOptimizer";
+import { GEAR_SLOTS, metric, optimizeGear, scoreStats, type GearLua } from "../../../src/services/noTrade/gearOptimizer";
 import type { NoTradePolicy } from "../../../src/services/noTrade/policy";
 
 let data: Poe2Data;
@@ -75,7 +75,7 @@ test("equips the best measured candidate for every requested slot", async () => 
   const outcomes = await optimizeGear({
     ...args(),
     lua,
-    slotBases: { Helmet: "Ancient Visor", "Body Armour": "Steel Plate", "Ring 1": "Amethyst Ring" },
+    slotBases: { Helmet: "Avian Mask", "Body Armour": "Steel Plate", "Ring 1": "Amethyst Ring" },
   });
 
   expect(outcomes.map((outcome) => outcome.slot).sort()).toEqual(
@@ -91,16 +91,16 @@ test("equips the best measured candidate for every requested slot", async () => 
 
 test("falls back to a white base when every rare is rejected", async () => {
   const lua = fakeLua({ throwRare: true });
-  const outcomes = await optimizeGear({ ...args(), lua, slotBases: { Helmet: "Ancient Visor" } });
+  const outcomes = await optimizeGear({ ...args(), lua, slotBases: { Helmet: "Avian Mask" } });
   expect(outcomes[0].item?.rarity).toBe("Normal");
   expect(outcomes[0].rejected.length).toBeGreaterThan(0);
   expect(lua.equipped.Helmet).toContain("Rarity: Normal");
 });
 
 test("all ten slots are processed in canonical order when every base is given", async () => {  const bases: Record<string, string> = {
-    Helmet: "Ancient Visor",
+    Helmet: "Avian Mask",
     "Body Armour": "Steel Plate",
-    Gloves: "Ancient Gauntlets",
+    Gloves: "Burnished Gauntlets",
     Boots: "Bronze Greaves",
     Belt: "Heavy Belt",
     Amulet: "Amber Amulet",
@@ -125,10 +125,37 @@ test("a base whose requirements are unmet is not equipped", async () => {
 });
 
 test("the same seed equips the same items", async () => {
-  const bases = { Helmet: "Ancient Visor", "Ring 1": "Amethyst Ring" };
+  const bases = { Helmet: "Avian Mask", "Ring 1": "Amethyst Ring" };
   const first = fakeLua();
   const second = fakeLua();
   await optimizeGear({ ...args(), lua: first, slotBases: bases });
   await optimizeGear({ ...args(), lua: second, slotBases: bases });
   expect(first.equipped).toEqual(second.equipped);
+});
+
+test("a resist-capped item scores above an uncapped one at equal DPS/EHP", () => {
+  const capped = scoreStats({ TotalDPS: 1000, TotalEHP: 2000, FireResist: 75, ColdResist: 75, LightningResist: 75 });
+  const uncapped = scoreStats({ TotalDPS: 1000, TotalEHP: 2000, FireResist: 40, ColdResist: 75, LightningResist: 75 });
+  expect(capped).toBeGreaterThan(uncapped);
+});
+
+test("a measured unique is reported as a unique, not as a white base", async () => {
+  const lua = fakeLua();
+  const outcomes = await optimizeGear({
+    ...args(),
+    lua,
+    slotBases: { Amulet: "Amber Amulet" },
+    uniqueCandidates: {
+      Amulet: [{ name: "The Anvil", baseName: "Bloodstone Amulet", variant: "Current", text: "The Anvil\nBloodstone Amulet\n+10 to Strength" }],
+    },
+  });
+  expect(outcomes[0].unique?.name).toBe("The Anvil");
+});
+
+test("a rune PoB2 cannot parse falls back to the same rare without runes", async () => {
+  const lua = fakeLua();
+  lua.parseItem = async (text: string) => ({ unparsed: text.includes("Rune:") ? ["unsupported rune"] : [] });
+  const outcomes = await optimizeGear({ ...args(), lua, slotBases: { "Weapon 1": "Shortsword" } });
+  expect(outcomes[0].item?.rarity).toBe("Rare");
+  expect(outcomes[0].item?.runes).toEqual([]);
 });

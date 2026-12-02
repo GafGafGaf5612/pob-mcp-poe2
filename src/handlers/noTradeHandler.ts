@@ -37,6 +37,8 @@ export interface NoTradeArgs {
   unique_policy?: string;
   detail?: boolean;
   seed?: number;
+  grow_budget?: number;
+  max_candidates?: number;
 }
 
 const EFFORTS: CraftEffort[] = ["league-start", "mid", "endgame"];
@@ -111,7 +113,8 @@ export async function handleCreateNoTradeBuild(
   const buildDir = path.join(context.pobDirectory, `${date}_notrade`);
   fs.mkdirSync(buildDir, { recursive: true });
 
-  const saveName = `${safeName(goal) || "build"}-notrade.xml`;
+  const safeGoal = safeName(goal) || `build-${fnv1a(goal).toString(16)}`;
+  const saveName = `${safeGoal}-notrade.xml`;
   const gemService = new SkillGemService();
 
   const result = await runNoTrade({
@@ -134,6 +137,8 @@ export async function handleCreateNoTradeBuild(
     readBuildXml: context.readBuildXml,
     uniqueCandidates,
     supportsFor: (skill) => gemService.getCompatibleSupportNames(skill),
+    growBudget: args.grow_budget,
+    maxCandidatesPerSlot: args.max_candidates,
   });
 
   const reportOptions = { seed, effort, uniquePolicy, detail: args.detail ?? false, level };

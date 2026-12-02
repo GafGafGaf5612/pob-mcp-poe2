@@ -24,7 +24,7 @@ function result(): RunResult {
     effort: "league-start",
     rng: createRng(1),
   });
-  const white = whiteItem("Helmet", "Ancient Visor", data.bases["Ancient Visor"], 80);
+  const white = whiteItem("Helmet", "Avian Mask", data.bases["Avian Mask"], 80);
   const slots: SlotOutcome[] = [
     { slot: "Helmet", item: white, before: 100, after: 100, ehpBefore: 1000, ehpAfter: 1000, rejected: [], considered: 3 },
     { slot: "Body Armour", item: rare, before: 100, after: 140, ehpBefore: 1000, ehpAfter: 1300, rejected: ["x: illegal"], considered: 5 },
@@ -79,4 +79,37 @@ test("artifact is reproducible and carries no trade or price fields", () => {
   const json = JSON.stringify(artifact);
   expect(json).not.toMatch(/"trade"|"price"/i);
   expect((artifact.assumptions as string[]).join(" ")).toContain("не проверено");
+});
+
+test("report says the build is not assembled when an elemental cap is missed", () => {
+  const res = result();
+  res.finalStats.ColdResist = 70;
+  const text = renderReport(res, { ...opts, detail: false });
+  expect(text).toContain("не собран");
+  expect(text).toContain("Cold");
+});
+
+test("detail mode prints per-slot candidate counts", () => {
+  const text = renderReport(result(), { ...opts, detail: true });
+  expect(text).toContain("considered: 5");
+});
+
+test("a unique slot prints its name and variant", () => {
+  const res = result();
+  res.slots = [
+    {
+      slot: "Amulet",
+      item: null,
+      unique: { name: "The Anvil", baseName: "Bloodstone Amulet", variant: "Current", text: "x" },
+      before: 1,
+      after: 2,
+      ehpBefore: 1,
+      ehpAfter: 2,
+      rejected: [],
+      considered: 1,
+    },
+  ];
+  const text = renderReport(res, { ...opts, detail: false });
+  expect(text).toContain("Unique The Anvil");
+  expect(text).toContain("Bloodstone Amulet");
 });
