@@ -66,6 +66,7 @@ const args = {
   compare_trees: { build1: "reference.xml", build2: "reference.xml" },
   connect_nodes: { target_node_ids: [51213] },
   create_budget_build: { build_name: "reference.xml" },
+  create_no_trade_build: { mode: "regear", build_name: "reference.xml" },
   create_socket_group: { label: "Parity" },
   create_spec: { title: "Parity" },
   delete_spec: { index: 2 },

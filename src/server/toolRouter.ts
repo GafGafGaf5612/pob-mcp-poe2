@@ -35,6 +35,8 @@ import { handleCheckBossReadiness } from "../handlers/bossReadinessHandlers.js";
 import { handleSuggestWatchersEye } from "../handlers/jewelAdvisorHandlers.js";
 import { handleSuggestCrafting } from "../handlers/craftingAdvisorHandler.js";
 import { handleFindItemUpgrades as handleFindItemUpgradesNew } from "../handlers/itemShoppingHandler.js";
+import { handleCreateNoTradeBuild } from "../handlers/noTradeHandler.js";
+import { readNamedBuild } from "../utils/namedBuild.js";
 import { handleEvaluateMap, type EvaluateMapArgs } from "../handlers/mapEvaluationHandlers.js";
 import * as toolSchemas from "./toolSchemas.js";
 import { handleClassifyItemAffixes, handleListCraftableMods, handleFindAffixTiers } from "../handlers/affixHandlers.js";
@@ -559,6 +561,19 @@ export async function routeToolCall(
         (args.budget_tier || 'league-start') as string,
         args.league as string | undefined
       );
+
+    case "create_no_trade_build": {
+      const noTradeContext = deps.contextBuilder.buildAdvancedOptimizationContext();
+      return await handleCreateNoTradeBuild(
+        {
+          pobDirectory: noTradeContext.pobDirectory,
+          ensureLuaClient: noTradeContext.ensureLuaClient,
+          getLuaClient: noTradeContext.getLuaClient,
+          readBuildXml: (name) => readNamedBuild(name, noTradeContext.pobDirectory),
+        },
+        (args ?? {}) as Parameters<typeof handleCreateNoTradeBuild>[1],
+      );
+    }
 
     // Phase 7: Build Validation
     case "validate_build":

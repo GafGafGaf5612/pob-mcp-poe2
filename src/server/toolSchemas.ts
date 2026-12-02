@@ -1349,6 +1349,29 @@ export function getOptimizationToolSchemas(): ToolSchema[] {
         required: ["build_name"],
       },
     },
+    {
+      name: "create_no_trade_build",
+      truncatable: true,
+      description:
+        "PoE2: build or re-gear a build using only self-obtainable gear (white bases + emulated crafting: essences, weighted mods, runes). Two modes: 'regear' loads build_name and replaces all ten gear slots with generated items; 'assemble' starts a new build from class_name + primary_skill + weapon_base, adds gems, grows the passive tree, then gears it. Never calls trade2 and does not need POE_SESSION_ID. Default effort is league-start; detail=true prints the model disclaimer (weights are 0/1, not game odds).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          mode: { type: "string", description: "'regear' (existing build) or 'assemble' (from scratch)" },
+          build_name: { type: "string", description: "regear: build to re-gear" },
+          class_name: { type: "string", description: "assemble: PoE2 class name (e.g. Ranger)" },
+          ascendancy: { type: "string", description: "assemble: ascendancy display name (e.g. Deadeye)" },
+          primary_skill: { type: "string", description: "assemble: main skill gem name" },
+          weapon_base: { type: "string", description: "assemble: weapon base (e.g. Bow)" },
+          level: { type: "number", description: "Character level 1..100 (default 90)" },
+          effort: { type: "string", description: "'league-start' (default), 'mid' or 'endgame'" },
+          unique_policy: { type: "string", description: "'none', 'droppable' (default) or 'all'" },
+          detail: { type: "boolean", description: "Include the model disclaimer and per-slot candidate counts" },
+          seed: { type: "number", description: "Deterministic seed; defaults to a hash of the goal" },
+        },
+        required: ["mode"],
+      },
+    },
   ];
 }
 
