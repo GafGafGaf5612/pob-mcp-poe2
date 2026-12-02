@@ -59,6 +59,18 @@ export function createRng(seed: number): () => number {
 
 const RANGE = /\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g;
 
+const MOD_UNIT =
+  /%|to |per |Damage|Life|Mana|Resistance|Armour|Evasion|Accuracy|Speed|Critical|Skill|Attack|Spell|Minion|Stun|Block|Spirit|Rarity|Fire|Cold|Lightning|Chaos|Physical|Elemental|Regenerat|Leech|Thorns|Ward|Energy Shield|Charges?/i;
+
+/**
+ * PoB2 cannot parse rune flavour text or unique-rune special lines, and an
+ * unparsed line would mark the generated item as suspicious. Keep only lines
+ * that look like a stat.
+ */
+function isModLike(line: string): boolean {
+  return /\d/.test(line) && MOD_UNIT.test(line);
+}
+
 /** Replace every `(a-b)` with the rounded-down midpoint. */
 export function medianRoll(line: string): string {
   return line.replace(RANGE, (_match, low: string, high: string) => {
@@ -170,7 +182,9 @@ export function craftItem(args: CraftItemArgs): CraftedItem {
     runes: runeOffers,
     implicitLines: base.implicit ? [medianRoll(base.implicit)] : [],
     modLines: [...prefixes, ...suffixes].flatMap((mod) => mod.lines.map(medianRoll)),
-    runeLines: runeOffers.flatMap((rune) => rune.record.lines.map(medianRoll)),
+    runeLines: runeOffers.flatMap((rune) =>
+      rune.record.lines.filter(isModLike).map(medianRoll),
+    ),
     text: "",
   };
   item.text = buildItemText(item);

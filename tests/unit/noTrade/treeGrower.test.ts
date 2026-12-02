@@ -9,7 +9,8 @@ const tree: Tree05Snapshot = {
     "1": { id: 1, name: "Test Start", classesStart: ["Test"], stats: [], connections: [{ id: 2 }] },
     "2": { id: 2, name: "Life", stats: ["+10 to maximum Life"], connections: [{ id: 1 }, { id: 3 }] },
     "3": { id: 3, name: "Damage", stats: ["20% increased Damage"], connections: [{ id: 2 }, { id: 4 }] },
-    "4": { id: 4, name: "More Life", stats: ["+20 to maximum Life"], connections: [{ id: 3 }] },
+    "4": { id: 4, name: "More Life", stats: ["+20 to maximum Life"], connections: [{ id: 3 }, { id: 5 }] },
+    "5": { id: 5, name: "Dex", stats: ["+5 to Dexterity"], connections: [{ id: 4 }] },
     "10": { id: 10, name: "Asc Start", isAscendancyStart: true, ascendancyName: "Asc", connections: [{ id: 11 }] },
     "11": { id: 11, name: "Asc Damage", ascendancyName: "Asc", stats: ["20% increased Damage"], connections: [{ id: 10 }, { id: 12 }] },
     "12": { id: 12, name: "Asc Life", ascendancyName: "Asc", stats: ["+10 to maximum Life"], connections: [{ id: 11 }] },
@@ -33,6 +34,10 @@ function fakeLua(dpsById: Record<string, number>, budget = 3): Fake {
     measured,
     async getTree() {
       return { pointsBudget: budget, commonPointsUsed: committed.length, nodes: [...committed] };
+    },
+    async getStats() {
+      const dex = 10 + (committed.includes(5) ? 5 : 0);
+      return { Str: 10, Dex: dex, Int: 10 };
     },
     async calcWith(params) {
       const added = params.addNodes ?? [];
@@ -99,4 +104,18 @@ test("allocates ascendancy nodes from the chosen ascendancy start", async () => 
   });
   expect(result.nodes).toEqual(expect.arrayContaining([10, 11]));
   expect(result.steps.some((step) => step.node === 11)).toBe(true);
+});
+
+test("allocates attribute nodes until a requirement is met even with zero dps gain", async () => {
+  const lua = fakeLua({ "2": 0, "3": 0, "4": 0, "5": 0 }, 6);
+  const result = await growTree({
+    lua,
+    tree,
+    className: "Test",
+    classId: 1,
+    requiredAttributes: { dex: 15 },
+    minGain: 1000,
+    maxSteps: 10,
+  });
+  expect(result.nodes).toContain(5);
 });

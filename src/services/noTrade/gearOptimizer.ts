@@ -15,6 +15,8 @@ import type { UniqueCandidate } from "./uniquePolicy.js";
 export interface GearLua {
   addItem(text: string, slot: string): Promise<{ id: number }>;
   getStats(fields?: string[]): Promise<Record<string, number | string>>;
+  /** Optional PoB2 parse oracle: a candidate with unparsed lines is rejected. */
+  parseItem?(text: string): Promise<{ unparsed?: string[] }>;
 }
 
 export const GEAR_SLOTS = [
@@ -104,7 +106,7 @@ function requirementsOf(text: string): { level: number; str: number; dex: number
   return result;
 }
 
-function unmetRequirements(
+export function unmetRequirements(
   text: string,
   stats: Record<string, number | string>,
 ): string | null {
@@ -196,6 +198,18 @@ export async function optimizeGear(args: OptimizeGearArgs): Promise<SlotOutcome[
         const issues = checkLegality(candidate.item, data);
         if (issues.length > 0) {
           rejected.push(`${candidate.label}: ${issues.join("; ")}`);
+          continue;
+        }
+      }
+      if (lua.parseItem) {
+        try {
+          const parsed = await lua.parseItem(candidate.text);
+          if (parsed.unparsed && parsed.unparsed.length > 0) {
+            rejected.push(`${candidate.label}: unparsed ${parsed.unparsed.join(" | ")}`);
+            continue;
+          }
+        } catch (error) {
+          rejected.push(`${candidate.label}: parse failed ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
       }

@@ -16,6 +16,7 @@ export interface TreeLua {
     ascendancyPointsMax?: number;
     nodes?: Array<number | string>;
   }>;
+  getStats(fields?: string[]): Promise<Record<string, number | string>>;
   calcWith(params: { addNodes?: Array<number | string> }): Promise<{
     output: Record<string, number | string>;
     base: Record<string, number | string>;
@@ -36,6 +37,7 @@ export interface GrowArgs {
   maxSteps?: number;
   minGain?: number;
   budget?: number;
+  requiredAttributes?: { str?: number; dex?: number; int?: number };
   log?: (line: string) => void;
 }
 
@@ -74,27 +76,83 @@ function relevance(node: Tree05Node, skillTags: string[]): number {
   return value;
 }
 
+type Adjacency = Map<string, string[]>;
+
+function buildAdjacency(tree: Tree05Snapshot): Adjacency {
+  const adjacency: Adjacency = new Map();
+  const link = (from: string, to: string) => {
+    const list = adjacency.get(from);
+    if (list) {
+      if (!list.includes(to)) list.push(to);
+    } else {
+      adjacency.set(from, [to]);
+    }
+  };
+  for (const [id, node] of Object.entries(tree.nodes)) {
+    for (const connection of node.connections ?? []) {
+      link(id, String(connection.id));
+      link(String(connection.id), id);
+    }
+  }
+  return adjacency;
+}
+
 function frontier(
   allocated: Set<string>,
   tree: Tree05Snapshot,
+  adjacency: Adjacency,
   predicate: (node: Tree05Node) => boolean,
 ): Tree05Node[] {
   const result: Tree05Node[] = [];
   const seen = new Set<string>();
   for (const id of allocated) {
-    const node = tree.nodes[id];
-    if (!node) continue;
-    for (const connection of node.connections ?? []) {
-      const key = String(connection.id);
-      if (allocated.has(key) || seen.has(key)) continue;
-      const candidate = tree.nodes[key];
+    for (const neighbour of adjacency.get(id) ?? []) {
+      if (allocated.has(neighbour) || seen.has(neighbour)) continue;
+      const candidate = tree.nodes[neighbour];
       if (!candidate || candidate.isOnlyImage || candidate.isGrantedPassive) continue;
       if (!predicate(candidate)) continue;
-      seen.add(key);
+      seen.add(neighbour);
       result.push(candidate);
     }
   }
   return result;
+}
+
+function pathTo(
+  allocated: Set<string>,
+  tree: Tree05Snapshot,
+  adjacency: Adjacency,
+  predicate: (node: Tree05Node) => boolean,
+): Array<number | string> | null {
+  const previous = new Map<string, string>();
+  const queue: string[] = [];
+  for (const id of allocated) {
+    for (const neighbour of adjacency.get(id) ?? []) {
+      if (allocated.has(neighbour) || previous.has(neighbour)) continue;
+      previous.set(neighbour, id);
+      queue.push(neighbour);
+    }
+  }
+  while (queue.length > 0) {
+    const key = queue.shift() as string;
+    const node = tree.nodes[key];
+    if (!node) continue;
+    if (predicate(node)) {
+      const path: Array<number | string> = [];
+      let current: string | undefined = key;
+      while (current && !allocated.has(current)) {
+        path.push(Number(current));
+        current = previous.get(current);
+      }
+      return path.reverse();
+    }
+    for (const neighbour of adjacency.get(key) ?? []) {
+      if (allocated.has(neighbour) || previous.has(neighbour)) continue;
+      previous.set(neighbour, key);
+      queue.push(neighbour);
+    }
+  }
+  return null;
 }
 
 function startNode(
@@ -120,6 +178,7 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
 
   const live = await lua.getTree();
   const allocated = new Set((live.nodes ?? []).map(String));
+  const adjacency = buildAdjacency(tree);
   const budget = args.budget ?? live.pointsBudget ?? 122;
   let used = live.commonPointsUsed ?? allocated.size;
   const steps: GrowStep[] = [];
@@ -133,6 +192,49 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
   }
 
   let stoppedBecause: GrowResult["stoppedBecause"] = "budget";
+  const commonCounter = { used };
+  const commit = async (id: number | string): Promise<void> => {
+    const committed = await lua.updateTreeDelta({ addNodes: [id] });
+    allocated.clear();
+    for (const nodeId of committed.tree.nodes ?? []) allocated.add(String(nodeId));
+    if (allocated.size === 0) allocated.add(String(id));
+  };
+
+  const ATTRS = {
+    str: { field: "Str", name: "Strength" },
+    dex: { field: "Dex", name: "Dexterity" },
+    int: { field: "Int", name: "Intelligence" },
+  } as const;
+
+  if (args.requiredAttributes) {
+    const required = args.requiredAttributes;
+    while (commonCounter.used < budget) {
+      const stats = await lua.getStats(["Str", "Dex", "Int"]);
+      const missing = (["str", "dex", "int"] as const).filter(
+        (key) => (required[key] ?? 0) > num(stats[ATTRS[key].field]),
+      );
+      if (missing.length === 0) break;
+      const grants = (node: Tree05Node): number =>
+        missing.reduce((sum, key) => {
+          const pattern = new RegExp(`to ${ATTRS[key].name}`);
+          return sum + (node.stats ?? []).filter((stat) => pattern.test(stat)).length;
+        }, 0);
+      const path = pathTo(allocated, tree, adjacency, (node) => !node.ascendancyName && grants(node) > 0);
+      if (!path || path.length === 0) {
+        args.log?.(`tree: no attribute node reachable for ${missing.join(", ")}`);
+        break;
+      }
+      for (const nodeId of path) {
+        if (commonCounter.used >= budget) break;
+        await commit(nodeId);
+        const node = tree.nodes[String(nodeId)];
+        commonCounter.used += node?.isFreeAllocate ? 0 : 1;
+        steps.push({ node: nodeId, gain: 0 });
+        args.log?.(`tree: +${nodeId} (${node?.name ?? "unnamed"}) for ${missing.join(", ")}`);
+      }
+    }
+  }
+
   const growOnce = async (
     predicate: (node: Tree05Node) => boolean,
     limit: number,
@@ -141,7 +243,7 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
     for (;;) {
       if (counter.used >= limit) return "budget";
       if (steps.length >= maxSteps) return "max-steps";
-      const candidates = frontier(allocated, tree, predicate);
+      const candidates = frontier(allocated, tree, adjacency, predicate);
       if (candidates.length === 0) return "no-candidate";
       const ranked = candidates
         .map((node) => ({ node, weight: relevance(node, skillTags) }))
@@ -158,17 +260,14 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
       }
       if (!best || best.gain < minGain) return "min-gain";
 
-      const committed = await lua.updateTreeDelta({ addNodes: [best.node.id] });
-      allocated.clear();
-      for (const id of committed.tree.nodes ?? []) allocated.add(String(id));
-      if (allocated.size === 0) allocated.add(String(best.node.id));
+      await commit(best.node.id);
       counter.used += best.node.isFreeAllocate ? 0 : 1;
       steps.push({ node: best.node.id, gain: best.gain });
       args.log?.(`tree: +${best.node.id} (${best.node.name ?? "unnamed"}) gain ${best.gain.toFixed(4)}`);
     }
   };
 
-  stoppedBecause = await growOnce((node) => !node.ascendancyName, budget, { used });
+  stoppedBecause = await growOnce((node) => !node.ascendancyName, budget, commonCounter);
 
   if (args.ascendancy) {
     const ascendStart = Object.values(tree.nodes).find(
@@ -179,8 +278,7 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
       allocated.clear();
       for (const id of committed.tree.nodes ?? []) allocated.add(String(id));
       if (allocated.size === 0) allocated.add(String(ascendStart.id));
-    }
-    await growOnce(
+    }    await growOnce(
       (node) => node.ascendancyName === args.ascendancy,
       live.ascendancyPointsMax ?? 8,
       { used: live.ascendancyPointsUsed ?? 0 },

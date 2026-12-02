@@ -10,7 +10,7 @@ import path from "node:path";
 import { GEMS05 } from "../../data/gems05.generated.js";
 import type { Tree05Snapshot } from "../../data/tree05.generated.js";
 import type { Poe2Data } from "./data.js";
-import { GEAR_SLOTS, optimizeGear, STAT_FIELDS, type GearLua, type SlotOutcome } from "./gearOptimizer.js";
+import { GEAR_SLOTS, optimizeGear, STAT_FIELDS, unmetRequirements, type GearLua, type SlotOutcome } from "./gearOptimizer.js";
 import type { CraftEffort, NoTradePolicy } from "./policy.js";
 import { growTree, type GrowResult, type TreeLua } from "./treeGrower.js";
 import type { UniqueCandidate, UniquePolicy } from "./uniquePolicy.js";
@@ -51,6 +51,7 @@ export interface RunArgs {
   tree?: Tree05Snapshot;
   uniqueCandidates?: Record<string, UniqueCandidate[]>;
   supportsFor?: (skill: string) => string[];
+  growBudget?: number;
   log?: (line: string) => void;
 }
 
@@ -96,12 +97,26 @@ export function pickBaseForSlot(
   slot: string,
   ilvl: number,
   policy: NoTradePolicy,
+  stats: Record<string, number | string> = {},
 ): string | undefined {
   const type = SLOT_TYPE[slot];
   if (!type) return undefined;
+  const num = (value: unknown): number => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : Number.POSITIVE_INFINITY;
+  };
+  const maxStr = num(stats.Str);
+  const maxDex = num(stats.Dex);
+  const maxInt = num(stats.Int);
   const candidates = Object.entries(data.bases)
     .filter(([, base]) => base.type === type && !base.hidden)
     .filter(([, base]) => (base.req?.level ?? 1) <= ilvl)
+    .filter(
+      ([, base]) =>
+        (base.req?.str ?? 0) <= maxStr &&
+        (base.req?.dex ?? 0) <= maxDex &&
+        (base.req?.int ?? 0) <= maxInt,
+    )
     .sort(([, a], [, b]) => {
       const level = (b.req?.level ?? 1) - (a.req?.level ?? 1);
       if (level !== 0) return level;
@@ -113,10 +128,24 @@ export function pickBaseForSlot(
   return candidates[0]?.[0];
 }
 
-function shieldBase(data: Poe2Data, ilvl: number): string | undefined {
+function shieldBase(
+  data: Poe2Data,
+  ilvl: number,
+  stats: Record<string, number | string> = {},
+): string | undefined {
+  const max = (value: unknown) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : Number.POSITIVE_INFINITY;
+  };
   return Object.entries(data.bases)
     .filter(([, base]) => base.type === "Shield" && !base.hidden)
     .filter(([, base]) => (base.req?.level ?? 1) <= ilvl)
+    .filter(
+      ([, base]) =>
+        (base.req?.str ?? 0) <= max(stats.Str) &&
+        (base.req?.dex ?? 0) <= max(stats.Dex) &&
+        (base.req?.int ?? 0) <= max(stats.Int),
+    )
     .sort(([, a], [, b]) => (b.req?.level ?? 1) - (a.req?.level ?? 1))[0]?.[0];
 }
 
@@ -127,12 +156,20 @@ function skillTagsFor(skill: string): string[] {
   return gem?.tags ?? [];
 }
 
+function gemRequirements(skill: string): { str: number; dex: number; int: number } {
+  const gem = Object.values(GEMS05).find(
+    (entry) => (entry as { name?: string }).name?.toLowerCase() === skill.toLowerCase(),
+  ) as { reqStr?: number; reqDex?: number; reqInt?: number } | undefined;
+  return { str: gem?.reqStr ?? 0, dex: gem?.reqDex ?? 0, int: gem?.reqInt ?? 0 };
+}
+
 export async function runNoTrade(args: RunArgs): Promise<RunResult> {
   const { lua, data, policy, level, effort, seed } = args;
   const ilvl = level;
   let slotBases: Record<string, string> = {};
   let grow: GrowResult | undefined;
   let startStats: StatPair = { dps: 0, ehp: 0 };
+  let baseline: Record<string, number | string> = {};
   const notes: string[] = [
     "Flasks, charms, jewels, Weapon 1/2 Swap and Ring 3 are outside v1",
   ];
@@ -142,7 +179,8 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     if (!args.readBuildXml) throw new Error("regear requires a build reader");
     const xml = await args.readBuildXml(args.buildName);
     await lua.loadBuildXml(xml, args.buildName);
-    startStats = pair(await lua.getStats(STAT_FIELDS));
+    baseline = await lua.getStats(STAT_FIELDS);
+    startStats = pair(baseline);
     const equipped = await lua.getItems();
     for (const slot of GEAR_SLOTS) {
       const baseName = equipped.find((item) => item.slot === slot)?.baseName;
@@ -159,33 +197,59 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     for (const support of (args.supportsFor?.(args.primarySkill) ?? []).slice(0, 4)) {
       await lua.addGem({ groupIndex: group.index, gemName: support, level: 20 });
     }
-    startStats = pair(await lua.getStats(STAT_FIELDS));
+    const gemReq = gemRequirements(args.primarySkill);
+    const weaponReq = data.bases[args.weaponBase]?.req ?? {};
+    baseline = await lua.getStats(STAT_FIELDS);
+    startStats = pair(baseline);
     grow = await growTree({
       lua,
       tree: args.tree,
       className: args.className,
       ascendancy: args.ascendancy,
       skillTags: skillTagsFor(args.primarySkill),
+      budget: args.growBudget,
+      requiredAttributes: {
+        str: Math.max(gemReq.str, weaponReq.str ?? 0),
+        dex: Math.max(gemReq.dex, weaponReq.dex ?? 0),
+        int: Math.max(gemReq.int, weaponReq.int ?? 0),
+      },
       log: args.log,
     });
     notes.push(
       `tree growth stopped: ${grow.stoppedBecause}; ascendancy: ${args.ascendancy ?? "none (not allocated)"}`,
     );
+    baseline = await lua.getStats(STAT_FIELDS);
 
     slotBases["Weapon 1"] = args.weaponBase;
     const weapon = data.bases[args.weaponBase];
-    if (weapon && !weapon.tags.includes("two_hand_weapon")) {
-      const shield = shieldBase(data, ilvl);
-      if (shield) slotBases["Weapon 2"] = shield;
-    } else if (!weapon) {
+    if (!weapon) {
       notes.push(`weapon_base ${args.weaponBase} is not in the base dump; Weapon 1 left empty`);
+    } else {
+      const req = weapon.req ?? {};
+      const reqText =
+        req.level || req.str || req.dex || req.int
+          ? `Requires: ${[
+              req.level ? `Level ${req.level}` : "",
+              req.str ? `${req.str} Str` : "",
+              req.dex ? `${req.dex} Dex` : "",
+              req.int ? `${req.int} Int` : "",
+            ]
+              .filter(Boolean)
+              .join(", ")}`
+          : "";
+      const unmet = unmetRequirements(reqText, baseline);
+      if (unmet) throw new Error(`weapon_base ${args.weaponBase} is not wearable: ${unmet}`);
+    }
+    if (weapon && !weapon.tags.includes("two_hand_weapon")) {
+      const shield = shieldBase(data, ilvl, baseline);
+      if (shield) slotBases["Weapon 2"] = shield;
     }
   }
 
   for (const slot of GEAR_SLOTS) {
     if (slotBases[slot]) continue;
     if (slot.startsWith("Weapon")) continue;
-    const base = pickBaseForSlot(data, slot, ilvl, policy);
+    const base = pickBaseForSlot(data, slot, ilvl, policy, baseline);
     if (base) slotBases[slot] = base;
   }
 
