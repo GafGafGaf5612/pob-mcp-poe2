@@ -36,6 +36,7 @@ export interface GrowArgs {
   maxSteps?: number;
   minGain?: number;
   budget?: number;
+  log?: (line: string) => void;
 }
 
 export interface GrowStep {
@@ -163,6 +164,7 @@ export async function growTree(args: GrowArgs): Promise<GrowResult> {
       if (allocated.size === 0) allocated.add(String(best.node.id));
       counter.used += best.node.isFreeAllocate ? 0 : 1;
       steps.push({ node: best.node.id, gain: best.gain });
+      args.log?.(`tree: +${best.node.id} (${best.node.name ?? "unnamed"}) gain ${best.gain.toFixed(4)}`);
     }
   };
 
