@@ -1,0 +1,11 @@
+{
+  "excludedBaseTags": [],
+  "leagueEssenceTypes": ["Abyss", "Breach", "Delirium", "Horror", "Hysteria", "Insanity"],
+  "hiddenBasesExcluded": true,
+  "runesAvailable": true,
+  "sources": {
+    "hiddenBasesExcluded": "bases_poe2.json hidden=true (251 bases); PoB2 Data/Bases/*.lua",
+    "leagueEssenceTypes": "mods_poe2.json Essence[].type; league essences have tierLevel 1 and no level gate",
+    "runesAvailable": "mods_poe2.json ModRunes; no drop-source field exists, so availability is 'не проверено'"
+  }
+}
