@@ -68,6 +68,7 @@ export interface RunResult {
   grow?: GrowResult;
   stats: { original: StatPair; after: StatPair };
   finalStats: Record<string, number | string>;
+  points?: { used: number; budget: number };
   notes: string[];
 }
 
@@ -298,6 +299,11 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
   await lua.saveBuild(savedPath, true);
   const finalStats = await lua.getStats(STAT_FIELDS);
   const afterStats = pair(finalStats);
+  const treeState = await lua.getTree();
+  const points = {
+    used: treeState.commonPointsUsed ?? 0,
+    budget: treeState.pointsBudget ?? 0,
+  };
   if (startStats.dps === 0 && afterStats.dps === 0) {
     notes.push(
       "DPS is not measurable in this build (main skill disabled or unselected); gear was chosen on EHP and resist caps only",
@@ -311,6 +317,7 @@ export async function runNoTrade(args: RunArgs): Promise<RunResult> {
     grow,
     stats: { original: startStats, after: afterStats },
     finalStats,
+    points,
     notes,
   };
 }

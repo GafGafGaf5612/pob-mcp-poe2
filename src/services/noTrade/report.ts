@@ -141,6 +141,9 @@ export function renderReport(result: RunResult, opts: ReportOptions): string {
       `Tree: ${result.grow.nodes.length} nodes, stopped because ${result.grow.stoppedBecause}`,
     );
   }
+  if (result.points) {
+    lines.push(`Points: ${result.points.used}/${result.points.budget} common`);
+  }
 
   lines.push("", "Assumptions:", ...assumptions(opts).map((line) => `- ${line}`));
 
@@ -163,6 +166,7 @@ export function buildArtifact(result: RunResult, opts: ReportOptions): Record<st
     detail: opts.detail,
     stats: result.stats,
     finalStats: result.finalStats,
+    points: result.points ?? null,
     assumptions: assumptions(opts),
     slots: result.slots.map((slot) => ({
       slot: slot.slot,
