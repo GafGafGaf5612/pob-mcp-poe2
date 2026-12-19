@@ -76,9 +76,26 @@ local function dumpBases()
   local itemBases = {}
   for _, file in ipairs(files) do
     local chunk = assert(loadfile(file))
-    chunk(itemBases)
+    -- 0.24.0 base files wrap their body in `return function(itemBases) ... end`;
+    -- older releases assigned through `local itemBases = ...` directly.
+    local result = chunk(itemBases)
+    if type(result) == "function" then result(itemBases) end
   end
   local count = 0
+  -- 0.25.0 keys Data/Bases entries by metadata id and carries the display name
+  -- in `base.name`; older releases keyed by name. Normalize to name keys so the
+  -- server's base lookups (craft, no-trade gear) stay stable.
+  local byName = {}
+  local keys = {}
+  for key in pairs(itemBases) do keys[#keys + 1] = key end
+  table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+  for _, key in ipairs(keys) do
+    local base = itemBases[key]
+    count = count + 1
+    byName[base.name or key] = base
+  end
+  itemBases = byName
+  count = 0
   for _, base in pairs(itemBases) do
     count = count + 1
     if base.tags then

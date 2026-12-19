@@ -68,7 +68,7 @@ export async function handleListCraftableMods(args: {
   if ((process.env.POB_GAME ?? "poe2") === "poe2") {
     return notSupported(
       "list_craftable_mods",
-      "PoB2 0.23.1 ships no Data/ModMaster.lua; the PoE2 ModItem/Essence/Rune tables are not wired into the bench-craft query",
+      "PoB2 0.26.0 ships no Data/ModMaster.lua; the PoE2 ModItem/Essence/Rune tables are not wired into the bench-craft query",
     );
   }
   return wrapHandler("list craftable mods", async () => {

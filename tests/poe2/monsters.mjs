@@ -74,12 +74,12 @@ console.log("PASS monsters: varieties and resistance profiles");
 
 const hideout = worldArea("PersonalHideout");
 assert.equal(hideout.name, "Your Hideout");
-assert.equal(hideout.areaLevel, 0);
+assert.equal(hideout.areaLevel, 1);
 assert.equal(hideout.isMapArea, false);
 
 const design = worldArea("Design");
 assert.equal(design.areaLevel, 1);
-assert.deepEqual(design.bossIndices, [2490]);
+assert.deepEqual(design.bossIndices, [2753]);
 
 const area = areaMonsters("Design");
 assert.equal(area.bosses.length, 1);
@@ -88,7 +88,7 @@ assert.equal(area.bosses[0].name, "The Bodach");
 
 // The returned arrays are copies: mutating one must not poison the cache.
 design.bossIndices.push(999);
-assert.deepEqual(worldArea("Design").bossIndices, [2490]);
+assert.deepEqual(worldArea("Design").bossIndices, [2753]);
 assert.equal(areaMonsters("Design").bosses.length, 1);
 
 assert.throws(() => worldArea("NoSuchArea"), /NoSuchArea/);

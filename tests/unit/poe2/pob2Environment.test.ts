@@ -9,7 +9,7 @@ test("release layout points at root, lua/ modules and the repo wrapper", () => {
   mkdirSync(join(root, "Modules"));
   mkdirSync(join(root, "lua"));
   writeFileSync(join(root, "Launch.lua"), "--");
-  writeFileSync(join(root, "manifest.xml"), '<PoBVersion><Version number="0.23.1"/></PoBVersion>');
+  writeFileSync(join(root, "manifest.xml"), '<PoBVersion><Version number="0.26.0"/></PoBVersion>');
   const layout = resolvePoE2Layout(root);
   expect(layout.kind).toBe("release");
   expect(layout.src).toBe(root);
@@ -17,7 +17,7 @@ test("release layout points at root, lua/ modules and the repo wrapper", () => {
   expect(layout.luaPath).toContain(join(root, "lua", "?", "init.lua"));
   expect(layout.luaCPath).toContain(join(root, "?.dll"));
   expect(layout.wrapper.endsWith(join("lua", "headless_pob2.lua"))).toBe(true);
-  expect(readPob2Version(root)).toBe("0.23.1");
+  expect(readPob2Version(root)).toBe("0.26.0");
 });
 
 test("version mismatch is a hard error", () => {
@@ -26,7 +26,7 @@ test("version mismatch is a hard error", () => {
   mkdirSync(join(root, "lua"));
   writeFileSync(join(root, "Launch.lua"), "--");
   writeFileSync(join(root, "manifest.xml"), '<PoBVersion><Version number="0.22.0"/></PoBVersion>');
-  expect(() => assertPob2Version(resolvePoE2Layout(root))).toThrow(/0\.23\.1/);
+  expect(() => assertPob2Version(resolvePoE2Layout(root))).toThrow(/0\.26\.0/);
 });
 
 test("the configured PoE2 layout enforces the pinned version", () => {
@@ -40,7 +40,7 @@ test("the configured PoE2 layout enforces the pinned version", () => {
   process.env.POB_GAME = "poe2";
   process.env.POB2_ROOT = root;
   try {
-    expect(() => resolveConfiguredPoBLayout()).toThrow(/0\.23\.1/);
+    expect(() => resolveConfiguredPoBLayout()).toThrow(/0\.26\.0/);
   } finally {
     if (oldGame === undefined) delete process.env.POB_GAME; else process.env.POB_GAME = oldGame;
     if (oldRoot === undefined) delete process.env.POB2_ROOT; else process.env.POB2_ROOT = oldRoot;

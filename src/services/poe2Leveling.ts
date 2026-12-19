@@ -3,7 +3,7 @@
  *
  * Rewards come from PoB2's `Data/QuestRewards.lua`: 30 permanent quest rewards
  * with their act, area, quest and recorded area level. Area levels come from the
- * installed 0.5.5h client (`WorldAreas`), matched by name. The two sources do not
+ * installed 1.0.0c client (`WorldAreas`), matched by name. The two sources do not
  * always agree, so both levels are kept and a mismatch is reported rather than
  * silently preferring one.
  *
@@ -290,8 +290,8 @@ export function formatPoe2LevelingPlan(
   lines.push(
     "",
     "## Data",
-    `- Rewards and chapters: PoB2 0.23.1 \`Data/QuestRewards.lua\` (${plan.rewards.length} entries).`,
-    `- Area levels: installed client 0.5.5h \`WorldAreas\` (${plan.rewards.length - plan.unmatchedAreas}/${plan.rewards.length} matched by name).`,
+    `- Rewards and chapters: PoB2 0.26.0 \`Data/QuestRewards.lua\` (${plan.rewards.length} entries).`,
+    `- Area levels: installed client 1.0.0c \`WorldAreas\` (${plan.rewards.length - plan.unmatchedAreas}/${plan.rewards.length} matched by name).`,
     `- Level disagreements: ${plan.mismatchedLevels}; unmatched areas: ${plan.unmatchedAreas}.`,
     "",
   );

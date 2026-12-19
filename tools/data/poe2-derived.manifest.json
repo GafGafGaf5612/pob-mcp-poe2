@@ -1,28 +1,35 @@
 {
   "game": "poe2",
-  "pobVersion": "0.23.1",
-  "generatedAt": "2026-11-24T16:53:35.397Z",
+  "pobVersion": "0.26.0",
+  "generatedAt": "2026-12-19T10:18:12.525Z",
   "sources": {
-    "src/data/tree05.generated.ts": "26fd13883659faca05ae02538ce6dcc500d535fc25df3fd198a5deee4083ac2a",
-    "src/data/gems05.generated.ts": "ae8e0c5f1e6fc957b43f361bd37540d66cabb201e2f725d90c183719c56f48a0",
-    "build/data/tree05.generated.js": "25f40ba23935a395ebcec79e23c16dd484d332cf0a5c2400be5235c65d2bc10f",
-    "build/data/gems05.generated.js": "de3a3d0f55871d518bdef397f9d8913b7bd269f8bbdccbc06050130e1058cef2",
-    "TreeData/0_5/tree.lua": "20a3a60289ad8275860bfef2b9943f0144f7beaea3d38af603e7a473bda2e055",
-    "Data/Gems.lua": "1ccea00a77c66dded39ee6c5d477d705c0e2602348d752982d075ac56136ffe1",
-    "Data/Misc.lua": "84de8bf7081d1580146a4ed7f72b3aed32875e078ffd6da16f200c74a4e0ebe7"
+    "src/data/tree05.generated.ts": "48d769f037e4fec18496d1c1a1252b0897d4e04cf9b4dec77cdd345b1a9c089e",
+    "src/data/tree10.generated.ts": "ac105fc5ac7b5192426d1671a20bf761047a017bef636a20d5dea5a3ee749bd8",
+    "src/data/gems05.generated.ts": "8b70830ace6c7b3ec916f8606c803459dbbc58d31476e78bc446883be7281608",
+    "build/data/tree05.generated.js": "1236f06c0fbfde23324c815b2fbf7cac67339411cd92aca89824fe85458f5fc7",
+    "build/data/tree10.generated.js": "724adf5d0b385dcf6ae4c6cea6c86668df33986f4b1d3fdaaf8bad235e74cab3",
+    "build/data/gems05.generated.js": "7fd2c8b3a9edd52f52638864437f063f6ff156c2591082461bf2567f1341e749",
+    "TreeData/0_5/tree.lua": "59d7176895454322b0e3f8f7616425a09f787f1eb7da8e885c6cb0063165d89a",
+    "TreeData/1_0/tree.lua": "95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135",
+    "Data/Gems.lua": "d9c7d090de75bb19af9b77a2aaf2ad89e5de6c36653a6e8fac894710013b702b",
+    "Data/Misc.lua": "def98979b468675900a4a1c1fd0f9fb2198cae590a7430c47d4996ff15e608d4"
   },
   "outputs": {
     "tree05.json": {
-      "bytes": 2139932,
-      "sha256": "e1d54a7e1c3c9a044d644eb52b4ad98a29b9f353953619aa4126948b921d412c"
+      "bytes": 2521389,
+      "sha256": "bcdeb2dc90bdbf4f9d770bc6b3ac77842910938366195d504b402c92db805529"
+    },
+    "tree10.json": {
+      "bytes": 2606481,
+      "sha256": "b931d08b77514cb2024789be8fd18d05d39aee46bb510706bbe54c0b5da1b072"
     },
     "gems_poe2.json": {
-      "bytes": 342242,
-      "sha256": "c7c1379fb400e387c1cde20e92a7ed333e806288be8495ae8c4d84b8417477de"
+      "bytes": 448014,
+      "sha256": "cf5fb40f1d6047b4a729c00859b72e6f43dbf37d86aa1b229b7a021457fe7cd4"
     },
     "monster_dmg_poe2.json": {
       "bytes": 2143,
-      "sha256": "e7ac6b214a8ed99942bb2bc9e896c2400453d3dfc5e4388496a5517e8f5b491c"
+      "sha256": "7a09352c9cc4f2adf5c60f8ea24f5c7a1b67a9ab6890499136ef67c0d84f7bd6"
     }
   }
 }

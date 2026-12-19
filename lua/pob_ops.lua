@@ -591,6 +591,66 @@ function M.get_build_info()
   return info
 end
 
+function M.switch_attribute_node(params)
+  if not build or not build.spec then return nil, 'build/spec not initialized' end
+  params = type(params) == 'table' and params or {}
+  local spec = build.spec
+  local nodeId = tonumber(params.nodeId or params.node_id)
+  local index = tonumber(params.attributeIndex or params.attribute_index or params.index)
+  local labels = { 'Strength', 'Dexterity', 'Intelligence' }
+
+  if not nodeId then
+    local list = {}
+    for id, node in pairs(spec.nodes or {}) do
+      if node.isAttribute then
+        local allocated = spec.allocNodes and spec.allocNodes[id] and true or false
+        local current = nil
+        if allocated then
+          local override = spec.hashOverrides and spec.hashOverrides[id]
+          local chosenName = override and override.name or nil
+          if chosenName then
+            for i, option in ipairs(node.options or {}) do
+              if option and option.name == chosenName then
+                current = i
+                break
+              end
+            end
+          end
+        end
+        list[#list + 1] = { nodeId = id, name = node.name or node.dn, allocated = allocated, attributeIndex = current, attribute = current and labels[current] or nil }
+      end
+    end
+    table.sort(list, function(a, b)
+      if a.allocated ~= b.allocated then return a.allocated end
+      return a.nodeId < b.nodeId
+    end)
+    return { action = 'list', nodes = list }
+  end
+
+  if not index or index < 1 or index > 3 then
+    return nil, 'attribute_index must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)'
+  end
+  local node = spec.nodes and spec.nodes[nodeId]
+  if not node then return nil, 'node ' .. tostring(nodeId) .. ' not found on the tree' end
+  if not node.isAttribute then return nil, 'node ' .. tostring(nodeId) .. ' is not an attribute node' end
+  if not (spec.allocNodes and spec.allocNodes[nodeId]) then
+    return nil, 'node ' .. tostring(nodeId) .. ' is not allocated'
+  end
+  if not (node.options and node.options[index]) then
+    return nil, 'node ' .. tostring(nodeId) .. ' has no attribute option ' .. tostring(index)
+  end
+  spec:SwitchAttributeNode(nodeId, index)
+  build.buildFlag = true
+  M.get_main_output()
+  return {
+    action = 'set',
+    nodeId = nodeId,
+    attributeIndex = index,
+    attribute = labels[index],
+    tree = M.get_tree(),
+  }
+end
+
 function M.update_tree_delta(params)
   if not build or not build.spec then return nil, 'build/spec not initialized' end
   local current, err = M.get_tree()
@@ -2464,6 +2524,1612 @@ function M.measure_weapon_sets(params)
     activeItemSetId = activeItemSetId,
     restored = true,
   }
+end
+
+-- ---------------------------------------------------------------------------
+-- PoB2 parity: sets, loadouts, minions, power report, breakdown, compare,
+-- tree versions. Every operation mirrors the corresponding PoB2 tab method;
+-- nothing is invented when the data is absent.
+-- ---------------------------------------------------------------------------
+
+local SET_KINDS = {
+  item = {
+    tab = 'itemsTab', sets = 'itemSets', order = 'itemSetOrderList', active = 'activeItemSetId',
+    newFn = 'NewItemSet', copyFn = 'CopyItemSet', renameFn = 'RenameItemSet',
+    deleteFn = 'DeleteItemSet', selectFn = 'SetActiveItemSet',
+  },
+  skill = {
+    tab = 'skillsTab', sets = 'skillSets', order = 'skillSetOrderList', active = 'activeSkillSetId',
+    newFn = 'NewSkillSet', copyFn = 'CopySkillSet', renameFn = 'RenameSkillSet',
+    deleteFn = 'DeleteSkillSet', selectFn = 'SetActiveSkillSet',
+  },
+  config = {
+    tab = 'configTab', sets = 'configSets', order = 'configSetOrderList', active = 'activeConfigSetId',
+    newFn = 'NewConfigSet', copyFn = 'CopyConfigSet', renameFn = 'RenameConfigSet',
+    deleteFn = 'DeleteConfigSet', selectFn = 'SetActiveConfigSet',
+  },
+}
+
+local function setKindOrError(kind)
+  local def = SET_KINDS[kind]
+  if not def then
+    return nil, "invalid kind '" .. tostring(kind) .. "' (expected item, skill or config)"
+  end
+  local tab = build and build[def.tab]
+  if not tab then return nil, 'build/' .. def.tab .. ' not initialized' end
+  return def, tab
+end
+
+local function resolveSetId(def, tab, value)
+  if value == nil then return nil end
+  local numeric = tonumber(value)
+  if numeric then return numeric end
+  local title = tostring(value)
+  for _, id in ipairs(tab[def.order] or {}) do
+    local set = (tab[def.sets] or {})[id]
+    if set and (set.title or '') == title then return id end
+  end
+  return nil
+end
+
+local function listSets(kind)
+  local def, tab = setKindOrError(kind)
+  if not def then return nil, tab end
+  local sets = {}
+  for _, id in ipairs(tab[def.order] or {}) do
+    local set = (tab[def.sets] or {})[id]
+    if set then
+      sets[#sets + 1] = {
+        id = id,
+        title = set.title or (kind .. ' set ' .. id),
+        active = (id == tab[def.active]),
+      }
+    end
+  end
+  local title = kind:sub(1, 1):upper() .. kind:sub(2)
+  return { kind = kind, label = title, sets = sets, activeId = tab[def.active] }
+end
+
+local function activeSetId(kind)
+  local def, tab = setKindOrError(kind)
+  if not def then return nil end
+  return tab[def.active]
+end
+
+-- params: { kind, action, id?, name?, copyFrom?, activate? }
+function M.set_manage(params)
+  if not build then return nil, 'build not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local kind = tostring(params.kind or ''):lower()
+  local def, tab = setKindOrError(kind)
+  if not def then return nil, tab end
+  local action = tostring(params.action or 'list'):lower()
+
+  if action == 'list' then
+    return listSets(kind)
+  elseif action == 'create' then
+    local name = params.name and tostring(params.name) or nil
+    local set = tab[def.newFn](tab, nil, name)
+    if not set then return nil, 'PoB2 refused to create a ' .. kind .. ' set' end
+    if not set.title then set.title = kind .. ' set ' .. set.id end
+    if params.activate ~= false then
+      tab[def.selectFn](tab, set.id)
+    end
+  elseif action == 'copy' then
+    local sourceId = resolveSetId(def, tab, params.copyFrom or params.id or tab[def.active])
+    if not sourceId or not (tab[def.sets] or {})[sourceId] then
+      return nil, string.format('%s set id %s not found', kind, tostring(params.copyFrom or params.id))
+    end
+    local name = params.name and tostring(params.name) or nil
+    local set = tab[def.copyFn](tab, sourceId, name)
+    if not set then return nil, 'PoB2 refused to copy the ' .. kind .. ' set' end
+    if params.activate == true then tab[def.selectFn](tab, set.id) end
+  elseif action == 'rename' then
+    local id = resolveSetId(def, tab, params.id)
+    if not id or not (tab[def.sets] or {})[id] then
+      return nil, string.format('%s set id %s not found', kind, tostring(params.id))
+    end
+    if params.name == nil or tostring(params.name) == '' then
+      return nil, 'rename requires a non-empty name'
+    end
+    tab[def.renameFn](tab, id, tostring(params.name))
+  elseif action == 'delete' then
+    local id = resolveSetId(def, tab, params.id)
+    local order = tab[def.order] or {}
+    local index
+    for i, value in ipairs(order) do if value == id then index = i break end end
+    if not id or not index then
+      return nil, string.format('%s set id %s not found', kind, tostring(params.id))
+    end
+    if #order <= 1 then return nil, string.format('cannot delete the only remaining %s set', kind) end
+    local wasActive = (id == tab[def.active])
+    tab[def.deleteFn](tab, id, index)
+    if wasActive then
+      local nextIndex = math.min(index, #(tab[def.order] or {}))
+      local nextId = (tab[def.order] or {})[nextIndex]
+      if nextId then tab[def.selectFn](tab, nextId) end
+    end
+  elseif action == 'select' then
+    local id = resolveSetId(def, tab, params.id)
+    if not id or not (tab[def.sets] or {})[id] then
+      return nil, string.format('%s set id %s not found', kind, tostring(params.id))
+    end
+    tab[def.selectFn](tab, id)
+  else
+    return nil, "invalid action '" .. action .. "' (list, create, copy, rename, delete, select)"
+  end
+
+  build.modFlag = true
+  M.get_main_output()
+  return listSets(kind)
+end
+
+-- Loadouts are a PoB2 view over matching spec + item + skill + config sets.
+local function listLoadouts()
+  if not build or not build.SyncLoadouts then return nil, 'build/SyncLoadouts not available' end
+  build:SyncLoadouts()
+  local loadouts = {}
+  local activeSpec = build.treeTab and build.treeTab.activeSpec
+  local activeItem = build.itemsTab and build.itemsTab.activeItemSetId
+  local activeSkill = build.skillsTab and build.skillsTab.activeSkillSetId
+  local activeConfig = build.configTab and build.configTab.activeConfigSetId
+  for _, spec in ipairs(build.loadoutsList or {}) do
+    local specId
+    for i, candidate in ipairs(build.treeTab.specList) do
+      if candidate == spec then specId = i break end
+    end
+    local name = spec.title or 'Default'
+    local resolved = build:GetLoadoutByName(name) or {}
+    loadouts[#loadouts + 1] = {
+      name = name,
+      specId = resolved.specId or specId,
+      itemSetId = resolved.itemSetId,
+      skillSetId = resolved.skillSetId,
+      configSetId = resolved.configSetId,
+      active = (resolved.specId == activeSpec and resolved.itemSetId == activeItem
+        and resolved.skillSetId == activeSkill and resolved.configSetId == activeConfig),
+    }
+  end
+  return loadouts
+end
+
+local function loadoutResult()
+  local loadouts, err = listLoadouts()
+  if not loadouts then return nil, err end
+  return { loadouts = loadouts, count = #loadouts }
+end
+
+-- params: { action, name?, copyFrom?, nextName?, specId?, itemSetId?, skillSetId?, configSetId?, activate? }
+function M.loadout_manage(params)
+  if not build then return nil, 'build not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local action = tostring(params.action or 'list'):lower()
+  local name = params.name and tostring(params.name) or nil
+
+  if action == 'list' then
+    return loadoutResult()
+  end
+  if action == 'sync' then
+    build:SyncLoadouts()
+    return loadoutResult()
+  end
+  if action == 'reorder' then
+    local from = tonumber(params.fromIndex or params.from)
+    local to = tonumber(params.toIndex or params.to)
+    if not from or not to then return nil, 'reorder requires from and to (1-based indices)' end
+    build:ReorderLoadout(from, to)
+    build.modFlag = true
+    M.get_main_output()
+    return loadoutResult()
+  end
+
+  if action == 'create' or action == 'copy' then
+    if not name or name == '' then return nil, action .. ' requires a non-empty name' end
+    -- GetLoadoutByName returns a partial table when only one set exists, so the
+    -- duplicate check must look at spec titles rather than at that helper.
+    for _, spec in ipairs(build.treeTab and build.treeTab.specList or {}) do
+      if (spec.title or 'Default') == name then
+        return nil, 'loadout "' .. name .. '" already exists'
+      end
+    end
+    if action == 'create' then
+      local ids = { specId = params.specId, itemSetId = params.itemSetId, skillSetId = params.skillSetId, configSetId = params.configSetId }
+      if ids.specId or ids.itemSetId or ids.skillSetId or ids.configSetId then
+        build:CustomLoadout(tonumber(ids.specId) or -1, tonumber(ids.itemSetId) or -1,
+          tonumber(ids.skillSetId) or -1, tonumber(ids.configSetId) or -1, name)
+      else
+        build:NewLoadout(name)
+      end
+    else
+      local source = params.copyFrom and tostring(params.copyFrom) or nil
+      local sourceLoadout = source and build:GetLoadoutByName(source) or nil
+      if not sourceLoadout or not sourceLoadout.specId then
+        return nil, 'copyFrom loadout "' .. tostring(source) .. '" not found'
+      end
+      build:CopyLoadout(source, name)
+    end
+  elseif action == 'rename' then
+    local oldName = params.copyFrom and tostring(params.copyFrom) or name
+    local newName = params.name and tostring(params.name) or (params.nextName and tostring(params.nextName))
+    if not oldName or not newName then return nil, 'rename requires copyFrom (old name) and name (new name)' end
+    local oldLoadout = build:GetLoadoutByName(oldName)
+    if not oldLoadout or not oldLoadout.specId then return nil, 'loadout "' .. oldName .. '" not found' end
+    build:RenameLoadout(oldName, newName)
+  elseif action == 'delete' then
+    local doomed = name and build:GetLoadoutByName(name) or nil
+    if not doomed or not doomed.specId then
+      return nil, 'loadout "' .. tostring(name) .. '" not found'
+    end
+    if #(build.treeTab.specList or {}) <= 1 then return nil, 'cannot delete the only remaining loadout' end
+    local nextName = params.nextName and tostring(params.nextName) or nil
+    if not nextName then
+      for _, spec in ipairs(build.treeTab.specList or {}) do
+        local title = spec.title or 'Default'
+        if title ~= name then nextName = title break end
+      end
+    end
+    build:DeleteLoadout(name, nextName)
+    -- 0.25.0's GetLoadoutByName can fail to resolve the fallback title after a
+    -- delete, leaving the active set ids pointing at removed sets. CalcSetup
+    -- then indexes a nil set; fall back to the first remaining set explicitly.
+    if build.skillsTab and not build.skillsTab.skillSets[build.skillsTab.activeSkillSetId] then
+      build.skillsTab:SetActiveSkillSet(build.skillsTab.skillSetOrderList[1])
+    end
+    if build.itemsTab and not build.itemsTab.itemSets[build.itemsTab.activeItemSetId] then
+      build.itemsTab:SetActiveItemSet(build.itemsTab.itemSetOrderList[1])
+    end
+    if build.configTab and not build.configTab.configSets[build.configTab.activeConfigSetId] then
+      build.configTab:SetActiveConfigSet(build.configTab.configSetOrderList[1])
+    end
+    if build.treeTab and not build.treeTab.specList[build.treeTab.activeSpec] then
+      build.treeTab:SetActiveSpec(1)
+    end
+  elseif action == 'select' then
+    if not name then return nil, 'select requires a name' end
+    local loadout = build:GetLoadoutByName(name)
+    if not loadout or not loadout.specId then return nil, 'loadout "' .. name .. '" not found' end
+    build:SetActiveLoadout(loadout)
+  else
+    return nil, "invalid action '" .. action .. "' (list, sync, reorder, create, copy, rename, delete, select)"
+  end
+
+  build.modFlag = true
+  M.get_main_output()
+  return loadoutResult()
+end
+
+-- Active main skill's minion dropdown data, matching Build.lua 2008-2066.
+local function minionContext()
+  if not build or not build.skillsTab then return nil, 'build/skillsTab not initialized' end
+  local groupIndex = tonumber(build.mainSocketGroup) or 1
+  local group = (build.skillsTab.socketGroupList or {})[groupIndex]
+  if not group then return nil, 'main socket group ' .. groupIndex .. ' not found' end
+  local skillIndex = tonumber(group.mainActiveSkill) or 1
+  local display = group.displaySkillList and group.displaySkillList[skillIndex]
+  if not display then return nil, 'main active skill has no calculation entry' end
+  local effect = display.activeEffect
+  local src = effect and effect.srcInstance
+  local granted = effect and effect.grantedEffect
+  local activeSkill = display.activeSkill
+  local minionList = (activeSkill and activeSkill.minionList) or (granted and granted.minionList) or {}
+  return {
+    group = group,
+    groupIndex = groupIndex,
+    skillIndex = skillIndex,
+    display = display,
+    effect = effect,
+    src = src,
+    granted = granted,
+    activeSkill = activeSkill,
+    minionList = minionList,
+  }
+end
+
+local function minionOptions()
+  local ctx, err = minionContext()
+  if not ctx then return nil, err end
+  local src = ctx.src or {}
+  local minions = {}
+  for _, id in ipairs(ctx.minionList) do
+    local data = data.minions and data.minions[id]
+    minions[#minions + 1] = {
+      id = id,
+      name = data and data.name or tostring(id),
+      category = data and data.monsterCategory or nil,
+      hasItemSet = ctx.granted and ctx.granted.minionHasItemSet or false,
+    }
+  end
+  local skills = {}
+  local minion = ctx.activeSkill and ctx.activeSkill.minion
+  if minion and minion.activeSkillList then
+    for i, skill in ipairs(minion.activeSkillList) do
+      skills[#skills + 1] = {
+        index = i,
+        name = skill.activeEffect and skill.activeEffect.grantedEffect and skill.activeEffect.grantedEffect.name or ('Skill ' .. i),
+      }
+    end
+  end
+  local statSets = {}
+  local selectedSkill = tonumber(src.skillMinionSkill) or 1
+  if minion and minion.activeSkillList and minion.activeSkillList[selectedSkill] then
+    local granted = minion.activeSkillList[selectedSkill].activeEffect
+      and minion.activeSkillList[selectedSkill].activeEffect.grantedEffect
+    for i, statSet in ipairs(granted and granted.statSets or {}) do
+      statSets[#statSets + 1] = { index = i, label = statSet.label or ('Stat set ' .. i) }
+    end
+  end
+  local itemSets = {}
+  for _, id in ipairs(build.itemsTab and build.itemsTab.itemSetOrderList or {}) do
+    local set = build.itemsTab.itemSets[id]
+    if set then itemSets[#itemSets + 1] = { id = id, title = set.title or ('Item set ' .. id) } end
+  end
+  local output = build.calcsTab and build.calcsTab.mainOutput
+  return {
+    activeSkill = ctx.granted and ctx.granted.name,
+    groupLabel = ctx.group.label,
+    groupIndex = ctx.groupIndex,
+    minionHasItemSet = ctx.granted and ctx.granted.minionHasItemSet or false,
+    minionList = minions,
+    minionSkills = skills,
+    statSets = statSets,
+    itemSets = itemSets,
+    current = {
+      minionId = src.skillMinion,
+      skillIndex = src.skillMinionSkill,
+      statSetIndex = src.skillMinionSkillStatSetIndexLookup
+        and src.skillMinionSkillStatSetIndexLookup[ctx.granted and ctx.granted.id or '']
+        and src.skillMinionSkillStatSetIndexLookup[ctx.granted and ctx.granted.id or ''][selectedSkill] or nil,
+      itemSetId = src.skillMinionItemSet,
+    },
+    minionCombinedDPS = output and output.Minion and output.Minion.CombinedDPS or nil,
+  }
+end
+
+function M.minion_options()
+  if not build then return nil, 'build not initialized' end
+  local group = build.skillsTab and (build.skillsTab.socketGroupList or {})[tonumber(build.mainSocketGroup) or 1]
+  if not group then
+    local itemSets = {}
+    for _, id in ipairs(build.itemsTab and build.itemsTab.itemSetOrderList or {}) do
+      local set = build.itemsTab.itemSets[id]
+      if set then itemSets[#itemSets + 1] = { id = id, title = set.title or ('Item set ' .. id) } end
+    end
+    return {
+      activeSkill = nil,
+      minionHasItemSet = false,
+      minionList = {},
+      minionSkills = {},
+      statSets = {},
+      itemSets = itemSets,
+      current = {},
+    }
+  end
+  return minionOptions()
+end
+
+-- params: { action, minionId?, skillIndex?, statSetIndex?, itemSetId?, itemText?, slot? }
+function M.minion_manage(params)
+  if not build then return nil, 'build not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local action = tostring(params.action or 'options'):lower()
+  if action == 'options' then return minionOptions() end
+
+  local ctx, err = minionContext()
+  if not ctx then return nil, err end
+  local src = ctx.src
+  if not src then return nil, 'main skill has no srcInstance' end
+
+  if action == 'select' then
+    local id = params.minionId and tostring(params.minionId) or nil
+    if not id then return nil, 'select requires minionId' end
+    local found = false
+    for _, candidate in ipairs(ctx.minionList) do if candidate == id then found = true break end end
+    if not found then return nil, 'minion "' .. id .. '" is not offered by the main skill' end
+    src.skillMinion = id
+    src.skillMinionCalcs = id
+  elseif action == 'set_skill' then
+    local index = tonumber(params.skillIndex)
+    local list = ctx.activeSkill and ctx.activeSkill.minion and ctx.activeSkill.minion.activeSkillList
+    if not index or not list or not list[index] then
+      return nil, 'skillIndex must be 1..' .. tostring(list and #list or 0)
+    end
+    src.skillMinionSkill = index
+    src.skillMinionSkillCalcs = index
+  elseif action == 'set_stat_set' then
+    local index = tonumber(params.statSetIndex)
+    local list = ctx.activeSkill and ctx.activeSkill.minion and ctx.activeSkill.minion.activeSkillList
+    local selected = list and list[tonumber(src.skillMinionSkill) or 1]
+    local granted = selected and selected.activeEffect and selected.activeEffect.grantedEffect
+    if not index or not granted or not granted.statSets or not granted.statSets[index] then
+      return nil, 'statSetIndex must be 1..' .. tostring(granted and granted.statSets and #granted.statSets or 0)
+    end
+    local effectId = granted.id
+    src.skillMinionSkillStatSetIndexLookup = src.skillMinionSkillStatSetIndexLookup or {}
+    src.skillMinionSkillStatSetIndexLookup[effectId] = src.skillMinionSkillStatSetIndexLookup[effectId] or {}
+    src.skillMinionSkillStatSetIndexLookup[effectId][tonumber(src.skillMinionSkill) or 1] = index
+    src.skillMinionSkillStatSetIndexLookupCalcs = src.skillMinionSkillStatSetIndexLookupCalcs or {}
+    src.skillMinionSkillStatSetIndexLookupCalcs[effectId] = src.skillMinionSkillStatSetIndexLookupCalcs[effectId] or {}
+    src.skillMinionSkillStatSetIndexLookupCalcs[effectId][tonumber(src.skillMinionSkillCalcs or src.skillMinionSkill) or 1] = index
+  elseif action == 'set_item_set' then
+    local id = tonumber(params.itemSetId)
+    if not id or not build.itemsTab or not build.itemsTab.itemSets[id] then
+      return nil, 'item set id ' .. tostring(params.itemSetId) .. ' not found'
+    end
+    src.skillMinionItemSet = id
+    src.skillMinionItemSetCalcs = id
+  elseif action == 'equip_item' then
+    local text = params.itemText and tostring(params.itemText) or ''
+    local id = tonumber(params.itemSetId)
+    if text == '' then return nil, 'equip_item requires itemText' end
+    if not id or not build.itemsTab or not build.itemsTab.itemSets[id] then
+      return nil, 'item set id ' .. tostring(params.itemSetId) .. ' not found'
+    end
+    local ok, item = pcall(Compat.construct, 'Item', text)
+    if not ok or not item then return nil, 'could not parse item text: ' .. tostring(item) end
+    build.itemsTab:AddItem(item, true)
+    build.itemsTab:EquipItemInSet(item, id)
+    if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+  elseif action == 'remove_item' then
+    local id = tonumber(params.itemSetId)
+    local slot = params.slot and tostring(params.slot) or nil
+    if not id or not build.itemsTab or not build.itemsTab.itemSets[id] then
+      return nil, 'item set id ' .. tostring(params.itemSetId) .. ' not found'
+    end
+    if not slot then return nil, 'remove_item requires slot' end
+    local set = build.itemsTab.itemSets[id]
+    if not set[slot] then return nil, 'slot "' .. slot .. '" not found in item set ' .. id end
+    set[slot].selItemId = 0
+    if id == build.itemsTab.activeItemSetId and build.itemsTab.slots[slot] then
+      build.itemsTab.slots[slot]:SetSelItemId(0)
+    end
+    if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+  else
+    return nil, "invalid action '" .. action .. "' (options, select, set_skill, set_stat_set, set_item_set, equip_item, remove_item)"
+  end
+
+  build.modFlag = true
+  M.get_main_output()
+  return minionOptions()
+end
+
+local function powerStatList()
+  local list = {}
+  for _, entry in ipairs(data.powerStatList or {}) do
+    list[#list + 1] = {
+      label = entry.label,
+      stat = entry.stat,
+      combinedOffDef = entry.combinedOffDef == true,
+      ignoreForNodes = entry.ignoreForNodes == true,
+      ignoreForItems = entry.ignoreForItems == true,
+      lowerIsBetter = entry.lowerIsBetter == true,
+    }
+  end
+  return list
+end
+
+local function findPowerStat(params)
+  local wanted = params.stat and tostring(params.stat) or nil
+  local wantedLabel = params.label and tostring(params.label):lower() or nil
+  for _, entry in ipairs(data.powerStatList or {}) do
+    if wanted and entry.stat and entry.stat:lower() == wanted:lower() then return entry end
+    if wantedLabel and entry.label and entry.label:lower() == wantedLabel then return entry end
+  end
+  return nil
+end
+
+local function cleanText(value)
+  local text = tostring(value)
+  text = text:gsub("%^x%x%x%x%x%x%x", ''):gsub("%^%d", '')
+  return text
+end
+
+local function copyRows(rows, cols)
+  local out = {}
+  for _, row in ipairs(rows or {}) do
+    local item = {}
+    for _, col in ipairs(cols or {}) do
+      local value = row[col.key]
+      if type(value) == 'string' then value = cleanText(value) end
+      if type(value) == 'number' or type(value) == 'string' or type(value) == 'boolean' then
+        item[col.key] = value
+      end
+    end
+    out[#out + 1] = item
+  end
+  return out
+end
+
+-- params: { action = 'list'|'report', stat?, label?, limit? }
+function M.power_report(params)
+  if not build or not build.calcsTab or not build.spec then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local action = tostring(params.action or 'report'):lower()
+  if action == 'list' then
+    return { stats = powerStatList() }
+  end
+  if action ~= 'report' then
+    return nil, "invalid action '" .. action .. "' (list, report)"
+  end
+
+  local entry = findPowerStat(params)
+  if not entry then
+    return nil, 'unknown power stat; use action=list to see available stats'
+  end
+  if not build.calcsTab.mainOutput then
+    return nil, 'no calculated main skill; select a skill group before running the power report'
+  end
+
+  local calcsTab = build.calcsTab
+  local started = GetTime()
+  calcsTab.powerStat = entry
+  calcsTab.powerBuildFlag = true
+  calcsTab.powerBuilder = coroutine.create(calcsTab.PowerBuilder)
+  local steps = 0
+  while coroutine.status(calcsTab.powerBuilder) ~= 'dead' do
+    local ok, resumeErr = coroutine.resume(calcsTab.powerBuilder, calcsTab)
+    if not ok then return nil, 'power report failed: ' .. tostring(resumeErr) end
+    steps = steps + 1
+    if steps > 100000 then return nil, 'power report exceeded 100000 steps' end
+  end
+
+  local displayStat
+  for _, ds in ipairs(build.displayStats or {}) do
+    if entry.stat and ds.stat == entry.stat then displayStat = ds break end
+  end
+  displayStat = displayStat or { fmt = '.1f' }
+  local multiplier = (displayStat.pc or displayStat.mod) and 100 or 1
+
+  local nodes = {}
+  local mainEnv = calcsTab.mainEnv or {}
+  for nodeId, node in pairs(build.spec.nodes or {}) do
+    local isAlloc = node.alloc or (mainEnv.grantedPassives and mainEnv.grantedPassives[nodeId])
+    if (node.type == 'Normal' or node.type == 'Keystone' or node.type == 'Notable') and not node.ascendancyName then
+      local pathDist
+      if isAlloc then
+        pathDist = (not node.depends or #node.depends == 0) and 1 or #node.depends
+      else
+        pathDist = node.power and node.power.distance or ((not node.path or #node.path == 0) and 1 or #node.path)
+      end
+      local power = (node.power and node.power.singleStat or 0) * multiplier
+      local pathPower = (node.power and node.power.pathPower or 0) / pathDist * multiplier
+      nodes[#nodes + 1] = {
+        id = nodeId,
+        name = node.dn or node.name,
+        type = node.type,
+        power = power,
+        pathPower = pathPower,
+        pathDist = pathDist,
+        allocated = isAlloc and true or false,
+        offence = node.power and node.power.offence or nil,
+        defence = node.power and node.power.defence or nil,
+      }
+    end
+  end
+  table.sort(nodes, function(a, b) return math.abs(a.power) > math.abs(b.power) end)
+  local total = #nodes
+  local limit = math.max(1, math.min(tonumber(params.limit) or 50, 500))
+  local trimmed = {}
+  for i = 1, math.min(limit, #nodes) do trimmed[#trimmed + 1] = nodes[i] end
+
+  return {
+    stat = entry.stat,
+    label = entry.label,
+    combinedOffDef = entry.combinedOffDef == true,
+    total = total,
+    returned = #trimmed,
+    ms = GetTime() - started,
+    steps = steps,
+    nodes = trimmed,
+  }
+end
+
+-- params: { action = 'list'|'get', key?, actor? = 'player'|'minion' }
+function M.breakdown(params)
+  if not build or not build.calcsTab then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local actorName = tostring(params.actor or 'player'):lower()
+  local env = build.calcsTab.calcsEnv or {}
+  local actor = actorName == 'minion' and env.minion or env.player
+  if not actor or not actor.breakdown then
+    return nil, 'no ' .. actorName .. ' breakdown data (load a build and calculate first)'
+  end
+  local action = tostring(params.action or 'list'):lower()
+  if action == 'list' then
+    local keys = {}
+    for key, value in pairs(actor.breakdown) do
+      keys[#keys + 1] = {
+        key = key,
+        lines = type(value) == 'table' and #value or 0,
+        radius = type(value) == 'table' and value.radius ~= nil or false,
+        hasTable = type(value) == 'table' and (value.rowList ~= nil or value.reservations ~= nil
+          or value.damageTypes ~= nil or value.slots ~= nil) or false,
+      }
+    end
+    table.sort(keys, function(a, b) return a.key < b.key end)
+    return { actor = actorName, count = #keys, keys = keys }
+  end
+  if action ~= 'get' then
+    return nil, "invalid action '" .. action .. "' (list, get)"
+  end
+  local key = params.key and tostring(params.key) or nil
+  if not key or not actor.breakdown[key] then
+    local available = {}
+    for name in pairs(actor.breakdown) do available[#available + 1] = name end
+    table.sort(available)
+    return nil, 'breakdown key "' .. tostring(key) .. '" not found. Available: ' .. table.concat(available, ', ')
+  end
+  local entry = actor.breakdown[key]
+  local lines = {}
+  for i, line in ipairs(entry) do lines[i] = cleanText(line) end
+  local tables = {}
+  local function addTable(kind, list, cols, label, footer)
+    tables[#tables + 1] = {
+      kind = kind,
+      label = label,
+      footer = footer,
+      columns = cols,
+      rows = copyRows(list, cols),
+    }
+  end
+  if entry.rowList and entry.colList then
+    addTable('rows', entry.rowList, entry.colList, entry.label, entry.footer)
+  end
+  if entry.reservations then
+    addTable('reservations', entry.reservations, {
+      { label = 'Skill', key = 'skillName' }, { label = 'Base', key = 'base' },
+      { label = 'MCM', key = 'mult' }, { label = 'More/less', key = 'more' },
+      { label = 'Inc/red', key = 'inc' }, { label = 'Efficiency', key = 'efficiency' },
+      { label = 'Efficiency More/less', key = 'efficiencyMore' }, { label = 'Count', key = 'count' },
+      { label = 'Reservation', key = 'total' },
+    })
+  end
+  if entry.damageTypes then
+    addTable('damageTypes', entry.damageTypes, {
+      { label = 'From', key = 'source' }, { label = 'Base', key = 'base' },
+      { label = 'Inc/red', key = 'inc' }, { label = 'More/less', key = 'more' },
+      { label = 'Converted Damage', key = 'convSrc' }, { label = 'Total', key = 'total' },
+      { label = 'Conversion', key = 'convDst' },
+    })
+  end
+  if entry.slots then
+    addTable('slots', entry.slots, {
+      { label = 'Base', key = 'base' }, { label = 'Inc/red', key = 'inc' },
+      { label = 'More/less', key = 'more' }, { label = 'Total', key = 'total' },
+      { label = 'Source', key = 'source' }, { label = 'Name', key = 'sourceLabel' },
+    })
+  end
+  return {
+    actor = actorName,
+    key = key,
+    lines = lines,
+    radius = entry.radius,
+    tables = tables,
+    hasModList = entry.modList ~= nil and #(entry.modList or {}) > 0,
+  }
+end
+
+local COMPARE_STATS = {
+  'CombinedDPS', 'TotalDPS', 'TotalDotDPS', 'TotalEHP', 'Life', 'EnergyShield', 'Mana',
+  'Armour', 'Evasion', 'Ward', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
+  'Str', 'Dex', 'Int', 'Spirit', 'SpiritUnreserved',
+}
+
+local function statValue(output, key)
+  if not output then return nil end
+  local value = output[key]
+  if type(value) == 'number' then return value end
+  if output.Minion and type(output.Minion[key]) == 'number' then return output.Minion[key] end
+  return nil
+end
+
+local function compareEntries()
+  return build and build.compareTab and build.compareTab.compareEntries or {}
+end
+
+local function compareEntryAt(index)
+  local entries = compareEntries()
+  local i = tonumber(index) or (build.compareTab and build.compareTab.activeCompareIndex) or 1
+  if entries[i] then return entries[i], i end
+  return nil, i
+end
+
+local function configLabelMap()
+  local map = {}
+  local ok, varList = pcall(LoadModule, 'Modules/ConfigOptions')
+  if ok and type(varList) == 'table' then
+    for _, varData in ipairs(varList) do
+      if varData.var then map[varData.var] = varData.label or varData.var end
+    end
+  end
+  return map
+end
+
+local function countKeys(value)
+  local n = 0
+  for _ in pairs(value or {}) do n = n + 1 end
+  return n
+end
+
+local function compareSummary(index)
+  local entry, i = compareEntryAt(index)
+  if not entry then return nil, 'compare build ' .. tostring(index) .. ' not found; use action=list' end
+  local primary = build.calcsTab and build.calcsTab.mainOutput
+  local other = entry.calcsTab and entry.calcsTab.mainOutput
+  local stats = {}
+  for _, key in ipairs(COMPARE_STATS) do
+    local a, b = statValue(primary, key), statValue(other, key)
+    if a ~= nil or b ~= nil then
+      stats[#stats + 1] = { key = key, primary = a, compare = b, delta = (b or 0) - (a or 0) }
+    end
+  end
+  local primaryNodes = {}
+  for id in pairs(build.spec and build.spec.allocNodes or {}) do primaryNodes[id] = true end
+  local otherNodes = {}
+  for id in pairs(entry.spec and entry.spec.allocNodes or {}) do otherNodes[id] = true end
+  local added, removed = {}, {}
+  for id in pairs(otherNodes) do if not primaryNodes[id] then added[#added + 1] = id end end
+  for id in pairs(primaryNodes) do if not otherNodes[id] then removed[#removed + 1] = id end end
+  table.sort(added); table.sort(removed)
+
+  local items = {}
+  if build.itemsTab and entry.itemsTab then
+    for slotName, slot in pairs(build.itemsTab.slots or {}) do
+      if not slot.nodeId then
+        local a = build.itemsTab.activeItemSet and build.itemsTab.activeItemSet[slotName]
+        local b = entry.itemsTab.activeItemSet and entry.itemsTab.activeItemSet[slotName]
+        local aItem = a and build.itemsTab.items[a.selItemId]
+        local bItem = b and entry.itemsTab.items[b.selItemId]
+        local aName = aItem and aItem.name or ''
+        local bName = bItem and bItem.name or ''
+        if aName ~= bName then
+          items[#items + 1] = { slot = slotName, primary = aName, compare = bName }
+        end
+      end
+    end
+  end
+  table.sort(items, function(x, y) return x.slot < y.slot end)
+
+  return {
+    index = i,
+    label = entry.label,
+    stats = stats,
+    tree = { added = added, removed = removed, primaryNodes = countKeys(build.spec.allocNodes), compareNodes = countKeys(entry.spec.allocNodes) },
+    items = items,
+  }
+end
+
+local function runPowerReportFor(targetBuild, entry, params)
+  if not targetBuild or not targetBuild.calcsTab or not targetBuild.spec then
+    return nil, 'comparison build has no calculation state'
+  end
+  if not targetBuild.calcsTab.mainOutput then
+    return nil, 'comparison build has no calculated main skill'
+  end
+  local calcsTab = targetBuild.calcsTab
+  local started = GetTime()
+  calcsTab.powerStat = entry
+  calcsTab.powerBuildFlag = true
+  calcsTab.powerBuilder = coroutine.create(calcsTab.PowerBuilder)
+  local steps = 0
+  while coroutine.status(calcsTab.powerBuilder) ~= 'dead' do
+    local ok, resumeErr = coroutine.resume(calcsTab.powerBuilder, calcsTab)
+    if not ok then return nil, 'power report failed: ' .. tostring(resumeErr) end
+    steps = steps + 1
+    if steps > 100000 then return nil, 'power report exceeded 100000 steps' end
+  end
+  local displayStat
+  for _, ds in ipairs(targetBuild.displayStats or {}) do
+    if entry.stat and ds.stat == entry.stat then displayStat = ds break end
+  end
+  displayStat = displayStat or { fmt = '.1f' }
+  local multiplier = (displayStat.pc or displayStat.mod) and 100 or 1
+  local nodes = {}
+  local mainEnv = calcsTab.mainEnv or {}
+  for nodeId, node in pairs(targetBuild.spec.nodes or {}) do
+    local isAlloc = node.alloc or (mainEnv.grantedPassives and mainEnv.grantedPassives[nodeId])
+    if (node.type == 'Normal' or node.type == 'Keystone' or node.type == 'Notable') and not node.ascendancyName then
+      local pathDist
+      if isAlloc then
+        pathDist = (not node.depends or #node.depends == 0) and 1 or #node.depends
+      else
+        pathDist = node.power and node.power.distance or ((not node.path or #node.path == 0) and 1 or #node.path)
+      end
+      local power = (node.power and node.power.singleStat or 0) * multiplier
+      local pathPower = (node.power and node.power.pathPower or 0) / pathDist * multiplier
+      nodes[#nodes + 1] = {
+        id = nodeId, name = node.dn or node.name, type = node.type,
+        power = power, pathPower = pathPower, pathDist = pathDist,
+        allocated = isAlloc and true or false,
+        offence = node.power and node.power.offence or nil,
+        defence = node.power and node.power.defence or nil,
+      }
+    end
+  end
+  table.sort(nodes, function(a, b) return math.abs(a.power) > math.abs(b.power) end)
+  local total = #nodes
+  local limit = math.max(1, math.min(tonumber(params.limit) or 50, 500))
+  local trimmed = {}
+  for i = 1, math.min(limit, #nodes) do trimmed[i] = nodes[i] end
+  return {
+    stat = entry.stat, label = entry.label, combinedOffDef = entry.combinedOffDef == true,
+    total = total, returned = #trimmed, ms = GetTime() - started, steps = steps, nodes = trimmed,
+  }
+end
+
+local function compareConfigDiff(index)
+  local entry, i = compareEntryAt(index)
+  if not entry then return nil, 'compare build ' .. tostring(index) .. ' not found; use action=list' end
+  local labels = configLabelMap()
+  local a = build.configTab and build.configTab.input or {}
+  local b = entry.configTab and entry.configTab.input or {}
+  local keys, seen = {}, {}
+  for key in pairs(a) do if not seen[key] then seen[key] = true; keys[#keys + 1] = key end end
+  for key in pairs(b) do if not seen[key] then seen[key] = true; keys[#keys + 1] = key end end
+  table.sort(keys)
+  local diff = {}
+  for _, key in ipairs(keys) do
+    local left, right = a[key], b[key]
+    if left ~= right then
+      diff[#diff + 1] = { key = key, label = labels[key] or key, primary = left, compare = right }
+    end
+  end
+  return { index = i, label = entry.label, changes = diff, count = #diff }
+end
+
+-- params: { action, buildName?, code?, label?, index?, slot?, andUse? }
+function M.compare_manage(params)
+  if not build or not build.compareTab then return nil, 'build/compareTab not initialized' end
+  params = type(params) == 'table' and params or {}
+  local action = tostring(params.action or 'list'):lower()
+  local tab = build.compareTab
+
+  if action == 'list' then
+    local entries = {}
+    for i, entry in ipairs(compareEntries()) do
+      local output = entry.calcsTab and entry.calcsTab.mainOutput
+      entries[#entries + 1] = {
+        index = i,
+        label = entry.label,
+        combinedDPS = output and output.CombinedDPS or nil,
+        totalDPS = output and output.TotalDPS or nil,
+        totalEHP = output and output.TotalEHP or nil,
+        active = (i == tab.activeCompareIndex),
+      }
+    end
+    return { entries = entries, count = #entries, activeIndex = tab.activeCompareIndex }
+  elseif action == 'import_xml' then
+    local xml = params.xml and tostring(params.xml) or ''
+    if xml == '' then return nil, 'import_xml requires xml text (the handler reads the file)' end
+    local label = params.label and tostring(params.label) or 'Compared build'
+    if not tab:ImportBuild(xml, label) then return nil, 'PoB2 could not import the comparison build' end
+  elseif action == 'import_code' then
+    local code = params.code and tostring(params.code) or ''
+    if code == '' then return nil, 'import_code requires code' end
+    if not tab:ImportFromCode(code) then return nil, 'PoB2 could not import the comparison code' end
+  elseif action == 'select' then
+    local index = tonumber(params.index)
+    if not index or not compareEntries()[index] then
+      return nil, 'compare build ' .. tostring(params.index) .. ' not found'
+    end
+    tab.activeCompareIndex = index
+    if tab.UpdateBuildSelector then pcall(function() tab:UpdateBuildSelector() end) end
+  elseif action == 'remove' then
+    local index = tonumber(params.index)
+    if not index or not compareEntries()[index] then
+      return nil, 'compare build ' .. tostring(params.index) .. ' not found'
+    end
+    tab:RemoveBuild(index)
+  elseif action == 'clear' then
+    while #compareEntries() > 0 do tab:RemoveBuild(#compareEntries()) end
+  elseif action == 'summary' then
+    return compareSummary(params.index)
+  elseif action == 'config_diff' then
+    return compareConfigDiff(params.index)
+  elseif action == 'copy_config' then
+    local entry, i = compareEntryAt(params.index)
+    if not entry then return nil, 'compare build ' .. tostring(params.index) .. ' not found' end
+    if tab.activeCompareIndex ~= i then tab.activeCompareIndex = i end
+    if not tab.CopyCompareConfig then return nil, 'PoB2 has no CopyCompareConfig' end
+    tab:CopyCompareConfig()
+    M.get_main_output()
+  elseif action == 'power_report' then
+    local entry, i = compareEntryAt(params.index)
+    if not entry then return nil, 'compare build ' .. tostring(params.index) .. ' not found' end
+    local powerEntry = findPowerStat(params)
+    if not powerEntry then return nil, 'unknown power stat; use pob2_power_report list' end
+    local report, err = runPowerReportFor(entry, powerEntry, params)
+    if not report then return nil, err end
+    report.index = i
+    report.build = entry.label
+    return report
+  elseif action == 'items' then
+    local summary = compareSummary(params.index)
+    if not summary then return nil, 'compare build not found' end
+    return { index = summary.index, label = summary.label, items = summary.items }
+  elseif action == 'skills' then
+    local entry, i = compareEntryAt(params.index)
+    if not entry then return nil, 'compare build ' .. tostring(params.index) .. ' not found' end
+    local function groupsOf(target)
+      local out = {}
+      local skillsTab = target.skillsTab
+      local setId = skillsTab and skillsTab.activeSkillSetId or 1
+      local set = skillsTab and skillsTab.skillSets and skillsTab.skillSets[setId]
+      local list = (set and set.socketGroupList) or (skillsTab and skillsTab.socketGroupList) or {}
+      for index, group in ipairs(list) do
+        local gems = {}
+        for _, gem in ipairs(group.gemList or {}) do
+          gems[#gems + 1] = gem.nameSpec or gem.name or '?'
+        end
+        out[index] = { index = index, label = group.label, slot = group.slot, gems = gems }
+      end
+      return out
+    end
+    local primary, other = groupsOf(build), groupsOf(entry)
+    local diffs = {}
+    local maxIndex = math.max(#primary, #other)
+    for index = 1, maxIndex do
+      local a, b = primary[index], other[index]
+      local left = a and table.concat(a.gems, ', ') or ''
+      local right = b and table.concat(b.gems, ', ') or ''
+      if left ~= right or (a and a.slot) ~= (b and b.slot) then
+        diffs[#diffs + 1] = { index = index, primary = left, compare = right,
+          primarySlot = a and a.slot or nil, compareSlot = b and b.slot or nil }
+      end
+    end
+    return { index = i, label = entry.label, groups = diffs, count = #diffs }
+  elseif action == 'copy_item' then
+    local entry = compareEntryAt(params.index)
+    if not entry then return nil, 'compare build not found' end
+    local slot = params.slot and tostring(params.slot) or nil
+    if not slot then return nil, 'copy_item requires slot' end
+    tab:CopyCompareItemToPrimary(slot, entry, params.andUse == true)
+    M.get_main_output()
+  elseif action == 'copy_spec' then
+    if not compareEntryAt(params.index) then return nil, 'compare build not found' end
+    if params.index and tab.activeCompareIndex ~= tonumber(params.index) then
+      tab.activeCompareIndex = tonumber(params.index)
+    end
+    tab:CopyCompareSpecToPrimary(params.andUse == true)
+    M.get_main_output()
+  else
+    return nil, "invalid action '" .. action .. "' (import_xml, import_code, list, select, remove, summary, config_diff, copy_config, power_report, items, skills, copy_item, copy_spec, clear)"
+  end
+
+  build.modFlag = true
+  local entries = {}
+  for i, entry in ipairs(compareEntries()) do
+    entries[#entries + 1] = { index = i, label = entry.label, active = (i == tab.activeCompareIndex) }
+  end
+  return { entries = entries, count = #entries, activeIndex = tab.activeCompareIndex }
+end
+
+-- ---------------------------------------------------------------------------
+-- PoB2 parity, second wave: calcs rows, item DB, runes, party, undo/redo.
+-- ---------------------------------------------------------------------------
+
+local function outputValue(output, key)
+  if not output then return nil end
+  local value = output[key]
+  if type(value) == 'number' then return value end
+  if output.Minion and type(output.Minion[key]) == 'number' then return output.Minion[key] end
+  return nil
+end
+
+-- params: { rows?: boolean, sections?: boolean }
+function M.calcs_rows(params)
+  if not build or not build.calcsTab then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local output = build.calcsTab.mainOutput
+  if not output then
+    M.get_main_output()
+    output = build.calcsTab.mainOutput
+  end
+  if not output then return nil, 'no calculated main skill' end
+
+  local rows = {}
+  if params.rows ~= false then
+    for _, ds in ipairs(build.displayStats or {}) do
+      local value = outputValue(output, ds.stat)
+      if value ~= nil then
+        local display = value
+        if ds.pc then
+          display = value * 100
+        elseif ds.mod then
+          display = value * 100 - 100
+        end
+        rows[#rows + 1] = {
+          stat = ds.stat,
+          label = ds.label or ds.stat,
+          value = value,
+          display = display,
+          fmt = ds.fmt,
+          flag = ds.flag,
+          lowerIsBetter = ds.lowerIsBetter == true,
+        }
+      end
+    end
+  end
+
+  local sections = {}
+  if params.sections ~= false then
+    for _, section in ipairs(build.calcsTab.sectionList or {}) do
+      local subs = {}
+      for _, sub in ipairs(section.subSection or {}) do
+        subs[#subs + 1] = sub.label or sub.id
+      end
+      sections[#sections + 1] = { id = section.id, label = section.label or section.id, subsections = subs }
+    end
+  end
+  return { rows = rows, count = #rows, sections = sections }
+end
+
+local function itemDbMatch(item, query, slot)
+  if not item then return false end
+  if query ~= '' then
+    local haystack = table.concat({
+      tostring(item.name or ''), tostring(item.baseName or ''),
+      tostring(item.type or ''), tostring(item.rarity or ''),
+    }, ' '):lower()
+    local index = 1
+    while true do
+      local s = haystack:find(query, index, true)
+      if not s then return false end
+      -- plain find: every occurrence counts as a match
+      return true
+    end
+  end
+  if slot and slot ~= '' and build.itemsTab and build.itemsTab.IsItemValidForSlot then
+    local ok, valid = pcall(function() return build.itemsTab:IsItemValidForSlot(item, slot) end)
+    if ok and not valid then return false end
+  end
+  return true
+end
+
+-- params: { source?: 'unique'|'rare'|'both', query?, slot?, limit?, include_raw? }
+function M.item_db(params)
+  if not build then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local action = tostring(params.action or 'search'):lower()
+  local source = tostring(params.source or 'unique'):lower()
+  local query = tostring(params.query or ''):lower()
+  local slot = params.slot and tostring(params.slot) or nil
+  local limit = math.max(1, math.min(tonumber(params.limit) or 20, 200))
+  local includeRaw = params.include_raw == true
+  local entries = {}
+
+  local function lookup(name)
+    local wanted = tostring(name or ''):lower()
+    if wanted == '' then return nil end
+    for _, db in ipairs({ main.uniqueDB, main.rareDB }) do
+      for key, item in pairs(db and db.list or {}) do
+        if tostring(key):lower() == wanted
+          or tostring(item.name or ''):lower() == wanted
+          or tostring(item.baseName or ''):lower() == wanted then
+          return item
+        end
+      end
+    end
+  end
+
+  if action == 'add' then
+    if not build.itemsTab then return nil, 'items not initialized' end
+    local item = lookup(params.name)
+    if not item then return nil, 'item "' .. tostring(params.name) .. '" not found in the DB' end
+    local copy = Compat.construct('Item', item:BuildRaw())
+    if not copy then return nil, 'could not construct the DB item' end
+    build.itemsTab:AddItem(copy, true)
+    if slot then
+      local slotCtrl = build.itemsTab.slots[slot]
+      if not slotCtrl then return nil, 'slot "' .. slot .. '" not found' end
+      slotCtrl:SetSelItemId(copy.id)
+      local set = build.itemsTab.activeItemSet
+      if set and set[slot] then set[slot].selItemId = copy.id end
+    end
+    if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+    build.buildFlag = true
+    M.get_main_output()
+    return { action = 'add', name = copy.name, baseName = copy.baseName, slot = slot, id = copy.id, raw = copy:BuildRaw() }
+  end
+
+  local function scan(db, kind)
+    for _, item in pairs(db and db.list or {}) do
+      if itemDbMatch(item, query, slot) then
+        local req = item.requirements or {}
+        entries[#entries + 1] = {
+          source = kind,
+          name = item.name or item.baseName or '?',
+          baseName = item.baseName,
+          type = item.type,
+          rarity = item.rarity,
+          level = req.level,
+          str = req.str or req.strMod,
+          dex = req.dex or req.dexMod,
+          int = req.int or req.intMod,
+          raw = includeRaw and item.raw or nil,
+        }
+      end
+    end
+  end
+  if source == 'unique' or source == 'both' then scan(main.uniqueDB, 'unique') end
+  if source == 'rare' or source == 'both' then scan(main.rareDB, 'rare') end
+
+  table.sort(entries, function(a, b)
+    if a.name == b.name then return tostring(a.source) < tostring(b.source) end
+    return a.name < b.name
+  end)
+  local total = #entries
+  local trimmed = {}
+  for i = 1, math.min(limit, total) do trimmed[i] = entries[i] end
+  return { total = total, returned = #trimmed, items = trimmed }
+end
+
+local function equippedItem(slotName)
+  if not build or not build.itemsTab then return nil, 'items not initialized' end
+  local slotCtrl = build.itemsTab.slots[slotName]
+  if not slotCtrl then return nil, 'slot "' .. tostring(slotName) .. '" not found' end
+  local item = build.itemsTab.items[slotCtrl.selItemId]
+  if not item then return nil, 'slot "' .. tostring(slotName) .. '" is empty' end
+  return item
+end
+
+-- params: { action = 'list'|'set'|'clear', slot, index?, rune? }
+function M.runes(params)
+  if not build or not build.itemsTab then return nil, 'items not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local action = tostring(params.action or 'list'):lower()
+  local item, err = equippedItem(params.slot)
+  if not item then return nil, err end
+
+  local function runeList()
+    local valid = build.itemsTab:GetValidRunesForItem(item) or {}
+    local out = {}
+    for _, rune in ipairs(valid) do
+      if rune.name and rune.name ~= 'None' then
+        out[#out + 1] = { name = rune.name, type = rune.type, lines = rune.lines }
+      end
+    end
+    return out
+  end
+
+  if action == 'list' then
+    return {
+      slot = params.slot,
+      item = item.name,
+      socketCount = item.itemSocketCount or #(item.runes or {}),
+      runes = item.runes or {},
+      valid = runeList(),
+    }
+  elseif action == 'set' or action == 'clear' then
+    local index = tonumber(params.index) or 1
+    local count = item.itemSocketCount or #(item.runes or {})
+    if index < 1 or index > count then
+      return nil, 'rune index must be 1..' .. tostring(count)
+    end
+    local name = 'None'
+    if action == 'set' then
+      name = params.rune and tostring(params.rune) or ''
+      if name == '' then return nil, 'set requires rune' end
+      local valid = false
+      for _, rune in ipairs(runeList()) do if rune.name == name then valid = true break end end
+      if not valid then
+        return nil, 'rune "' .. name .. '" is not valid for ' .. tostring(params.slot)
+      end
+    end
+    item.runes = item.runes or {}
+    item.runes[index] = name
+    if item.UpdateRunes then item:UpdateRunes() end
+    if item.BuildAndParseRaw then item:BuildAndParseRaw() end
+    build.buildFlag = true
+    M.get_main_output()
+    return {
+      slot = params.slot,
+      item = item.name,
+      socketCount = count,
+      runes = item.runes,
+      valid = runeList(),
+    }
+  end
+  return nil, "invalid action '" .. action .. "' (list, set, clear)"
+end
+
+-- params: { kind = 'spectre'|'beast', action = 'list'|'search'|'add'|'remove'|'clear', query?, id? }
+function M.minion_library(params)
+  if not build then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local kind = tostring(params.kind or 'spectre'):lower()
+  if kind ~= 'spectre' and kind ~= 'beast' then return nil, "kind must be 'spectre' or 'beast'" end
+  local listField = kind == 'beast' and 'beastList' or 'spectreList'
+  local list = build[listField] or {}
+  local function entries()
+    local out = {}
+    for _, id in ipairs(list) do
+      local minion = data.minions and data.minions[id]
+      out[#out + 1] = { id = id, name = minion and minion.name or id, category = minion and minion.monsterCategory }
+    end
+    return out
+  end
+  local action = tostring(params.action or 'list'):lower()
+  if action == 'list' then
+    return { kind = kind, count = #list, minions = entries() }
+  elseif action == 'search' then
+    local query = tostring(params.query or ''):lower()
+    local category = params.category and tostring(params.category) or nil
+    local out = {}
+    for id, minion in pairs(data.spectres or {}) do
+      local dataMinion = data.minions and data.minions[id]
+      local name = dataMinion and dataMinion.name or id
+      if (query == '' or name:lower():find(query, 1, true))
+        and (not category or (dataMinion and dataMinion.monsterCategory) == category) then
+        out[#out + 1] = { id = id, name = name, category = dataMinion and dataMinion.monsterCategory }
+      end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return { kind = kind, total = #out, minions = out }
+  elseif action == 'add' then
+    local id = params.id and tostring(params.id) or ''
+    if id == '' then return nil, 'add requires id' end
+    local minion = data.minions and data.minions[id]
+    if not minion or not (data.spectres and data.spectres[id]) then
+      return nil, 'minion id "' .. id .. '" is not a spectre/beast entry'
+    end
+    for _, existing in ipairs(list) do
+      if existing == id then return { kind = kind, count = #list, minions = entries(), added = false } end
+    end
+    list[#list + 1] = id
+    build[listField] = list
+  elseif action == 'remove' then
+    local id = params.id and tostring(params.id) or ''
+    if id == '' then return nil, 'remove requires id' end
+    for index, existing in ipairs(list) do
+      if existing == id then table.remove(list, index) break end
+    end
+  elseif action == 'clear' then
+    build[listField] = {}
+    list = build[listField]
+  else
+    return nil, "invalid action '" .. action .. "' (list, search, add, remove, clear)"
+  end
+  build.modFlag = true
+  build.buildFlag = true
+  M.get_main_output()
+  return { kind = kind, count = #list, minions = entries() }
+end
+
+-- params: { action = 'list_bases'|'create_item'|'anoint', ... }
+function M.craft(params)
+  if not build or not build.itemsTab then return nil, 'items not initialized' end
+  params = type(params) == 'table' and params or {}
+  local action = tostring(params.action or 'list_bases'):lower()
+
+  if action == 'list_bases' then
+    local query = tostring(params.query or ''):lower()
+    local baseType = params.type and tostring(params.type):lower() or nil
+    local limit = math.max(1, math.min(tonumber(params.limit) or 30, 300))
+    local out = {}
+    local seen = {}
+    for key, base in pairs(data.itemBases or {}) do
+      local name = base.name or key
+      local typeName = tostring(base.type or ''):lower()
+      if not seen[name]
+        and (query == '' or name:lower():find(query, 1, true) or typeName:find(query, 1, true))
+        and (not baseType or typeName == baseType) then
+        seen[name] = true
+        out[#out + 1] = {
+          name = name,
+          type = base.type,
+          implicit = base.implicit,
+          level = base.req and base.req.level,
+          str = base.req and base.req.str,
+          dex = base.req and base.req.dex,
+          int = base.req and base.req.int,
+        }
+      end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    local total = #out
+    local trimmed = {}
+    for i = 1, math.min(limit, total) do trimmed[i] = out[i] end
+    return { total = total, returned = #trimmed, bases = trimmed }
+  elseif action == 'create_item' then
+    local baseName = params.base and tostring(params.base) or ''
+    local base = data.itemBases and data.itemBases[baseName]
+    if not base and data.itemBases then
+      for _, candidate in pairs(data.itemBases) do
+        if candidate.name == baseName then base = candidate break end
+      end
+    end
+    if not base then
+      return nil, 'unknown base "' .. baseName .. '"; use action=list_bases'
+    end
+    local rarity = params.rarity and tostring(params.rarity):upper() or 'RARE'
+    local name = params.name and tostring(params.name) or baseName
+    local lines = {
+      'Rarity: ' .. rarity,
+      name,
+      baseName,
+      '--------',
+    }
+    for _, mod in ipairs(params.mods or {}) do
+      local line = tostring(mod)
+      if line ~= '' then lines[#lines + 1] = line end
+    end
+    if params.quality then
+      table.insert(lines, 4, 'Quality: +' .. tostring(tonumber(params.quality) or 0) .. '%')
+    end
+    if params.corrupted == true then
+      lines[#lines + 1] = 'Corrupted'
+    end
+    local raw = table.concat(lines, '\n')
+    local ok, item = pcall(Compat.construct, 'Item', raw)
+    if not ok or not item then return nil, 'PoB2 could not parse the crafted item: ' .. tostring(item) end
+    build.itemsTab:AddItem(item, true)
+    if params.slot then
+      local slotName = tostring(params.slot)
+      local slotCtrl = build.itemsTab.slots[slotName]
+      if not slotCtrl then return nil, 'slot "' .. slotName .. '" not found' end
+      slotCtrl:SetSelItemId(item.id)
+      local set = build.itemsTab.activeItemSet
+      if set and set[slotName] then set[slotName].selItemId = item.id end
+    end
+    if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+    build.buildFlag = true
+    M.get_main_output()
+    return { item = item.name or name, base = baseName, rarity = rarity, raw = raw, id = item.id }
+  elseif action == 'anoint' then
+    local item, err = equippedItem(params.slot)
+    if not item then return nil, err end
+    local nodeName = params.node and tostring(params.node) or ''
+    if nodeName == '' then return nil, 'anoint requires node (notable name)' end
+    local node
+    for _, candidate in pairs(build.spec.nodes or {}) do
+      if candidate.dn == nodeName or candidate.name == nodeName then node = candidate break end
+    end
+    if not node then return nil, 'tree node "' .. nodeName .. '" not found' end
+    build.itemsTab.displayItem = item
+    local newItem = build.itemsTab:anointItem(node)
+    if not newItem then return nil, 'PoB2 anointItem returned nothing' end
+    local id = item.id
+    newItem.id = id
+    build.itemsTab.items[id] = newItem
+    local slotCtrl = build.itemsTab.slots[params.slot]
+    slotCtrl:SetSelItemId(id)
+    build.itemsTab:PopulateSlots()
+    build.buildFlag = true
+    M.get_main_output()
+    return { slot = params.slot, node = nodeName, item = newItem.name, raw = newItem:BuildRaw() }
+  elseif action == 'corrupt' then
+    -- PoB2 rolls a random corruption in the ItemsTab popup. The deterministic
+    -- part (apply the chosen mods, mark corrupted, keep anoints) is portable.
+    local item, err = equippedItem(params.slot)
+    if not item then return nil, err end
+    local mods = params.mods or {}
+    if type(mods) ~= 'table' or #mods == 0 then
+      return nil, 'corrupt requires mods: the exact corrupted modifier lines to apply (random corruption is UI-only in PoB2)'
+    end
+    local newItem = Compat.construct('Item', item:BuildRaw())
+    newItem.id = item.id
+    newItem.corrupted = true
+    local keep = {}
+    for _, mod in ipairs(newItem.enchantModLines or {}) do
+      if mod.line and mod.line:match('Allocates .*') then keep[#keep + 1] = mod end
+    end
+    newItem.enchantModLines = keep
+    for _, line in ipairs(mods) do
+      local text = tostring(line)
+      if text ~= '' then
+        newItem.enchantModLines[#newItem.enchantModLines + 1] = { line = text, enchant = true }
+      end
+    end
+    newItem:BuildAndParseRaw()
+    local id = item.id
+    build.itemsTab.items[id] = newItem
+    local slotCtrl = build.itemsTab.slots[params.slot]
+    slotCtrl:SetSelItemId(id)
+    if build.itemsTab.PopulateSlots then build.itemsTab:PopulateSlots() end
+    build.buildFlag = true
+    M.get_main_output()
+    return { slot = params.slot, item = newItem.name, raw = newItem:BuildRaw() }
+  end
+  return nil, "invalid action '" .. action .. "' (list_bases, create_item, anoint, corrupt)"
+end
+
+local PARTY_FIELDS = {
+  aura = { control = 'editAuras', actor = 'Aura', label = 'simpleAuras', kind = 'Aura' },
+  curse = { control = 'editCurses', actor = 'Curse', label = 'simpleCurses', kind = 'Curse' },
+  warcry = { control = 'editWarcries', actor = 'Warcry', label = 'simpleWarcries', kind = 'Warcry' },
+  link = { control = 'editLinks', actor = 'Link', label = 'simpleLinks', kind = 'Link' },
+  enemy_conditions = { control = 'enemyCond', actor = 'EnemyConditions', label = nil, kind = 'EnemyConditions' },
+  enemy_mods = { control = 'enemyMods', actor = 'EnemyMods', label = 'simpleEnemyMods', kind = 'EnemyMods' },
+  party_member_stats = { control = 'editPartyMemberStats', actor = 'modDB', label = 'output', kind = 'PartyMemberStats' },
+}
+
+local function partyText(tab, field)
+  local def = PARTY_FIELDS[field]
+  if not def then return nil end
+  local control = tab.controls and tab.controls[def.control]
+  local buf = control and control.buf
+  if buf == nil or buf == '' then
+    buf = tab.lastContent and tab.lastContent[def.kind] or ''
+  end
+  return buf or ''
+end
+
+local function parsePartyField(tab, field, text)
+  local def = PARTY_FIELDS[field]
+  if not def then return nil, 'unknown party field "' .. tostring(field) .. '"' end
+  local control = tab.controls and tab.controls[def.control]
+  if control and control.SetText then control:SetText(text or '') end
+  local target
+  if field == 'party_member_stats' then
+    target = tab.actor and tab.actor.modDB
+  elseif field == 'enemy_conditions' or field == 'enemy_mods' then
+    target = tab.enemyModList
+  else
+    target = tab.actor and tab.actor[def.actor]
+  end
+  local label = def.label and tab.controls and tab.controls[def.label] or nil
+  if target and tab.ParseBuffs then
+    pcall(function() tab:ParseBuffs(target, text or '', def.kind, label) end)
+  end
+  if tab.lastContent then
+    local key = field == 'enemy_conditions' and 'EnemyCond'
+      or field == 'enemy_mods' and 'EnemyMods'
+      or def.kind
+    tab.lastContent[key] = text or ''
+  end
+  return true
+end
+
+-- params: { action = 'get'|'set'|'clear'|'export'|'import_code', data?, code?, enable_export? }
+function M.party(params)
+  if not build or not build.partyTab then return nil, 'build/partyTab not initialized' end
+  params = type(params) == 'table' and params or {}
+  local tab = build.partyTab
+  local action = tostring(params.action or 'get'):lower()
+
+  if action == 'get' then
+    local data = {}
+    for field in pairs(PARTY_FIELDS) do data[field] = partyText(tab, field) end
+    return { enableExportBuffs = tab.enableExportBuffs == true, data = data }
+  elseif action == 'set' then
+    local data = params.data or {}
+    for field, text in pairs(data) do
+      local ok, err = parsePartyField(tab, field, text)
+      if not ok then return nil, err end
+    end
+    if params.enable_export ~= nil then tab.enableExportBuffs = params.enable_export == true end
+    tab.lastContent.EnableExportBuffs = tab.enableExportBuffs
+    build.buildFlag = true
+    M.get_main_output()
+    local out = {}
+    for field in pairs(PARTY_FIELDS) do out[field] = partyText(tab, field) end
+    return { enableExportBuffs = tab.enableExportBuffs == true, data = out }
+  elseif action == 'clear' then
+    for field in pairs(PARTY_FIELDS) do parsePartyField(tab, field, '') end
+    tab.lastContent.EnableExportBuffs = tab.enableExportBuffs
+    build.buildFlag = true
+    M.get_main_output()
+    local out = {}
+    for field in pairs(PARTY_FIELDS) do out[field] = partyText(tab, field) end
+    return { enableExportBuffs = tab.enableExportBuffs == true, data = out }
+  elseif action == 'export' then
+    if params.enable_export ~= nil then tab.enableExportBuffs = params.enable_export == true end
+    local out = {}
+    for _, kind in ipairs({ 'Aura', 'Curse', 'Warcry', 'Link', 'EnemyMods' }) do
+      out[kind] = tab:exportBuffs(kind)
+    end
+    return { enableExportBuffs = tab.enableExportBuffs == true, exports = out }
+  elseif action == 'import_code' then
+    local code = params.code and tostring(params.code) or ''
+    if code == '' then return nil, 'import_code requires code' end
+    local xml = Inflate(common.base64.decode(code:gsub('-', '+'):gsub('_', '/')))
+    if not xml or xml == '' then return nil, 'could not decode the party code' end
+    local parsed, err = common.xml.ParseXML(xml)
+    if not parsed then return nil, 'could not parse the party XML: ' .. tostring(err) end
+    local imported = 0
+    for _, node in ipairs(parsed[1] or {}) do
+      if type(node) == 'table' and node.elem == 'Party' then
+        for _, child in ipairs(node) do
+          if type(child) == 'table' and child.elem == 'ExportedBuffs' then
+            local name = child.attrib and child.attrib.name
+            local text = child[1] or ''
+            local field = name == 'PartyMemberStats' and 'party_member_stats'
+              or name == 'Aura' and 'aura'
+              or name == 'Curse' and 'curse'
+              or name == 'Warcry Skills' and 'warcry'
+              or name == 'Link Skills' and 'link'
+              or name == 'EnemyConditions' and 'enemy_conditions'
+              or name == 'EnemyMods' and 'enemy_mods'
+              or nil
+            if field then
+              parsePartyField(tab, field, text)
+              imported = imported + 1
+            end
+          end
+        end
+      end
+    end
+    build.buildFlag = true
+    M.get_main_output()
+    return { imported = imported }
+  end
+  return nil, "invalid action '" .. action .. "' (get, set, clear, export, import_code)"
+end
+
+local UNDO_TABS = { items = 'itemsTab', skills = 'skillsTab', calcs = 'calcsTab', config = 'configTab' }
+
+-- params: { tab, action = 'undo'|'redo'|'status' }
+function M.undo_redo(params)
+  if not build then return nil, 'build not initialized' end
+  params = type(params) == 'table' and params or {}
+  local tabName = tostring(params.tab or 'items'):lower()
+  local tab = build[UNDO_TABS[tabName] or '']
+  if not tab then
+    return nil, 'undo tab "' .. tabName .. '" not available (items, skills, calcs, config)'
+  end
+  local action = tostring(params.action or 'status'):lower()
+  if action == 'undo' then
+    if not tab.Undo then return nil, 'tab has no Undo' end
+    tab:Undo()
+    build.buildFlag = true
+    M.get_main_output()
+  elseif action == 'redo' then
+    if not tab.Redo then return nil, 'tab has no Redo' end
+    tab:Redo()
+    build.buildFlag = true
+    M.get_main_output()
+  elseif action ~= 'status' then
+    return nil, "invalid action '" .. action .. "' (undo, redo, status)"
+  end
+  return {
+    tab = tabName,
+    canUndo = #(tab.undo or {}) > 1,
+    canRedo = #(tab.redo or {}) > 0,
+    undoDepth = #(tab.undo or {}),
+    redoDepth = #(tab.redo or {}),
+  }
+end
+
+function M.list_tree_versions()
+  if not build then return nil, 'build not initialized' end
+  local versions = {}
+  for _, id in ipairs(treeVersionList or {}) do
+    local info = treeVersions and treeVersions[id]
+    versions[#versions + 1] = {
+      id = id,
+      display = info and info.display or id,
+      latest = (id == latestTreeVersion),
+      current = build.spec and build.spec.treeVersion == id or false,
+    }
+  end
+  return {
+    versions = versions,
+    latest = latestTreeVersion,
+    current = build.spec and build.spec.treeVersion or nil,
+  }
+end
+
+-- params: { version, remove? }
+function M.convert_tree_version(params)
+  if not build or not build.treeTab then return nil, 'build/treeTab not initialized' end
+  if type(params) ~= 'table' then return nil, 'invalid params' end
+  local version = params.version and tostring(params.version) or nil
+  if not version then return nil, 'convert requires version' end
+  local known = false
+  for _, id in ipairs(treeVersionList or {}) do if id == version then known = true break end end
+  if not known then
+    return nil, 'unknown tree version "' .. version .. '"; available: ' .. table.concat(treeVersionList or {}, ', ')
+  end
+  if params.all == true then
+    build.treeTab:ConvertAllToVersion(version)
+  else
+    build.treeTab:ConvertToVersion(version, params.remove == true)
+  end
+  build.modFlag = true
+  M.get_main_output()
+  local specs = M.list_specs()
+  return { version = version, all = params.all == true, removed = params.remove == true,
+    specs = specs.specs, activeSpec = specs.activeSpec }
 end
 
 return M

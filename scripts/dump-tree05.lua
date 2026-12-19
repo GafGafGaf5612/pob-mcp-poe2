@@ -4,7 +4,7 @@ local treePath, outPath, root = arg[1], arg[2], arg[3]
 if not treePath or not outPath or not root then
   error("usage: dump-tree05.lua <tree.lua> <out.json> <pob2-root>")
 end
-package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
+package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. root .. "/runtime/lua/?.lua;" .. root .. "/runtime/lua/?/init.lua;" .. root .. "/../runtime/lua/?.lua;" .. root .. "/../runtime/lua/?/init.lua;" .. package.path
 local dkjson = require("dkjson")
 
 local tree = dofile(treePath)
@@ -27,6 +27,8 @@ for id, node in pairs(tree.nodes or {}) do
     isMultipleChoiceOption = node.isMultipleChoiceOption == true,
     isOnlyImage = node.isOnlyImage == true,
     isFreeAllocate = node.isFreeAllocate == true,
+    isAttribute = node.isAttribute == true,
+    options = node.options,
     isGrantedPassive = node.isGrantedPassive == true,
     ascendancyName = node.ascendancyName,
     classesStart = node.classesStart,

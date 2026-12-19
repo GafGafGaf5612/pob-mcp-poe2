@@ -91,6 +91,7 @@ function readKey(dat, at, where) {
 }
 
 function decodeElement(dat, column, at, where) {
+  if (column.type === "bytes") return null;
   if (column.type === "row" || column.type === "foreignrow" || column.type === "enumrow") {
     return readKey(dat, at, where);
   }

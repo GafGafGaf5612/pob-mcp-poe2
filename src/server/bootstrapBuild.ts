@@ -10,11 +10,12 @@ export const BOOTSTRAP_BUILD_NAME = 'Init Test';
 
 /**
  * The throwaway build the Lua bridge loads to prove the engine came up.
- * PoE2 uses the PathOfBuilding2 root and tree 0_5; PoE1 keeps its legacy form.
+ * PoE2 uses the PathOfBuilding2 root and the current tree (1_0 since game 1.0);
+ * PoE1 keeps its legacy form.
  */
 export function bootstrapBuildXml(game: "poe2" | "poe1" = "poe2", level = 1): string {
   if (game === "poe2") {
-    return `<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build level="${level}" targetVersion="0_5" className="Ranger"/></PathOfBuilding2>`;
+    return `<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build level="${level}" targetVersion="1_0" className="Ranger"/></PathOfBuilding2>`;
   }
   return `<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding><Build level="${level}" targetVersion="3_0" className="Witch"/></PathOfBuilding>`;
 }

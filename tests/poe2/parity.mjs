@@ -1,4 +1,4 @@
-// 113-tool parity gate: every advertised MCP tool must answer, either with a
+// Tool parity gate: every advertised MCP tool must answer, either with a
 // result or with an explicit `notSupported:` reason. The heavy lifting lives in
 // tools/poe2/tool-parity.mjs so it can also be run by hand with --list.
 import { spawnSync } from "node:child_process";

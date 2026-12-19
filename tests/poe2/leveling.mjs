@@ -25,8 +25,14 @@ assert.deepEqual(
   ],
 );
 assert.equal(plan.totalQuestPoints, 24);
-assert.equal(plan.unmatchedAreas, 0);
-assert.equal(plan.mismatchedLevels, 17);
+// PoB2 0.26.0 QuestRewards still names six 0.5-era areas that the 1.0 client
+// renamed or removed; they stay unmatched until PoB2 refreshes the table.
+assert.equal(plan.unmatchedAreas, 6);
+assert.deepEqual(
+  plan.rewards.filter((reward) => !reward.clientLevel).map((reward) => reward.area),
+  ["Wolvenhold", "Khari Bazaar", "Khari Crossing", "Qimah", "Kriar Village", "Howling Caves"],
+);
+assert.equal(plan.mismatchedLevels, 11);
 
 const clearfell = plan.rewards.find((reward) => reward.area === "Clearfell");
 assert.equal(clearfell.stat, "+10% to Cold Resistance");
@@ -54,10 +60,10 @@ assert.match(text, /\| Clearfell \| 2 \| \+10% to Cold Resistance \| Beira \|/);
 assert.match(text, /30% increased Charm Charges Gained; \+1 Charm Slot/);
 assert.doesNotMatch(text, /Gainednt/);
 assert.match(text, /## Interlude 1 \(Act 5\)/);
-assert.match(text, /\| Wolvenhold \| 56 \(PoB2 records 64\) \|/);
+assert.match(text, /\| Wolvenhold \| \? \(PoB2 records 64\) \|/);
 assert.match(text, /## Epilog \(Act 6\)/);
 assert.match(text, /\| Kingsmarch \| 53 \(PoB2 records 62\) \|/);
 assert.match(text, /24 weapon-set passive points/);
-assert.match(text, /- Level disagreements: 17; unmatched areas: 0\./);
+assert.match(text, /- Level disagreements: 11; unmatched areas: 6\./);
 assert.match(text, /no starter or support recommendation is invented/);
 console.log("PASS leveling: 29 rewards, 8 chapters, 24 weapon-set points, client area levels");

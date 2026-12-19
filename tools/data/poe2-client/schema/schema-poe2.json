@@ -4,8 +4,8 @@
     "format": "pob-mcp-schema-subset/1",
     "source": "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json",
     "sourceVersion": 7,
-    "sourceCreatedAt": "2026-11-18T15:59:01.000Z",
-    "sourceSha256": "5d598f4c57fae1ae3d92be9046fe3f7702ee77180eb6c1e2e518efc79d29c137"
+    "sourceCreatedAt": "2026-12-17T10:32:21.000Z",
+    "sourceSha256": "232de549d8cc2851cd1d96be8591c9316722b0f517d765c6a949d35465ec1623"
   },
   "tables": [
     {
@@ -482,6 +482,32 @@
           "description": null,
           "array": true,
           "type": "array",
+          "unique": false,
+          "localized": false,
+          "references": null,
+          "until": null,
+          "file": null,
+          "files": null,
+          "interval": false
+        },
+        {
+          "name": null,
+          "description": null,
+          "array": false,
+          "type": "i32",
+          "unique": false,
+          "localized": false,
+          "references": null,
+          "until": null,
+          "file": null,
+          "files": null,
+          "interval": false
+        },
+        {
+          "name": null,
+          "description": null,
+          "array": false,
+          "type": "bool",
           "unique": false,
           "localized": false,
           "references": null,
@@ -1468,7 +1494,7 @@
           "interval": false
         },
         {
-          "name": "IsEssenceOnlyModifier",
+          "name": "IsUnscalable",
           "description": null,
           "array": false,
           "type": "bool",
@@ -1694,7 +1720,7 @@
           "interval": false
         },
         {
-          "name": null,
+          "name": "CannotGrantToMinion",
           "description": null,
           "array": false,
           "type": "bool",
@@ -2759,7 +2785,7 @@
           "interval": false
         },
         {
-          "name": null,
+          "name": "Description",
           "description": null,
           "array": false,
           "type": "string",
@@ -3451,7 +3477,7 @@
           "interval": false
         },
         {
-          "name": null,
+          "name": "BaseDamageIgnoresAttackSpeed",
           "description": null,
           "array": false,
           "type": "bool",
@@ -4501,7 +4527,7 @@
           "interval": false
         },
         {
-          "name": null,
+          "name": "NotSpectre",
           "description": null,
           "array": false,
           "type": "bool",
@@ -5198,6 +5224,19 @@
           "file": null,
           "files": null,
           "interval": false
+        },
+        {
+          "name": null,
+          "description": null,
+          "array": true,
+          "type": "foreignrow",
+          "unique": false,
+          "localized": false,
+          "references": null,
+          "until": null,
+          "file": null,
+          "files": null,
+          "interval": false
         }
       ]
     },
@@ -5761,10 +5800,12 @@
           "name": "GemType",
           "description": null,
           "array": false,
-          "type": "i32",
+          "type": "enumrow",
           "unique": false,
           "localized": false,
-          "references": null,
+          "references": {
+            "table": "GemTypes"
+          },
           "until": null,
           "file": null,
           "files": null,
@@ -6273,6 +6314,22 @@
     }
   ],
   "enumerations": [
+    {
+      "validFor": 1,
+      "name": "GemTypes",
+      "indexing": 0,
+      "enumerators": []
+    },
+    {
+      "validFor": 2,
+      "name": "GemTypes",
+      "indexing": 0,
+      "enumerators": [
+        "ACTIVE",
+        "SUPPORT",
+        "META"
+      ]
+    },
     {
       "validFor": 3,
       "name": "InfluenceTypes",

@@ -13,7 +13,14 @@ import type {
 } from "../types.js";
 import { BuildService } from "./buildService.js";
 import { resolveConfiguredPoBLayout } from "../utils/pobLayout.js";
-import { TREE05 } from "../data/tree05.generated.js";
+import { TREE05, type Tree05Snapshot } from "../data/tree05.generated.js";
+import { TREE10 } from "../data/tree10.generated.js";
+
+/** Tree snapshots committed alongside the server; new builds use the newest. */
+const POE2_TREE_SNAPSHOTS: Record<string, Tree05Snapshot> = {
+  "0_5": TREE05,
+  "1_0": TREE10,
+};
 
 export class TreeService {
   private treeDataCache: Map<string, TreeDataCache> = new Map();
@@ -64,7 +71,7 @@ export class TreeService {
     if (!/^\w+$/.test(version)) {
       throw new Error(`Invalid passive tree version ${JSON.stringify(version)}.`);
     }
-    if (/^0_/.test(version)) {
+    if (POE2_TREE_SNAPSHOTS[version]) {
       return this.readPoe2Tree(version);
     }
     const treeDataDir = path.join(resolveConfiguredPoBLayout().src, "TreeData");
@@ -105,22 +112,23 @@ export class TreeService {
    * node ids identical to PoB2 without a regex parse of a 130k-line Lua file.
    */
   private readPoe2Tree(version: string): PassiveTreeData {
-    if (version !== "0_5") {
+    const snapshot = POE2_TREE_SNAPSHOTS[version];
+    if (!snapshot) {
       throw new Error(
-        `No PoE2 passive tree snapshot for ${version}; the committed snapshot is 0_5. ` +
-        `Run scripts/generate-tree05.mjs after a PoB2 tree update.`
+        `No PoE2 passive tree snapshot for ${version}; committed: ${Object.keys(POE2_TREE_SNAPSHOTS).join(", ")}. ` +
+        `Run scripts/generate-tree05.mjs --version ${version} after a PoB2 tree update.`
       );
     }
 
     const startByClass = new Map<string, number>();
-    for (const [id, node] of Object.entries(TREE05.nodes)) {
+    for (const [id, node] of Object.entries(snapshot.nodes)) {
       for (const className of node.classesStart ?? []) {
         startByClass.set(className, Number(node.id ?? id));
       }
     }
 
     const nodes = new Map<string, PassiveTreeNode>();
-    for (const [id, node] of Object.entries(TREE05.nodes)) {
+    for (const [id, node] of Object.entries(snapshot.nodes)) {
       const connections = (node.connections ?? []).map((connection) => String(connection.id));
       nodes.set(id, {
         skill: node.skill ?? Number(node.id ?? id),
@@ -145,7 +153,7 @@ export class TreeService {
     }
 
     const classes: Record<string, PassiveTreeClass> = {};
-    for (const [id, entry] of Object.entries(TREE05.classes)) {
+    for (const [id, entry] of Object.entries(snapshot.classes)) {
       classes[id] = {
         ...entry,
         startNodeId: startByClass.get(entry.name),
@@ -153,7 +161,7 @@ export class TreeService {
     }
 
     console.error(`[Tree Data] Loaded ${nodes.size} PoE2 ${version} nodes from the snapshot`);
-    return { nodes, version, classes, groups: TREE05.groups };
+    return { nodes, version, classes, groups: snapshot.groups };
   }
 
   private parseTreeLua(luaContent: string, version: string): PassiveTreeData {

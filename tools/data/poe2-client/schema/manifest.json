@@ -1,13 +1,14 @@
 {
   "file": "schema-poe2.json",
-  "sha256": "43aa233b8b3ecc1c9227a7eaa836189fbf6b859848f18ebf1888f71407b1bc16",
+  "sha256": "93448e3a29620621f881fb93bcd569d88bba1fbbf837f0177680d6ab7e364691",
   "source": "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json",
   "sourceVersion": 7,
-  "sourceCreatedAt": "2026-11-18T15:59:01.000Z",
-  "sourceSha256": "5d598f4c57fae1ae3d92be9046fe3f7702ee77180eb6c1e2e518efc79d29c137",
+  "sourceCreatedAt": "2026-12-17T10:32:21.000Z",
+  "sourceSha256": "232de549d8cc2851cd1d96be8591c9316722b0f517d765c6a949d35465ec1623",
   "tables": 13,
   "upstream": 11,
   "derived": 2,
-  "enumerations": 5,
-  "generatedAt": "2026-11-23T19:27:51.204Z"
+  "enumerations": 7,
+  "clientTails": [],
+  "generatedAt": "2026-12-19T10:17:44.115Z"
 }

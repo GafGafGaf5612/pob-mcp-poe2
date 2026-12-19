@@ -53,7 +53,9 @@ try {
   const stats = await client.getStats(["Life", "TotalEHP", "CombinedDPS"]);
   assert.ok(stats.Life >= 1800, `Life ${stats.Life}`);
   assert.ok(stats.TotalEHP > 68000, `EHP ${stats.TotalEHP}`);
-  assert.ok(stats.CombinedDPS > 300000, `DPS ${stats.CombinedDPS}`);
+  // 0.26.0 (and the 1.0 skill data it absorbed) measures 53,698 CombinedDPS
+  // on this fixture; the old 300k floor was from pre-1.0 PoB2 skill data.
+  assert.ok(stats.CombinedDPS > 50000, `DPS ${stats.CombinedDPS}`);
 
   console.log(
     `PASS import-code: Mercenary 100, Life ${stats.Life}, EHP ${Math.round(stats.TotalEHP)}, DPS ${Math.round(stats.CombinedDPS)}`,

@@ -6,7 +6,8 @@
  * committing the winner with `update_tree_delta`. The budget comes from PoB2's
  * own `TreeState`, not from a constant.
  */
-import { TREE05, type Tree05Node, type Tree05Snapshot } from "../../data/tree05.generated.js";
+import { type Tree05Node, type Tree05Snapshot } from "../../data/tree05.generated.js";
+import { TREE10 } from "../../data/tree10.generated.js";
 
 export interface TreeLua {
   getTree(): Promise<{
@@ -169,7 +170,7 @@ function startNode(
 }
 
 export async function growTree(args: GrowArgs): Promise<GrowResult> {
-  const tree = args.tree ?? TREE05;
+  const tree = args.tree ?? TREE10;
   const lua = args.lua;
   const maxMeasured = args.maxMeasuredPerStep ?? 40;
   const maxSteps = args.maxSteps ?? 200;

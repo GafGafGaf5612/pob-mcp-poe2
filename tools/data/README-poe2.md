@@ -16,48 +16,57 @@ install through `build/utils/pobLayout.js`).
 
 | File | Source | Count | Bytes |
 |---|---|---|---:|
-| `bases_poe2.json` | 27 files from `Modules/Data.lua` `itemTypes` | 1,755 bases | 506,900 |
-| `uniques_poe2.json` | 30 declarative `Data/Uniques/*.lua` | 435 text blocks | 160,306 |
-| `mods_poe2.json` | `ModItem`, `ModRunes`, `ModCharm`, `ModFlask`, `Essence`, `LiquidEmotions` | 3,357 mods | 1,234,966 |
+| `bases_poe2.json` | 29 files from `Modules/Data.lua` `itemTypes` | 1,842 bases | 602,648 |
+| `uniques_poe2.json` | 31 declarative `Data/Uniques/*.lua` | 435 text blocks | 162,688 |
+| `mods_poe2.json` | `ModItem`, `ModRunes`, `ModCharm`, `ModFlask`, `Essence`, `LiquidEmotions` | 3,595 mods | 1,409,775 |
 | `poe2-data.manifest.json` | — | sources + outputs | — |
 
-PoB2 version: `0.23.1` (`manifest.xml`). The manifest records the SHA-256 of
+PoB2 version: `0.26.0` (`manifest.xml`). The manifest records the SHA-256 of
 every source and output file, including the skipped `Special/` files.
 
 ## Shapes
 
-- `bases_poe2.json`: `{ "<name>": { type, quality?, socketLimit?, tags: [..],
+- `bases_poe2.json`: `{ "<name>": { name, type, quality?, socketLimit?, tags: [..],
   implicit?, implicitModTypes?: [[..]], weapon?: { PhysicalMin, … }, req?: { … } } }`.
 - `uniques_poe2.json`: `{ "<file>.lua": ["<item text block>", …] }` — verbatim
   blocks, not parsed items.
 - `mods_poe2.json`: `{ "<File>": { "<id>": { lines: ["…"], type, affix, level,
   group, statOrder, weightKey, weightVal, modTags, tradeHashes } } }`.
   `ModRunes` is nested by item and slot:
-  `ModRunes["Desert Rune"]["weapon"].lines`.
+  `ModRunes["Desert Rune"]["weapon"].lines`. Since 0.26.0 the bonded part is a
+  separate `bonded` object (`{ "1": "…", statOrder: [...] }`) instead of extra
+  `Bonded: …` entries inside `lines`.
 
 `tradeHashes` keys are strings (the Lua source uses numeric keys).
 
 ## Source rules
 
-- Base files are exactly the `itemTypes` list in `Modules/Data.lua` (27).
-  `Data/Bases/traptool.lua` is **not** loaded by PoB2 and is excluded (13 phantom
-  bases would otherwise appear).
-- 31 base names are defined more than once across the files (e.g. `Golden
-  Blade` in `sword.lua` twice). The JSON keeps the **last** definition, which is
-  Lua/PoB2 semantics; 65 earlier definitions are dropped.
-- `Data/Uniques/*.lua` are 30 declarative files; 10 of them are empty
-  (`sword.lua` has no uniques). 435 text blocks in total.
-- `Data/Uniques/Special/*.lua` (3 files, 8 generated blocks such as Against the
-  Darkness, From Nothing, Prism of Belief, Megalomaniac, Flesh Crucible) are
-  programmatic: they read `data.itemMods.Exclusive`, `data.gems` and
-  `treeData`. They are not dumped; the manifest records their source hashes.
+- Base files are exactly the `itemTypes` list in `Modules/Data.lua` (29 in
+  0.26.0). 0.26.0 added `traptool` (and `coin`) to that list, so `Clay Trap`
+  and the other trap-tool bases are now dumped; the 0.25.0 phantom-base
+  exclusion no longer applies.
+- 0.24.0 base files wrap their body in `return function(itemBases) ... end`;
+  older releases assigned through `local itemBases = ...`. `dump-poe2-data.lua`
+  handles both, so the dump keeps working across releases.
+- 0.25.0+ keys base entries by metadata id and carries the display name in
+  `name` (e.g. `Metadata/Items/Amulets/FourAmulet1` → `Crimson Amulet`). The
+  dump normalizes keys back to the display name, sorted by metadata id so a
+  duplicate name resolves deterministically (last definition wins, Lua/PoB2
+  semantics).
+- `Data/Uniques/*.lua` are 31 declarative files; 11 of them are empty
+  (e.g. `sword.lua`, `traptool.lua`). 435 text blocks in total.
+- `Data/Uniques/Special/*.lua` (3 files: `Generated.lua`, `New.lua`,
+  `race.lua`) are programmatic: they read `data.itemMods`, `data.gems` and
+  `treeData`. They are not dumped; the manifest records their source hashes
+  under `skipped`.
 
 ## Derived tables
 
 | File | Source | Count | Bytes |
 |---|---|---|---:|
-| `tree05.json` | `TreeData/0_5/tree.lua` via `src/data/tree05.generated.ts` | 4,912 nodes, 18 sockets | 2,139,932 |
-| `gems_poe2.json` | `Data/Gems.lua` via `src/data/gems05.generated.ts` | 966 gems | 342,242 |
+| `tree05.json` | `TreeData/0_5/tree.lua` via `src/data/tree05.generated.ts` | 4,914 nodes, 18 sockets | 2,521,389 |
+| `tree10.json` | `TreeData/1_0/tree.lua` via `src/data/tree10.generated.ts` | 5,422 nodes, 66 sockets | 2,606,481 |
+| `gems_poe2.json` | `Data/Gems.lua` via `src/data/gems05.generated.ts` | 1,243 gems | 448,014 |
 | `monster_dmg_poe2.json` | `Data/Misc.lua` | 100 levels (damage + life) | 2,143 |
 | `poe2-derived.manifest.json` | — | sources + outputs | — |
 
@@ -66,9 +75,8 @@ node scripts/generate-poe2-derived.mjs
 node scripts/generate-poe2-derived.mjs --check
 ```
 
-The 0.5 tree has **18** jewel sockets and **966** unique gem keys; the design
-doc's "31 sockets / 967 gems" is stale. `Data/Gems.lua` has 967 literal entries
-because `SkillGemSkeletalSniper` is defined twice; the JSON keys merge them.
+The 0.5 tree has **18** jewel sockets and the 1.0 tree **66**; `Data/Gems.lua`
+in 0.26.0 expands to 1,243 merged gem entries (up from 970 in 0.25.0).
 
 ## Rates
 
@@ -98,14 +106,16 @@ version and `Special/`.
 
 ## Anchors
 
-- `bases["Shortsword"]`: One Hand Sword, `weapon.PhysicalMin` 6.
-- `bases["Abyssal Cuirass"]`: Body Armour, implicit `Regenerate (1.5-2.5)%…`.
-- `bases["Clay Trap"]` is absent (TrapTool).
+- `bases["Shortsword"]`: One Hand Sword, `weapon.PhysicalMin` 6, implicit
+  `Grants Skill: Parry`.
+- `bases["Abyssal Cuirass"]`: Body Armour, quality 20, armour 570 (0.26.0
+  dropped the old duplicate's `Regenerate` implicit).
+- `bases["Clay Trap"]`: Trap, implicit `Grants Skill: Shrapnel Trap`.
 - `uniques["amulet.lua"]` starts with `The Anvil\nBloodstone Amulet`.
 - `mods.ModCharm["FlaskExtraCharges1"]`: group `FlaskIncreasedMaxCharges`,
-  line `(23-30)% increased Charges`.
-- `mods.ModRunes["Desert Rune"]["weapon"].lines`: `Adds 7 to 11 Fire Damage`,
-  `Bonded: 30% increased Ignite Magnitude`.
+  line `(23-30)% increased maximum Charges`.
+- `mods.ModRunes["Desert Rune"]["weapon"].lines`: `Adds 7 to 11 Fire Damage`;
+  `.bonded["1"]`: `30% increased Ignite Magnitude`.
 - `mods.Essence["Metadata/Items/Currency/CurrencyLesserEssenceLife"].name`:
   `Lesser Essence of the Body`.
 

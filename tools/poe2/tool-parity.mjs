@@ -34,6 +34,7 @@ const reference = resolve("builds/2026-11-23_poe2-port/reference/reference.xml")
 if (!readFileSync(reference, "utf8")) throw new Error("reference.xml is missing");
 cpSync(reference, join(workDir, "reference.xml"));
 cpSync(reference, join(workDir, "reference-save.xml"));
+cpSync(resolve("builds/2026-11-23_poe2-port/reference/poe_api_response.json"), join(workDir, "character.json"));
 
 const root = process.env.POB2_ROOT || join(process.env.APPDATA ?? "", "Path of Building Community (PoE2)");
 const helmet = itemListingToPobText(
@@ -63,6 +64,30 @@ const args = {
     ],
   },
   compare_trade_items: { item_ids: [] },
+  convert_tree_version: { version: "0_5", remove: false },
+  export_share_code: {},
+  import_character: { character_path: "character.json", label: "Parity character" },
+  list_tree_versions: {},
+  pob2_audit: { action: "all" },
+  pob2_builds: { action: "list" },
+  pob2_breakdown: { action: "list" },
+  pob2_calcs: {},
+  pob2_craft: { action: "list_bases", query: "Crimson", limit: 2 },
+  pob2_compare: { action: "list" },
+  pob2_item_db: { source: "both", query: "a", limit: 2 },
+  pob2_attribute_node: {},
+  pob2_simulate: { model: "survive", max_attacks: 2 },
+  pob2_loadouts: { action: "list" },
+  pob2_minion_library: { kind: "spectre", action: "search", query: "Lightless" },
+  pob2_minions: { action: "options" },
+  pob2_party: { action: "get" },
+  pob2_power_report: { action: "list" },
+  pob2_trade_band: { league: "Forbidden Rites", slot: "Helmet", cap_div: 2 },
+  pob2_price_item: { league: "Forbidden Rites", slot: "Helmet", item_text: helmet, cap_div: 2 },
+  pob2_craft_base: { league: "Forbidden Rites", base: "Expert Vaal Cuirass", cap_div: 2, ilvl: 80 },
+  pob2_runes: { action: "list", slot: "Helmet" },
+  pob2_sets: { kind: "item", action: "list" },
+  pob2_undo: { tab: "items", action: "status" },
   compare_trees: { build1: "reference.xml", build2: "reference.xml" },
   connect_nodes: { target_node_ids: [51213] },
   create_budget_build: { build_name: "reference.xml" },
@@ -135,7 +160,7 @@ const args = {
   plan_leveling: { build_name: "reference.xml" },
   refresh_tree_data: { version: "0_5" },
   remove_gem: { group_index: 1, gem_index: 1 },
-  remove_skill: { group_index: 1 },
+  remove_skill: { group_index: 4 },
   rename_spec: { index: 1, title: "Parity" },
   restore_snapshot: { build_name: "reference.xml", snapshot_id: "latest" },
   save_config_preset: { name: "parity" },
@@ -175,6 +200,7 @@ const NETWORK = new Set([
   "search_trade_items", "get_item_price", "compare_trade_items", "find_resistance_gear",
   "find_weighted_trade_items", "generate_shopping_list", "create_budget_build",
   "get_leagues", "get_currency_rates", "calculate_trading_profit", "lua_import_pobb",
+  "pob2_trade_band", "pob2_price_item", "pob2_craft_base",
 ]);
 // Live network mode covers the trade2/poe.ninja tools that do not need a
 // dynamic fixture; shopping/budget have their own live tests, compare_trade_items
@@ -215,7 +241,7 @@ const MUTATING = new Set([
   "rename_spec", "restore_snapshot", "save_config_preset", "save_tree", "select_item_set", "select_spec",
   "set_build_notes", "set_character_level", "set_config", "set_enemy_stats", "set_gem_level",
   "set_gem_quality", "set_main_skill", "setup_skill_with_gems", "snapshot_build", "toggle_flask",
-  "toggle_gem", "toggle_socket_group", "update_tree_delta",
+  "toggle_gem", "toggle_socket_group", "update_tree_delta", "convert_tree_version", "import_character",
 ]);
 
 const results = [];

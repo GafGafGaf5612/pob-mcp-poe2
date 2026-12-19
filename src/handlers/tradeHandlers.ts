@@ -8,6 +8,7 @@ import { ItemRecommendationEngine } from '../services/itemRecommendationEngine.j
 import { ItemListing, ItemRecommendation, ResistanceRequirements, BudgetConstraints } from '../types/tradeTypes.js';
 import { CostBenefitAnalyzer } from '../services/costBenefitAnalyzer.js';
 import { PoeNinjaClient } from '../services/poeNinjaClient.js';
+import { chaosPerUnit, formatRateSnapshot, loadPoe2Rates, toChaos } from '../services/poe2Rates.js';
 
 interface TradeContext {
   tradeClient: TradeApiClient;
@@ -995,4 +996,336 @@ function extractResistValue(item: TradeItem, element: string): number {
   }
 
   return total;
+}
+
+
+/**
+ * PoB2 weighted search turned into the repo 4-20 band: tighten the price cap
+ * until the search leaves 4-20 listings, then report the 4th-cheapest lot (the
+ * band ceiling) and the median. The query is PoB2 TradeQueryGenerator output,
+ * so its stats match the loaded build.
+ */
+export async function handlePob2TradeBand(
+  context: TradeContext & {
+    getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null;
+    ensureLuaClient: () => Promise<void>;
+  },
+  args: {
+    league: string;
+    slot: string;
+    cap_div?: number;
+    options?: Record<string, unknown>;
+    limit?: number;
+  },
+) {
+  return wrapHandler('pob2 trade band', async () => {
+    await context.ensureLuaClient();
+    const lua = context.getLuaClient();
+    if (!lua) throw new Error('Lua bridge not active. Use lua_load_build first.');
+    const rates = loadPoe2Rates();
+    const capDiv = Number(args.cap_div ?? 10);
+    if (!Number.isFinite(capDiv) || capDiv <= 0) throw new Error('cap_div must be a positive number');
+    const capChaos = capDiv * chaosPerUnit(rates, 'divine');
+
+    const generated = await lua.generateWeightedTradeQuery(args.slot, args.options ?? {});
+    const body = generated.query as { query?: TradeQuery['query']; sort?: TradeQuery['sort'] };
+    // PoB dev returns the whole request body ({ query, sort, engine }); older
+    // builds return only the inner query. Normalise to the TradeQuery shape so
+    // the price/status filters land inside `query.query`.
+    let query: TradeQuery = body.query
+      ? { query: body.query, sort: body.sort }
+      : ({ query: body as TradeQuery['query'] });
+    let warning = generated.warning ?? '';
+
+    const setCap = (cap: number) => {
+      const q = query.query ?? (query.query = {});
+      q.status = { option: 'securable' };
+      const filters = (q.filters ??= {});
+      const trade = (filters.trade_filters ??= { filters: {} });
+      trade.filters = { ...(trade.filters ?? {}), price: { max: Math.max(1, Math.round(cap)) } };
+      query.sort = { price: 'asc' };
+    };
+
+    let cap = capChaos;
+    let search = await searchWithComplexityRetry(context, args.league, query, cap, setCap, warning);
+    query = search.query;
+    warning = search.warning;
+    let result = search.result;
+
+    let low = 0;
+    let high = capChaos;
+    for (let i = 0; i < 3; i += 1) {
+      if (result.total > 20 && result.total > 0) {
+        high = cap;
+        cap = Math.max(1, (low + high) / 2);
+      } else if (result.total < 4) {
+        // The cap is a budget constraint: never raise it above cap_div.
+        break;
+      } else {
+        break;
+      }
+      setCap(cap);
+      try {
+        result = await context.tradeClient.searchItems(args.league, query);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const retry = message.match(/Retry after (\d+)ms/i);
+        if (!retry) throw error;
+        await new Promise((resolve) => setTimeout(resolve, Math.min(65000, Number(retry[1]) + 500)));
+        result = await context.tradeClient.searchItems(args.league, query);
+      }
+    }
+
+    if (!result.result?.length) {
+      return {
+        content: [{
+          type: 'text' as const,
+          text: (warning ? warning + '\n\n' : '') + 'No listings at or below ' + capDiv + ' divine (' + Math.round(capChaos) + ' chaos). Increase cap_div or loosen the slot.',
+        }],
+      };
+    }
+
+    const ids = result.result.slice(0, Math.min(20, Math.max(4, args.limit ?? 20)));
+    const listings = await context.tradeClient.fetchItems(ids, result.id);
+    const priced = listings
+      .map((listing) => {
+        const price = listing.listing.price;
+        if (!price) return null;
+        try {
+          return { listing, chaos: toChaos(rates, price.amount, price.currency) };
+        } catch {
+          return null;
+        }
+      })
+      .filter((entry): entry is { listing: ItemListing; chaos: number } => entry !== null)
+      .sort((a, b) => a.chaos - b.chaos);
+
+    if (priced.length === 0) {
+      return { content: [{ type: 'text' as const, text: 'Trade returned listings without convertible prices.' }] };
+    }
+    const fourth = priced[Math.min(3, priced.length - 1)];
+    const median = priced.length % 2
+      ? priced[(priced.length - 1) / 2].chaos
+      : (priced[priced.length / 2 - 1].chaos + priced[priced.length / 2].chaos) / 2;
+    const toDiv = (chaos: number) => (chaos / chaosPerUnit(rates, 'divine')).toFixed(2);
+    const lines = [
+      '=== Trade band: ' + args.slot + ' (' + args.league + ') ===',
+      formatRateSnapshot(rates),
+      'Listings: ' + result.total + '; cap ' + capDiv + ' divine (' + Math.round(capChaos) + ' chaos)',
+      'Band ceiling (4th lot): ' + toDiv(fourth.chaos) + ' div (' + Math.round(fourth.chaos) + ' chaos)',
+      'Median of fetched: ' + toDiv(median) + ' div (' + Math.round(median) + ' chaos)',
+      'Search: ' + getTradeSearchUrl(args.league, result.id),
+      '',
+    ];
+    for (let i = 0; i < Math.min(priced.length, 8); i += 1) {
+      const { listing, chaos } = priced[i];
+      lines.push((i + 1) + '. ' + (listing.item.name || listing.item.typeLine) + ' - ' + toDiv(chaos) + ' div');
+    }
+    if (warning) lines.push('', 'Warning: ' + warning);
+    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
+  });
+}
+
+async function searchWithComplexityRetry(
+  context: TradeContext,
+  league: string,
+  query: TradeQuery,
+  cap: number,
+  setCap: (cap: number) => void,
+  warning: string,
+) {
+  setCap(cap);
+  try {
+    return { query, warning, result: await context.tradeClient.searchItems(league, query) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const retry = message.match(/Retry after (\d+)ms/i);
+    if (retry) {
+      // trade2 asked us to stop; wait once, then resend the same query.
+      await new Promise((resolve) => setTimeout(resolve, Math.min(65000, Number(retry[1]) + 500)));
+      return { query, warning, result: await context.tradeClient.searchItems(league, query) };
+    }
+    if (!/Query is too complex/i.test(message)) throw error;
+    const next = trimBandQuery(query);
+    return {
+      query: next,
+      warning: [warning, 'Trimmed the weighted stat group to the top 8 weights (trade2 complexity limit).'].filter(Boolean).join(' '),
+      result: await context.tradeClient.searchItems(league, next),
+    };
+  }
+}
+
+function trimBandQuery(query: TradeQuery): TradeQuery {
+  const clone = JSON.parse(JSON.stringify(query)) as TradeQuery;
+  for (const group of clone.query.stats ?? []) {
+    const filters = group.filters ?? [];
+    if (filters.length <= 8) continue;
+    filters.sort((a, b) => {
+      const aw = Number((a.value as { weight?: number } | undefined)?.weight ?? 0);
+      const bw = Number((b.value as { weight?: number } | undefined)?.weight ?? 0);
+      return bw - aw;
+    });
+    group.filters = filters.slice(0, 8);
+  }
+  return clone;
+}
+
+/** Convert fetched listings to a price summary (4th lot, median) in chaos. */
+function summarizeListingPrices(
+  listings: ItemListing[],
+  rates: ReturnType<typeof loadPoe2Rates>,
+): { priced: Array<{ listing: ItemListing; chaos: number }>; fourth?: number; median?: number } {
+  const priced = listings
+    .map((listing) => {
+      const price = listing.listing.price;
+      if (!price) return null;
+      try {
+        return { listing, chaos: toChaos(rates, price.amount, price.currency) };
+      } catch {
+        return null;
+      }
+    })
+    .filter((entry): entry is { listing: ItemListing; chaos: number } => entry !== null)
+    .sort((a, b) => a.chaos - b.chaos);
+  if (priced.length === 0) return { priced };
+  const fourth = priced[Math.min(3, priced.length - 1)].chaos;
+  const median = priced.length % 2
+    ? priced[(priced.length - 1) / 2].chaos
+    : (priced[priced.length / 2 - 1].chaos + priced[priced.length / 2].chaos) / 2;
+  return { priced, fourth, median };
+}
+
+/**
+ * Price a concrete item text. Rare items are searched by base plus PoB2's
+ * weighted stats (the exact explicit rolls are not turned into filters);
+ * uniques are searched by name. This is a band, not a single-lot quote.
+ */
+export async function handlePob2PriceItem(
+  context: TradeContext & {
+    getLuaClient: () => import('../pobLuaBridge.js').PoBLuaApiClient | null;
+    ensureLuaClient: () => Promise<void>;
+  },
+  args: { league: string; slot: string; item_text: string; cap_div?: number; options?: Record<string, unknown>; limit?: number },
+) {
+  return wrapHandler('pob2 price item', async () => {
+    await context.ensureLuaClient();
+    const lua = context.getLuaClient();
+    if (!lua) throw new Error('Lua bridge not active. Use lua_load_build first.');
+    const rates = loadPoe2Rates();
+    const capDiv = Number(args.cap_div ?? 10);
+    const capChaos = capDiv * chaosPerUnit(rates, 'divine');
+    const parsed = await lua.parseItem(args.item_text);
+    const generated = await lua.generateWeightedTradeQuery(args.slot, args.options ?? {});
+    const body = generated.query as { query?: TradeQuery['query']; sort?: TradeQuery['sort'] };
+    const query: TradeQuery = body.query ? { query: body.query, sort: body.sort } : { query: body as TradeQuery['query'] };
+    const inner = query.query;
+    inner.status = { option: 'securable' };
+    const typeFilters = (inner.filters ??= {});
+    const typeFilterGroup = { filters: { ...(typeFilters.type_filters?.filters ?? {}) } as Record<string, unknown> };
+    typeFilters.type_filters = typeFilterGroup;
+    const rarity = String(parsed.rarity ?? '').toUpperCase();
+    if (rarity === 'UNIQUE') {
+      inner.name = String(parsed.name ?? '').split(',')[0].trim();
+      typeFilterGroup.filters.rarity = { option: 'unique' };
+    } else {
+      inner.type = parsed.base;
+      typeFilterGroup.filters.rarity = { option: 'nonunique' };
+    }
+    typeFilters.trade_filters = { filters: { ...(typeFilters.trade_filters?.filters ?? {}), price: { max: Math.max(1, Math.round(capChaos)) } } };
+    query.sort = { price: 'asc' };
+    const result = await context.tradeClient.searchItems(args.league, query);
+    if (!result.result?.length) {
+      return { content: [{ type: 'text' as const, text: 'No listings for ' + (inner.name || parsed.base) + ' at or below ' + capDiv + ' divine.' }] };
+    }
+    const listings = await context.tradeClient.fetchItems(result.result.slice(0, Math.min(20, args.limit ?? 20)), result.id);
+    const summary = summarizeListingPrices(listings, rates);
+    if (summary.fourth === undefined) {
+      return { content: [{ type: 'text' as const, text: 'Listings had no convertible prices.' }] };
+    }
+    const toDiv = (chaos: number) => (chaos / chaosPerUnit(rates, 'divine')).toFixed(2);
+    const lines = [
+      '=== Price: ' + (inner.name || parsed.base) + ' (' + args.slot + ', ' + args.league + ') ===',
+      formatRateSnapshot(rates),
+      'Listings: ' + result.total + '; cap ' + capDiv + ' divine',
+      'Band ceiling (4th lot): ' + toDiv(summary.fourth) + ' div',
+      'Median of fetched: ' + toDiv(summary.median ?? summary.fourth) + ' div',
+      'Search: ' + getTradeSearchUrl(args.league, result.id),
+      '',
+    ];
+    for (let i = 0; i < Math.min(summary.priced.length, 8); i += 1) {
+      const { listing, chaos } = summary.priced[i];
+      lines.push((i + 1) + '. ' + (listing.item.name || listing.item.typeLine) + ' - ' + toDiv(chaos) + ' div');
+    }
+    if (rarity !== 'UNIQUE') lines.push('', 'Note: rare items are matched by base + build weights, not by the exact explicit rolls.');
+    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
+  });
+}
+
+/**
+ * Find rare bases with room for a deterministic bench craft. This is the
+ * search half of tools/trade/craft_base.mjs: it applies empty prefix/suffix
+ * and ilvl filters and returns priced listings. Bench legality and cost are
+ * not checked here.
+ */
+export async function handlePob2CraftBase(
+  context: TradeContext,
+  args: {
+    league: string;
+    base: string;
+    cap_div?: number;
+    open?: 'prefix' | 'suffix' | 'any';
+    ilvl?: number;
+    key_mods?: Array<{ id: string; min?: number }>;
+    limit?: number;
+  },
+) {
+  return wrapHandler('pob2 craft base', async () => {
+    const rates = loadPoe2Rates();
+    const capDiv = Number(args.cap_div ?? 10);
+    const capChaos = capDiv * chaosPerUnit(rates, 'divine');
+    const open = args.open ?? 'any';
+    const ilvl = Number(args.ilvl ?? 80);
+    const openFilter = open === 'prefix'
+      ? { id: 'pseudo.pseudo_number_of_empty_prefix_mods', value: { min: 1 }, disabled: false }
+      : open === 'suffix'
+        ? { id: 'pseudo.pseudo_number_of_empty_suffix_mods', value: { min: 1 }, disabled: false }
+        : { id: 'pseudo.pseudo_number_of_empty_affix_mods', value: { min: 1 }, disabled: false };
+    const keyMods = (args.key_mods ?? []).map((mod) => ({ id: mod.id, value: { min: mod.min ?? 1 }, disabled: false }));
+    const query: TradeQuery = {
+      query: {
+        status: { option: 'securable' },
+        type: args.base,
+        stats: [{ type: 'and', filters: [openFilter, ...keyMods] }],
+        filters: {
+          type_filters: { filters: { rarity: { option: 'rare' }, ilvl: { min: ilvl } } },
+          trade_filters: { filters: { price: { max: Math.max(1, Math.round(capChaos)) } } },
+        },
+      },
+      sort: { price: 'asc' },
+    };
+    (query.query.filters as Record<string, unknown>).misc_filters = {
+      filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } },
+    };
+    const result = await context.tradeClient.searchItems(args.league, query);
+    if (!result.result?.length) {
+      return { content: [{ type: 'text' as const, text: 'No ' + args.base + ' bases with open ' + open + ' at ilvl ' + ilvl + ' under ' + capDiv + ' divine.' }] };
+    }
+    const listings = await context.tradeClient.fetchItems(result.result.slice(0, Math.min(20, args.limit ?? 10)), result.id);
+    const summary = summarizeListingPrices(listings, rates);
+    const toDiv = (chaos: number) => (chaos / chaosPerUnit(rates, 'divine')).toFixed(2);
+    const lines = [
+      '=== Craft bases: ' + args.base + ' (open ' + open + ', ilvl ' + ilvl + ', ' + args.league + ') ===',
+      formatRateSnapshot(rates),
+      'Listings: ' + result.total + '; cap ' + capDiv + ' divine',
+      summary.fourth !== undefined ? '4th lot: ' + toDiv(summary.fourth) + ' div' : 'No priced lots',
+      'Search: ' + getTradeSearchUrl(args.league, result.id),
+      '',
+    ];
+    for (let i = 0; i < Math.min(summary.priced.length, 10); i += 1) {
+      const { listing, chaos } = summary.priced[i];
+      lines.push((i + 1) + '. ' + (listing.item.name || listing.item.typeLine) + ' ilvl ' + (listing.item.ilvl ?? '?') + ' - ' + toDiv(chaos) + ' div');
+    }
+    lines.push('', 'Note: bench legality/cost is not checked; verify ilvl and groups before crafting.');
+    return { content: [{ type: 'text' as const, text: lines.join('\n') }] };
+  });
 }

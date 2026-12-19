@@ -1,9 +1,9 @@
 # Path of Building MCP Server
 
-> **This fork targets Path of Exile 2** (client **0.5.5h**, PoB2 **0.23.1**). It is the PoE2 port of the upstream server: the same 113 MCP tools, PoE2 data from PoB2 and the installed client, no PoE1 tree/item assumptions.
+> **This fork targets Path of Exile 2** (client **1.0.0c**, PoB2 **0.26.0**). It is the PoE2 port of the upstream server: 141 MCP tools, PoE2 data from PoB2 and the installed client, no PoE1 tree/item assumptions.
 >
-> - Current parity: **91 ok / 8 notSupported / 14 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
-> - Data: `tree05.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
+> - Current parity: **113 ok / 8 notSupported / 20 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
+> - Data: `tree05.json`, `tree10.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
 > - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`); `node tools/poe2/pinnacle.mjs check` verifies the snapshot.
 > - Trade: `generate_shopping_list` and `create_budget_build` price real trade2 bands (4th lot + median) in Exalted/chaos/divine, at most 3 slots per call; the rest are deferred. `npm run test:poe2` is offline and includes import-code/lifecycle; `npm run test:poe2:live` is the opt-in live gate (PASS 2026-11-25: trade2, compare, bands, shopping, budget, import-pobb, network parity 98 ok / 8 notSupported / 7 skipped).
 > - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.
@@ -14,7 +14,7 @@ An MCP (Model Context Protocol) server that enables Claude to analyze, modify, a
 
 Uses an **unmodified [PathOfBuildingCommunity](https://github.com/PathOfBuildingCommunity/PathOfBuilding) source tree** with a compatible LuaJIT interpreter. The server ships its own stdio adapter that loads PoB's `HeadlessWrapper.lua` as a library and drives the calculation engine. It can also locate the engine and Lua modules from a supported macOS PoB installation. Some PoB revisions require a patched interpreter; see [Lua bridge setup](#setting-up-the-lua-bridge).
 
-> **PoE2 0.5.5h compatibility:** This fork targets Path of Building PoE2 data and builds for the 0.5.5h league. Use a current PoB2 install for the matching tree, skills, and item data. Trade calls should always use `get_leagues` instead of hard-coding a challenge-league name.
+> **PoE2 1.0 compatibility:** This fork targets Path of Building PoE2 data and builds for the 1.0 league. Use a current PoB2 install for the matching tree, skills, and item data. Trade calls should always use `get_leagues` instead of hard-coding a challenge-league name.
 
 ---
 
@@ -65,6 +65,17 @@ Uses an **unmodified [PathOfBuildingCommunity](https://github.com/PathOfBuilding
 - **Config State**: View bandit, pantheon, enemy settings
 - **Toggle Conditions**: Charges, buffs (Onslaught, Fortify, Leeching), boss mode
 - **Enemy Tuning**: Set enemy level, resistances, armour, evasion for boss DPS testing
+
+### PoB2 Parity (Lua Bridge)
+- **Sets & Loadouts**: Item, skill and config sets plus loadouts (spec + matching sets), with create/copy/rename/delete/select
+- **Minions**: List and choose the main skill's minions, minion skills, stat sets and item sets; equip/remove items in a minion's set
+- **Power Report**: Run PoB2's own node power report for any stat from `data.powerStatList`, with power and power per path point
+- **Breakdown**: Read the same base/increased/more/conversion/reservation tables PoB2 shows in the Calcs tab
+- **Compare Session**: Import a second build (XML or code), diff stats and config, copy an item or tree spec into the primary build
+- **Tree Versions**: List supported tree versions and convert the loaded tree (Convert / Copy + Convert), including all specs
+- **Share & Character Import**: Generate a PoB2 share code or import a character JSON through PoB2's ImportTab
+- **Calcs & Item DB**: Labeled Calcs rows, local unique/rare item DB search, rune listing/socketing, party buff blocks
+- **Audit**: Point budget, item implicits, gems vs sockets, and mana/life sustain in one call
 
 ### Skill Gem Analysis
 - **Archetype Detection**: Classify builds (Elemental Bow Attack, Summoner, Critical Spell, etc.)
@@ -335,8 +346,8 @@ Finally, update the Claude Desktop configuration above and restart Claude Deskto
 ## Available Tools
 
 With `POB_LUA_ENABLED=true`, `POE_TRADE_ENABLED=true`, and `POE_SESSION_ID` set,
-the server advertises **113 tools**. It advertises **40** with Lua and Trade disabled,
-and **104** with Lua enabled and Trade disabled. Tool discovery is not a guarantee
+the server advertises **141 tools**. It advertises **40** with Lua and Trade disabled,
+and **125** with Lua enabled and Trade disabled. Tool discovery is not a guarantee
 that the required engine, data files, credentials, or network service are usable.
 
 ### XML-Based Tools (Always Available)
@@ -497,6 +508,35 @@ A build with all 3 layers is considered exceptional.
 | `save_config_preset` | Save current config as a named preset |
 | `load_config_preset` | Load a saved config preset |
 | `list_config_presets` | List all saved config presets |
+
+### PoB2 Parity
+
+| Tool | Description |
+|---|---|
+| `pob2_sets` | List/create/copy/rename/delete/select item, skill and config sets |
+| `pob2_loadouts` | List/create/copy/rename/delete/select loadouts (spec + matching sets) |
+| `pob2_minions` | Minion options and selection, minion skill/stat set/item set, equip/remove minion items |
+| `pob2_power_report` | PoB2 node power report for any `powerStatList` stat |
+| `pob2_breakdown` | PoB2 Calcs breakdown lines and tables for a stat |
+| `pob2_compare` | In-memory comparison session: import, summary, config diff, copy item/spec |
+| `list_tree_versions` | Supported tree versions, latest and current |
+| `convert_tree_version` | Convert / Copy + Convert the loaded passive tree (one or all specs) |
+| `export_share_code` | Generate the PoB2 share/import code for the loaded build |
+| `import_character` | Import a character JSON through PoB2's ImportTab and load/save it |
+| `pob2_calcs` | Labeled Calcs sidebar rows plus section names |
+| `pob2_item_db` | Search PoB2's local unique/rare item DB |
+| `pob2_runes` | List, socket or clear runes on an equipped item |
+| `pob2_craft` | List bases, create an item from a base + mods, anoint an equipped item |
+| `pob2_minion_library` | List/search/add/remove spectres and beasts in the build library |
+| `pob2_party` | Read/set/clear/export/import Party-tab buff blocks |
+| `pob2_undo` | Undo, redo or report the items/skills/calcs/config undo buffer |
+| `pob2_audit` | Point budget, item implicits, sockets vs gems, cost sustain |
+| `pob2_builds` | List/rename/copy/delete build files under POB_DIRECTORY |
+| `pob2_trade_band` | PoB2 weighted trade query → 4–20 band, 4th lot and median |
+| `pob2_price_item` | Price an item text as a band (base/name + build weights) |
+| `pob2_craft_base` | Search rare bases with an open affix for a bench craft |
+| `pob2_attribute_node` | List attribute nodes / re-pick Strength-Dexterity-Intelligence |
+| `pob2_simulate` | Volley, reflect and Trauma-survival simulations |
 
 ### Build Validation
 

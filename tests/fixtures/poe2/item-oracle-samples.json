@@ -5,7 +5,7 @@
   },
   {
     "label": "runed-body-armour",
-    "raw": "Rarity: RARE\nTest Cuirass\nSteel Plate\nArmour: 274\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 65\nImplicits: 3\n{enchant}{rune}+60 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+80 to maximum Life"
+    "raw": "Rarity: RARE\nTest Cuirass\nSteel Plate\nArmour: 274\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 65\nImplicits: 3\n{enchant}{rune}+75 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+80 to maximum Life"
   },
   {
     "label": "magic-helmet",
@@ -13,7 +13,7 @@
   },
   {
     "label": "unique-rune-helmet",
-    "raw": "Rarity: UNIQUE\nErian's Cobble\nGuarded Helm\nArmour: 50\nEvasion: 41\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 30\nImplicits: 3\n{enchant}{rune}+60 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+23 to Armour\n+14 to Evasion Rating\n+13 to maximum Energy Shield\n+2 to maximum Life"
+    "raw": "Rarity: UNIQUE\nErian's Cobble\nGuarded Helm\nArmour: 50\nEvasion: 41\nQuality: 20\nSockets: S\nRune: Greater Body Rune\nLevelReq: 30\nImplicits: 3\n{enchant}{rune}+75 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+23 to Armour\n+14 to Evasion Rating\n+13 to maximum Energy Shield\n+2 to maximum Life"
   },
   {
     "label": "rare-ring-implicit",

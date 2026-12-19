@@ -14,13 +14,17 @@ for (const file of process.argv.slice(2)) {
     const lines = raw.split("\n").map((s) => s.trim());
     const name = lines[1] || lines[0] || "?";
     const imp = lines.find((l) => /^Implicits:\s*\d+/.test(l));
-    const n = imp ? Number(imp.match(/\d+/)[0]) : 0;
+    const declared = imp ? Number(imp.match(/\d+/)[0]) : 0;
+    // PoE2 counts socketed runes as implicits ({enchant}{rune}...). Runes are
+    // not part of the 2 base + 2 eldritch legality limit.
+    const runes = lines.filter((l) => l.includes("{rune}")).length;
+    const n = Math.max(0, declared - runes);
     const exarch = lines.filter((l) => l.startsWith("{exarch}")).length;
     const eater = lines.filter((l) => l.startsWith("{eater}")).length;
     const hasExarchItem = lines.some((l) => l === "Searing Exarch Item");
     const hasEaterItem = lines.some((l) => l === "Eater of Worlds Item");
     const problems = [];
-    if (n > LIMIT) problems.push(`Implicits ${n} > ${LIMIT}`);
+    if (n > LIMIT) problems.push(`Implicits ${n} > ${LIMIT}${runes ? ` (excluding ${runes} rune line(s))` : ""}`);
     if (exarch > 1) problems.push(`{exarch} lines ${exarch} > 1`);
     if (eater > 1) problems.push(`{eater} lines ${eater} > 1`);
     if (hasExarchItem && exarch === 0) problems.push("Searing Exarch Item without {exarch}");

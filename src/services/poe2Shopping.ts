@@ -309,7 +309,7 @@ export function formatPoe2ShoppingPlan(
 
   lines.push(
     "",
-    "Not modelled: seller response, 0.5.5h item mods that PoB2 0.23.1 cannot parse, and map-tier availability. Prices are live trade2 listing prices; only the currency rates come from the dated snapshot above.",
+    "Not modelled: seller response, 0.5.5h item mods that PoB2 0.26.0 cannot parse, and map-tier availability. Prices are live trade2 listing prices; only the currency rates come from the dated snapshot above.",
   );
   return lines.join("\n");
 }

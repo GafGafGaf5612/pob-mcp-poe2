@@ -1,19 +1,21 @@
 // GENERATED FILE — do not edit by hand.
 // Produced by scripts/generate-item-format.mjs from Path of Building's
-// src/Classes/Item.lua (PoB 0.23.1 (master)).
+// src/Classes/Item.lua (PoB 0.26.0).
 //
 // Regenerate after updating the PoB checkout:  node scripts/generate-item-format.mjs
 // A diff here is usually a metadata key coming or going with a league mechanic;
 // see src/services/itemParser.ts.
 
 /** Path of Building version these tables were derived from. */
-export const POB_VERSION = "0.23.1 (master)";
+export const POB_VERSION = "0.26.0";
 
 /** Metadata keys PoB recognises on a `Key: value` item line. */
 export const SPEC_KEYS: readonly string[] = [
   "Allow Duplicate Variants",
   "Armour",
   "Attacks per Second",
+  "Base Type Id",
+  "Base Variant",
   "Block chance",
   "Catalyst",
   "CatalystQuality",
@@ -56,13 +58,17 @@ export const SPEC_KEYS: readonly string[] = [
   "Requires Class",
   "Requires Level",
   "Rune",
+  "Runic Ward",
   "Selected Alt Variant",
   "Selected Alt Variant Five",
   "Selected Alt Variant Four",
   "Selected Alt Variant Three",
   "Selected Alt Variant Two",
+  "Selected Base Variant",
   "Selected Variant",
+  "Selected Variant Group",
   "Selected Variants",
+  "Selected Version",
   "Sockets",
   "Source",
   "Spirit",
@@ -72,6 +78,7 @@ export const SPEC_KEYS: readonly string[] = [
   "Unreleased",
   "Upgrade",
   "Variant",
+  "Version",
   "Ward",
   "Weapon Range"
 ];
@@ -92,18 +99,29 @@ export const SPEC_KEY_PATTERNS: readonly { lua: string; regex: string }[] = [
 ];
 
 /** Keys understood inside a `{key:value}` mod-line prefix. */
-export const MOD_LINE_TAGS: readonly string[] = [];
+export const MOD_LINE_TAGS: readonly string[] = [
+  "base",
+  "corruptedRange",
+  "group",
+  "range",
+  "tags",
+  "variant",
+  "version"
+];
 
 /** Boolean `{flag}` markers on a mod line. */
 export const LINE_FLAGS: readonly string[] = [
   "crafted",
   "custom",
   "desecrated",
+  "disabled",
   "enchant",
   "fractured",
   "implicit",
   "mutated",
+  "prefix",
   "rune",
+  "suffix",
   "unscalable"
 ];
 

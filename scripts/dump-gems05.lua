@@ -2,7 +2,7 @@
 -- usage: luajit dump-gems05.lua <Gems.lua> <out.json>
 local gemsPath, outPath = arg[1], arg[2]
 if not gemsPath or not outPath then error("usage: dump-gems05.lua <Gems.lua> <out.json>") end
-package.path = (os.getenv("POB2_ROOT") or "") .. "/lua/?.lua;" .. package.path
+package.path = (os.getenv("POB2_ROOT") or "") .. "/lua/?.lua;" .. (os.getenv("POB2_ROOT") or "") .. "/runtime/lua/?.lua;" .. (os.getenv("POB2_ROOT") or "") .. "/../runtime/lua/?.lua;" .. package.path
 local dkjson = require("dkjson")
 
 local gems = dofile(gemsPath)

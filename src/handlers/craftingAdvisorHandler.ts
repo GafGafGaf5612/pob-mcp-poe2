@@ -100,7 +100,7 @@ export async function handleSuggestCrafting(
     // The advisor's price model is chaos-denominated and its base data comes
     // from poedb (PoE1). Reporting a converted rate here would be fabricated;
     // Plan 3 ports it onto PoE2 crafting data.
-    return notSupported('suggest_crafting', 'its base data and price model are PoE1 (poedb/Chaos); PoB2 0.23.1 ships no PoE2 crafting-data source');
+    return notSupported('suggest_crafting', 'its base data and price model are PoE1 (poedb/Chaos); PoB2 0.26.0 ships no PoE2 crafting-data source');
   }
   return wrapHandler('suggest crafting', async () => {
     const { slot, desired_mods = [], league = 'Standard' } = args;

@@ -20,7 +20,7 @@ const oracle: { pobVersion: string | null; treeVersion: string | null; samples: 
 describe(`itemParser vs PoB2 ${oracle.pobVersion} (tree ${oracle.treeVersion})`, () => {
   it('captured PoE2 samples', () => {
     expect(oracle.samples.length).toBeGreaterThan(0);
-    expect(oracle.pobVersion).toBe('0.23.1');
+    expect(oracle.pobVersion).toBe('0.26.0');
   });
 
   it.each(oracle.samples.map((s) => [s.label, s] as const))('agrees with PoB2: %s', (_label, sample) => {

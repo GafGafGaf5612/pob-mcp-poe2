@@ -1215,6 +1215,308 @@ export function getLuaToolSchemas(): ToolSchema[] {
         required: ["slot"],
       },
     },
+    {
+      name: "pob2_sets",
+      description: "Path of Building 2 item / skill / config sets: list, create, copy, rename, delete or select. Behaviour mirrors the PoB2 tabs: deleting the last set is refused, select recalculates the build, and changes are edited in memory until lua_save_build. USE THIS instead of add_item/select_item_set when you need several gear or skill variants in one build. Limits: does not edit the contents of a set; compare builds are separate.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: ["item", "skill", "config"], description: "Which PoB2 set tab to operate on." },
+          action: { type: "string", enum: ["list", "create", "copy", "rename", "delete", "select"], description: "Operation to perform." },
+          id: { type: ["number", "string"], description: "Set id or exact title for select/rename/delete; source for copy when copy_from is omitted." },
+          name: { type: "string", description: "Name for create/copy/rename." },
+          copy_from: { type: "number", description: "Source set id for copy (default: active set)." },
+          activate: { type: "boolean", description: "For create/copy: switch to the new set (default: create yes, copy no)." },
+        },
+        required: ["kind", "action"],
+      },
+    },
+    {
+      name: "pob2_loadouts",
+      description: "Path of Building 2 loadouts: a loadout is one tree spec plus the matching item, skill and config sets. Mirrors Build.lua NewLoadout/CopyLoadout/RenameLoadout/DeleteLoadout/SetActiveLoadout. A loadout is derived from matching set names, so it is stored in the build XML only through those sets. create makes a new empty spec/sets and activates it, exactly like PoB2; copy duplicates the named loadout. Limits: duplicate names are refused; delete refuses the only remaining spec.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "sync", "reorder", "create", "copy", "rename", "delete", "select"], description: "Operation to perform." },
+          name: { type: "string", description: "Loadout name for create/copy/select/delete; new name for rename." },
+          from: { type: "number", description: "For reorder: 1-based source index." },
+          to: { type: "number", description: "For reorder: 1-based destination index." },
+          copy_from: { type: "string", description: "Source loadout name for copy; old name for rename." },
+          next_name: { type: "string", description: "For delete: loadout to activate after removal." },
+          spec_id: { type: "number", description: "For create: existing spec id to reuse (-1 or omit for a new empty one)." },
+          item_set_id: { type: "number", description: "For create: existing item set id to reuse (-1 or omit for a new one)." },
+          skill_set_id: { type: "number", description: "For create: existing skill set id to reuse (-1 or omit for a new one)." },
+          config_set_id: { type: "number", description: "For create: existing config set id to reuse (-1 or omit for a new one)." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_minions",
+      description: "Path of Building 2 minion controls for the main skill: list the minions, minion skills, stat sets and item sets PoB2 offers, then select a minion, its skill, stat set or item set, and equip/remove an item in that minion's item set. Mirrors the main-skill minion dropdowns in Build.lua and the drag-item-onto-minion flow. Limits: only the main socket group is read; if the skill summons nothing the list is empty.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["options", "select", "set_skill", "set_stat_set", "set_item_set", "equip_item", "remove_item"], description: "Operation to perform." },
+          minion_id: { type: "string", description: "Minion id from action='options' (e.g. 'RaisedZombie')." },
+          skill_index: { type: "number", description: "1-based minion skill index from action='options'." },
+          stat_set_index: { type: "number", description: "1-based stat-set index for the selected minion skill." },
+          item_set_id: { type: "number", description: "Item set id to use for the minion, or to equip into." },
+          item_text: { type: "string", description: "Full PoB item text for equip_item." },
+          slot: { type: "string", description: "Slot name for remove_item (e.g. 'Helmet')." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_power_report",
+      description: "Path of Building 2 power report for passive nodes. action='list' returns data.powerStatList; action='report' runs PoB2's own PowerBuilder coroutine and returns unallocated/allocated normal, notable and keystone nodes ranked by that stat, with power and power per path point, exactly as the Tree tab. USE THIS before buying or pathing to a node. Limits: the report can be expensive on large trees (watch the reported ms); cluster notables are not part of PoE2.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "report"], description: "'list' = available power stats; 'report' = run the report." },
+          stat: { type: "string", description: "Power stat key from action='list' (e.g. CombinedDPS, TotalEHP, Life)." },
+          label: { type: "string", description: "Power stat label from action='list' (e.g. 'Combined DPS')." },
+          limit: { type: "number", description: "Maximum nodes to return (default 50, max 500)." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_breakdown",
+      description: "Path of Building 2 stat breakdown: action='list' returns the keys available in the player or minion calculation, action='get' returns the same text lines and tables PoB2 shows when a Calcs row is expanded (base, increased, more, conversions, reservations, gear slots). USE THIS to explain why a number is what it is. Limits: only the currently calculated build; breakdowns are generated for the stats PoB2 computed, not for arbitrary keys.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "get"], description: "'list' = available keys; 'get' = one key's breakdown." },
+          key: { type: "string", description: "Breakdown key from action='list' (e.g. Life, CombinedDPS, Armour)." },
+          actor: { type: "string", enum: ["player", "minion"], description: "Whose breakdown to read (default: player)." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_compare",
+      description: "Path of Building 2 comparison session: import another build XML or share code, list/select/remove entries, show a stat/tree/item summary, diff configs, and copy a compared item or tree spec into the primary build. Uses PoB2's CompareEntry (no UI chrome) and the same methods as the Compare tab. Limits: the session lives in memory and is not saved in the build XML; importing an XML needs build_name under POB_DIRECTORY.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["import_xml", "import_code", "list", "select", "remove", "summary", "config_diff", "copy_config", "power_report", "items", "skills", "copy_item", "copy_spec", "clear"], description: "Operation to perform." },
+          stat: { type: "string", description: "For power_report: power stat key (e.g. CombinedDPS)." },
+          limit: { type: "number", description: "For power_report: maximum nodes to return (default 50)." },
+          build_name: { type: "string", description: "For import_xml: build file under POB_DIRECTORY." },
+          code: { type: "string", description: "For import_code: PoB share/import code." },
+          label: { type: "string", description: "Display label for the imported build, or power stat label for power_report." },
+          index: { type: "number", description: "Comparison entry index (default: active entry)." },
+          slot: { type: "string", description: "For copy_item: exact PoB slot name, e.g. 'Helmet'." },
+          and_use: { type: "boolean", description: "For copy_item/copy_spec: equip or activate the copied result." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "list_tree_versions",
+      description: "List the tree versions PoB2 supports (GameVersions.lua treeVersionList) with display names, the latest version, and which one the loaded build uses. Use before convert_tree_version.",
+      inputSchema: { type: "object", properties: {} },
+    },
+    {
+      name: "convert_tree_version",
+      description: "Convert the loaded build's passive tree to another PoB2 tree version, exactly like the Tree tab's Convert / Copy + Convert: some passives may be de-allocated because node ids changed. With remove=false the old spec is kept as a new spec; with remove=true it is replaced. Recalculates the build and returns the spec list.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          version: { type: "string", description: "Target version id from list_tree_versions (e.g. '0_5')." },
+          remove: { type: "boolean", description: "true = replace the current spec (Convert); false = keep it as a copy (Copy + Convert, default)." },
+          all: { type: "boolean", description: "Convert every spec in the build, not just the active one (ConvertAllToVersion)." },
+        },
+        required: ["version"],
+      },
+    },
+    {
+      name: "export_share_code",
+      description: "Generate the PoB2 share/import code for the loaded build (base64url of zlib-deflated SaveDB('code')), exactly what the Import/Export tab's Generate button produces. Optionally write the code to a .txt file under POB_DIRECTORY. Limits: the code is in-memory build state; save the XML separately if you need both.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          output_name: { type: "string", description: "Optional file name under POB_DIRECTORY to write the code to." },
+        },
+      },
+    },
+    {
+      name: "import_character",
+      description: "Import a Path of Exile character JSON through PoB2's ImportTab (the bridge method importCharacterJson) and load/save the resulting build. Accepts the character object, its JSON string, or a .json path under POB_DIRECTORY. USE THIS instead of assembling gear by hand when the user supplies an API character. Limits: downloading a character from the account needs the PoB2 account/API auth, which this tool does not perform; provide the JSON.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          character_json: { description: "Character object or JSON string from the PoE API." },
+          character_path: { type: "string", description: "Path under POB_DIRECTORY to a character JSON file." },
+          build_name: { type: "string", description: "Optional .xml name to save the imported build under POB_DIRECTORY." },
+          label: { type: "string", description: "Display label for the loaded build." },
+        },
+      },
+    },
+    {
+      name: "pob2_calcs",
+      description: "Return PoB2's Calcs sidebar rows with labels, raw value and display value (percent/mod handled), plus the Calcs section names. Unlike export_full_stats (raw engine keys), this is the human-readable row set PoB2 shows. Limits: only stats available in BuildDisplayStats; rows whose stat is absent are skipped.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          rows: { type: "boolean", description: "Include stat rows (default true)." },
+          sections: { type: "boolean", description: "Include section labels (default true)." },
+        },
+      },
+    },
+    {
+      name: "pob2_item_db",
+      description: "Search PoB2's local Item DB (main.uniqueDB / main.rareDB) by name/base/type and optionally by slot, or add an entry to the build. Returns requirement levels/attributes and, on request, the raw item text. USE THIS for 'what exists' questions and offline/no-trade checks. Limits: local PoB2 data vintage; rare DB is PoB2's sample set, not the league market; add equips the DB copy, it does not price it.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["search", "add"], description: "Search the DB (default) or add a DB entry to the build." },
+          name: { type: "string", description: "For add: exact DB item name (unique name or rare entry name)." },
+          source: { type: "string", enum: ["unique", "rare", "both"], description: "Which DB to search (default unique)." },
+          query: { type: "string", description: "Case-insensitive substring matched against name/base/type/rarity." },
+          slot: { type: "string", description: "Slot name to filter by, e.g. 'Helmet'." },
+          limit: { type: "number", description: "Maximum rows (default 20, max 200)." },
+          include_raw: { type: "boolean", description: "Include full item text for each result." },
+        },
+      },
+    },
+    {
+      name: "pob2_attribute_node",
+      description: "List attribute nodes on the tree or re-pick an allocated attribute node's stat (Strength/Dexterity/Intelligence), mirroring PoB2's ModifyAttributePopup and PassiveSpec:SwitchAttributeNode. Limits: only allocated attribute nodes can be switched; it does not allocate the node for you.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          node_id: { type: "number", description: "Attribute node id to change. Omit to list attribute nodes." },
+          attribute: { type: "string", enum: ["strength", "dexterity", "intelligence"], description: "New stat for the node." },
+          attribute_index: { type: "number", description: "Alternative to attribute: 1 Strength, 2 Dexterity, 3 Intelligence." },
+        },
+      },
+    },
+    {
+      name: "pob2_simulate",
+      description: "Run an explicit PoE2 combat simulation on the loaded build: volley (7 projectiles/spells per damage type with evade/block/suppression), reflect (18% Mirrored/Punishing vs max hit and recovery) or survive (Trauma self-damage timeline). Assumptions are printed with the result. Limits: enemy damage is set explicitly from PoB2's client tables; reflect prevention is a caller input because PoB2 does not parse 'Prevent +X% of Reflected Damage'; clear360/flask uptime are not ported.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          model: { type: "string", enum: ["volley", "reflect", "survive"], description: "Simulation to run." },
+          monster_level: { type: "number", description: "For volley: monster level (default 80)." },
+          groups: { type: "array", items: { type: "number" }, description: "For reflect: skill group indexes (default: the main group)." },
+          reflection_prevention: {
+            type: "object",
+            description: "For reflect: fraction of reflected damage prevented, e.g. {physical: 0.5, elemental: 0.5}.",
+            properties: { physical: { type: "number" }, elemental: { type: "number" } },
+          },
+          per_trauma: { type: "number", description: "For survive: self-damage per Trauma stack (default from SelfHitDamage)." },
+          max_attacks: { type: "number", description: "For survive: attacks to simulate (default 200)." },
+        },
+        required: ["model"],
+      },
+    },
+    {
+      name: "pob2_runes",
+      description: "List, socket or clear runes on an equipped item using PoB2's rune data and Item:UpdateRunes. Mirrors the Items tab rune dropdowns. Limits: only equipped items; rune legality is PoB2's GetValidRunesForItem; it does not price runes or alter implicits.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "set", "clear"], description: "Operation to perform." },
+          slot: { type: "string", description: "Equipped slot, e.g. 'Helmet'." },
+          index: { type: "number", description: "1-based rune socket index (default 1)." },
+          rune: { type: "string", description: "Rune name for action='set'." },
+        },
+        required: ["action", "slot"],
+      },
+    },
+    {
+      name: "pob2_minion_library",
+      description: "PoB2 spectre/beast library: list what is in the build, search data.spectres by name/category, add or remove an entry, or clear it. Mirrors the Build tab's Manage Spectres / Manage Beasts lists; the library is saved in the build XML. Limits: entries must exist in data.spectres; it does not assign a spectre to a gem (use pob2_minions for the main skill).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: ["spectre", "beast"], description: "Library to operate on (default spectre)." },
+          action: { type: "string", enum: ["list", "search", "add", "remove", "clear"], description: "Operation to perform." },
+          query: { type: "string", description: "For search: substring of the minion name." },
+          category: { type: "string", description: "For search: exact category, e.g. 'Undead' or 'Beast'." },
+          id: { type: "string", description: "Minion id for add/remove, as returned by search/list." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_craft",
+      description: "PoB2 item crafting helpers: list bases from data.itemBases, create an item from a base plus explicit mod lines, anoint an equipped item with a notable, or apply a corruption. Mirrors the Items tab base picker and anointItem. Limits: create_item assembles item text and does not validate affix legality, tiers or item level; corrupt requires the exact modifier lines because PoB2 rolls the random corruption in a UI popup.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list_bases", "create_item", "anoint", "corrupt"], description: "Operation to perform." },
+          query: { type: "string", description: "For list_bases: substring of base name/type." },
+          base_type: { type: "string", description: "For list_bases: exact base type, e.g. 'Helmet'." },
+          limit: { type: "number", description: "For list_bases: maximum rows (default 30)." },
+          base: { type: "string", description: "For create_item: exact base name from list_bases." },
+          name: { type: "string", description: "For create_item: item name (defaults to the base)." },
+          rarity: { type: "string", enum: ["NORMAL", "MAGIC", "RARE", "UNIQUE"], description: "For create_item (default RARE)." },
+          mods: { type: "array", items: { type: "string" }, description: "For create_item: explicit mod lines, exactly as PoB prints them." },
+          quality: { type: "number", description: "For create_item: quality percent." },
+          corrupted: { type: "boolean", description: "For create_item: add the Corrupted line." },
+          slot: { type: "string", description: "For create_item/anoint/corrupt: equip slot, e.g. 'Ring 2' or 'Helmet'." },
+          node: { type: "string", description: "For anoint: notable name, e.g. 'Thick Skin'." },
+          corrupted_mods: { type: "array", items: { type: "string" }, description: "For corrupt: exact corrupted modifier lines (e.g. '+1 to Level of all Skill Gems'). Random corruption stays UI-only." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_party",
+      description: "Read, set, clear, export or import Party-tab buffs: auras, curses, warcries, links, enemy conditions/mods and party-member stats. Values are the same text blocks PoB2's Party tab uses. Limits: import_code expects a party export code; the effects are applied to the loaded build and saved only with lua_save_build.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["get", "set", "clear", "export", "import_code"], description: "Operation to perform." },
+          data: { type: "object", description: "For set: map of aura/curse/warcry/link/enemy_conditions/enemy_mods/party_member_stats to text." },
+          code: { type: "string", description: "For import_code: PoB party export code." },
+          enable_export: { type: "boolean", description: "Turn the Party tab's Export support flag on/off." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_undo",
+      description: "Undo, redo or report the undo buffer of a PoB2 tab that owns one: items, skills, calcs or config. Tree specs have no UndoHandler in PoB2. Limits: per-tab buffers only; it does not undo a saved file.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          tab: { type: "string", enum: ["items", "skills", "calcs", "config"], description: "Tab whose undo buffer to use (default items)." },
+          action: { type: "string", enum: ["status", "undo", "redo"], description: "Operation to perform." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_builds",
+      description: "Manage build files under POB_DIRECTORY: list, rename, copy or delete. Only names inside POB_DIRECTORY are accepted; delete requires confirm=true. Limits: file operations only; it does not load or validate the build.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "rename", "copy", "delete"], description: "Operation to perform." },
+          from: { type: "string", description: "Source build name (relative to POB_DIRECTORY)." },
+          to: { type: "string", description: "Destination build name for rename/copy." },
+          confirm: { type: "boolean", description: "Required for delete." },
+        },
+        required: ["action"],
+      },
+    },
+    {
+      name: "pob2_audit",
+      description: "Buildability audit from PoB2's own state: point budget and spare/over, item implicit count (<=4, {exarch}/{eater} once), gems vs sockets/links, and mana/life cost vs recovery. Complements validate_build with the checks this repo's rules require. Limits: points use PoB2's Build.lua budget, not per-act quest books; slots with no calculated group are skipped.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["all", "points", "items", "sockets", "cost"], description: "Which check to run (default all)." },
+          ceiling: { type: "boolean", description: "For points: require exactly 0 spare common points (ceiling mode)." },
+        },
+      },
+    },
   ];
 }
 
@@ -1805,8 +2107,60 @@ export function getTradeToolSchemas(): ToolSchema[] {
   return [
     {
       name: "find_weighted_trade_items",
-      description: "PoE2: not supported yet (Plan 3). Returns notSupported with the reason; PoB2 has no PoE2 stat-weight generator yet.",
+      description: "Run PoB2's TradeQueryGenerator for a slot and search PoE2 trade2 with its weighted stats. Requires a loaded build and a trade session (POE_TRADE_ENABLED + POE_SESSION_ID). Limits: trade2 caps weighted queries; if it rejects the query as too complex, the highest-weight stats are kept and a warning is returned.",
       inputSchema: { type: "object", properties: { league: { type: "string" }, slot: { type: "string" }, options: { type: "object" }, limit: { type: "number" } }, required: ["league", "slot"] },
+    },
+    {
+      name: "pob2_trade_band",
+      description: "Turn PoB2's weighted trade query into the 4-20 band: tighten the price cap until 4-20 listings remain, then report the 4th-cheapest lot (the band ceiling) and the median, with the trade search link. Prices are converted from the dated poe.ninja snapshot. Requires a loaded build and a trade session. Limits: it prices listings, it does not simulate each listing in PoB (use lua_simulate for that).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          league: { type: "string", description: "Exact league name from get_leagues." },
+          slot: { type: "string", description: "Equipped slot, e.g. 'Helmet', 'Ring 1', 'Weapon 1'." },
+          cap_div: { type: "number", description: "Budget cap in divine (default 10)." },
+          options: { type: "object", description: "Optional overrides passed to PoB2's TradeQueryGenerator." },
+          limit: { type: "number", description: "Listings to fetch (max 20)." },
+        },
+        required: ["league", "slot"],
+      },
+    },
+    {
+      name: "pob2_price_item",
+      description: "Price a concrete item text as a 4-20 band: uniques by name, rares by base plus PoB2's weighted stats, with the 4th-cheapest lot and median. Requires a loaded build and a trade session. Limits: rare explicit rolls are not converted into exact stat filters, so this prices a similar base, not the identical item.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          league: { type: "string", description: "Exact league name from get_leagues." },
+          slot: { type: "string", description: "Equipment slot the item goes in, e.g. 'Helmet'." },
+          item_text: { type: "string", description: "Full item text in PoB/in-game copy format." },
+          cap_div: { type: "number", description: "Budget cap in divine (default 10)." },
+          options: { type: "object", description: "Optional overrides for PoB2's TradeQueryGenerator." },
+          limit: { type: "number", description: "Listings to fetch (max 20)." },
+        },
+        required: ["league", "slot", "item_text"],
+      },
+    },
+    {
+      name: "pob2_craft_base",
+      description: "Find rare bases with an open prefix/suffix for a deterministic bench craft: applies rarity, ilvl, empty-affix and optional key-mod filters, then returns priced listings. This is the search half of tools/trade/craft_base.mjs. Limits: it does NOT check bench legality, bench cost, affix groups or that the finished item is legal; verify those before crafting.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          league: { type: "string", description: "Exact league name from get_leagues." },
+          base: { type: "string", description: "Exact base name, e.g. 'Expert Vaal Cuirass'." },
+          cap_div: { type: "number", description: "Budget cap in divine (default 10)." },
+          open: { type: "string", enum: ["prefix", "suffix", "any"], description: "Which affix slot must be open (default any)." },
+          ilvl: { type: "number", description: "Minimum item level (default 80)." },
+          key_mods: {
+            type: "array",
+            description: "Optional required stats: [{id, min}] using trade2 stat ids.",
+            items: { type: "object", properties: { id: { type: "string" }, min: { type: "number" } }, required: ["id"] },
+          },
+          limit: { type: "number", description: "Listings to fetch (max 20)." },
+        },
+        required: ["league", "base"],
+      },
     },
     {
       name: "search_trade_items",

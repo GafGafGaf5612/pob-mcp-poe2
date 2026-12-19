@@ -2,85 +2,85 @@
   "game": "poe2",
   "source": "Steam Bundles2",
   "clientRoot": "D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2",
-  "indexSha256": "47c172b3aa044ce79409f5b719d57e9048e6f6ae1368f34a3ea6e583a1c94402",
+  "indexSha256": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983",
   "tables": [
     {
       "path": "data/balance/baseitemtypes.datc64",
       "file": "baseitemtypes.datc64",
-      "size": 2828102,
-      "sha256": "4773e9295ef988a709bcbd1b8274b9e90d1d23d01a9fa0f437cb2c2494860be7"
+      "size": 3077473,
+      "sha256": "337b191557a8be6e67de7689d766a6f716d82329bf0657d50fda2b6e37c299e2"
     },
     {
       "path": "data/balance/mods.datc64",
       "file": "mods.datc64",
-      "size": 13996633,
-      "sha256": "7c8af1924e35ef40a261afcbfd6ff4d1a61b738d1c73389afc0bbf6c4a63ab0b"
+      "size": 15463288,
+      "sha256": "f46a2eeaa13b4d2faedbf2fec1f61fd052c1081d86d7cf69cb446b1801b3129a"
     },
     {
       "path": "data/balance/stats.datc64",
       "file": "stats.datc64",
-      "size": 5285186,
-      "sha256": "4026fed8bc9a4e26c06a07a7563b53dbd4b79d47b1086191f6b70f357523008f"
+      "size": 5861776,
+      "sha256": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091"
     },
     {
       "path": "data/balance/tags.datc64",
       "file": "tags.datc64",
-      "size": 107936,
-      "sha256": "26d1167906b91339240a817259ee3cb31b60b6cb8accec1a926919d139f257a2"
+      "size": 110046,
+      "sha256": "b3a457d99b81f9a170823166010d94a0716c1c6ad87096d1f5648a9129b99f4e"
     },
     {
       "path": "data/balance/worldareas.datc64",
       "file": "worldareas.datc64",
-      "size": 429258,
-      "sha256": "376256b188f7e6495f87e5ff4750b6b7a8fc0aa293d1ed032f3a7d19e3043938"
+      "size": 527084,
+      "sha256": "12d917cf08ea41c2d30abc960c025a4d3805188c0e8755b494d57e57af3eeae2"
     },
     {
       "path": "data/balance/monsterresistances.datc64",
       "file": "monsterresistances.datc64",
-      "size": 12356,
-      "sha256": "835de53bf98e568f46b77d5b031c7d75d89943031ec47131aa549e88e87cb536"
+      "size": 13472,
+      "sha256": "0ab47915e741616429c3710c86baa456a498b1fe2c3da7037717a05f664e1c8e"
     },
     {
       "path": "data/balance/monstertypes.datc64",
       "file": "monstertypes.datc64",
-      "size": 173242,
-      "sha256": "f046eb06092e7422eb20ddabc949cdca30ec538a491bf618be94c263e2f12d36"
+      "size": 216336,
+      "sha256": "0ec35e1fb680a61397d7bdeb65f8201f69d58149eaac2fa0e0f356d520e53c20"
     },
     {
       "path": "data/balance/monstervarieties.datc64",
       "file": "monstervarieties.datc64",
-      "size": 4783142,
-      "sha256": "dc2fe21fb36d0677883b921a66e7fd74861ff58632024a23ee23dbabbf6bbfc4"
+      "size": 6044850,
+      "sha256": "a75884025fab2415c5132babb30f9ba0d5c9c5935873e3c958b9ea5052ae8a5f"
     },
     {
       "path": "data/balance/defaultmonsterstats.datc64",
       "file": "defaultmonsterstats.datc64",
       "size": 9596,
-      "sha256": "2c5bb67cc64294785f72b0ded90209b474f824b5d70e69871d73602945fb0ad9"
+      "sha256": "eed7d6de8bd409780a8727f7a41522928faec2afdb5e605dc6d813daad3a19ca"
     },
     {
       "path": "data/balance/monstermapdifficulty.datc64",
       "file": "monstermapdifficulty.datc64",
       "size": 2112,
-      "sha256": "311b40cf5c837e81d4a245204c4f0ac47bb848f98998ddc4cc1a03880a69998d"
+      "sha256": "fd8c2c205d6f84c6eb3ee0da92ee2de694943090aa1eadaa3f38b222859cd135"
     },
     {
       "path": "data/balance/monstermapbossdifficulty.datc64",
       "file": "monstermapbossdifficulty.datc64",
       "size": 9372,
-      "sha256": "3289e6712ce682f4a5bc5b6552e5d3e47895ebcfb3a780f2a543377a78dc84ee"
+      "sha256": "ab58b9eed42478b9093df576154cfc2e4ae394c0c5c26e7b67eb6839d554d12c"
     },
     {
       "path": "data/balance/skillgems.datc64",
       "file": "skillgems.datc64",
-      "size": 392644,
-      "sha256": "22e3e2614edc828f1bdebd38a0f7b5937fc2e60fd1774c2938bfc3c178449300"
+      "size": 484108,
+      "sha256": "c89762fc6e92f8939ff09e06b46e77a1568ac08433adf1d319f10667a8813cc7"
     },
     {
       "path": "data/balance/supportgems.datc64",
       "file": "supportgems.datc64",
-      "size": 110296,
-      "sha256": "3f5ea85da2e635f3f08c21f51862ce2464df92c4fc0764e696749fd04993b5ef"
+      "size": 127612,
+      "sha256": "e8547884f42f7d65ba715f179f2bf1a58c6b779100982254640a41c050aeb79d"
     }
   ]
 }

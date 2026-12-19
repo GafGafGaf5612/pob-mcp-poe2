@@ -34,6 +34,12 @@ const SCALAR_SIZE = {
 
 /** Byte size of one column slot in a datc64 row. */
 export function columnSize(column) {
+  if (column.type === "bytes") {
+    if (!Number.isInteger(column.size) || column.size <= 0) {
+      throw new Error(`bytes column ${column.name ?? "(unnamed)"} needs a positive integer size`);
+    }
+    return column.size * (column.interval ? 2 : 1);
+  }
   const size = column.array ? 16 : SCALAR_SIZE[column.type];
   if (size === undefined) throw new Error(`unknown column type: ${column.type}`);
   return column.interval ? size * 2 : size;

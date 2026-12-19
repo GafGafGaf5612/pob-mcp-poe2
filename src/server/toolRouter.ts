@@ -26,7 +26,7 @@ import { handleGetConfig, handleSetConfig, handleSetEnemyStats, handleSaveConfig
 import { handleValidateBuild } from "../handlers/validationHandlers.js";
 import { handleExportBuild, handleSaveTree, handleSnapshotBuild, handleListSnapshots, handleRestoreSnapshot, handleExportBuildSummary } from "../handlers/exportHandlers.js";
 import { handleAnalyzeSkillLinks, handleSuggestSupportGems, handleCompareGemSetups, handleValidateGemQuality, handleFindOptimalLinks, handleGemUpgradePath } from "../handlers/skillGemHandlers.js";
-import { handleSearchTradeItems, handleGetItemPrice, handleGetLeagues, handleSearchStats, handleFindResistanceGear, handleCompareTradeItems, handleFindWeightedTradeItems, handleGenerateWeightedTradeQuery } from "../handlers/tradeHandlers.js";
+import { handleSearchTradeItems, handleGetItemPrice, handleGetLeagues, handleSearchStats, handleFindResistanceGear, handleCompareTradeItems, handleFindWeightedTradeItems, handleGenerateWeightedTradeQuery, handlePob2TradeBand, handlePob2PriceItem, handlePob2CraftBase } from "../handlers/tradeHandlers.js";
 import { handleGetCurrencyRates, handleFindArbitrage, handleCalculateTradingProfit } from "../handlers/poeNinjaHandlers.js";
 import { handleSearchClusterJewels, handleAnalyzeClusterJewels, handleAnalyzeBuildClusterJewels } from "../handlers/clusterJewelHandlers.js";
 import { handleGenerateShoppingList } from "../handlers/shoppingListHandlers.js";
@@ -36,8 +36,10 @@ import { handleSuggestWatchersEye } from "../handlers/jewelAdvisorHandlers.js";
 import { handleSuggestCrafting } from "../handlers/craftingAdvisorHandler.js";
 import { handleFindItemUpgrades as handleFindItemUpgradesNew } from "../handlers/itemShoppingHandler.js";
 import { handleCreateNoTradeBuild } from "../handlers/noTradeHandler.js";
+import { handlePob2Sets, handlePob2Loadouts, handlePob2Minions, handlePob2PowerReport, handlePob2Breakdown, handlePob2Compare, handleListTreeVersions, handleConvertTreeVersion, handleExportShareCode, handleImportCharacter, handlePob2Calcs, handlePob2ItemDb, handlePob2Runes, handlePob2Party, handlePob2Undo, handlePob2Audit, handlePob2Builds, handlePob2Craft, handlePob2MinionLibrary, handlePob2AttributeNode } from "../handlers/pob2ParityHandlers.js";
 import { readNamedBuild } from "../utils/namedBuild.js";
 import { handleEvaluateMap, type EvaluateMapArgs } from "../handlers/mapEvaluationHandlers.js";
+import { handlePob2Simulate } from "../handlers/pob2SimulationHandlers.js";
 import * as toolSchemas from "./toolSchemas.js";
 import { handleClassifyItemAffixes, handleListCraftableMods, handleFindAffixTiers } from "../handlers/affixHandlers.js";
 
@@ -679,6 +681,42 @@ export async function routeToolCall(
       if (!args?.league || !args?.slot) throw new Error('find_weighted_trade_items requires league and slot');
       return await handleFindWeightedTradeItems({ tradeClient: deps.tradeClient, statMapper: deps.statMapper || undefined, ninjaClient: deps.ninjaClient, getLuaClient: deps.getLuaClient, ensureLuaClient: deps.ensureLuaClient }, args as Parameters<typeof handleFindWeightedTradeItems>[1]);
 
+    case "pob2_trade_band":
+      if (!deps.tradeClient) throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
+      if (!args?.league || !args?.slot) throw new Error('pob2_trade_band requires league and slot');
+      return await handlePob2TradeBand({ tradeClient: deps.tradeClient, statMapper: deps.statMapper || undefined, ninjaClient: deps.ninjaClient, getLuaClient: deps.getLuaClient, ensureLuaClient: deps.ensureLuaClient }, {
+        league: String(args.league),
+        slot: String(args.slot),
+        cap_div: args.cap_div === undefined ? undefined : Number(args.cap_div),
+        options: args.options as Record<string, unknown> | undefined,
+        limit: args.limit === undefined ? undefined : Number(args.limit),
+      });
+
+    case "pob2_price_item":
+      if (!deps.tradeClient) throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
+      if (!args?.league || !args?.slot || !args?.item_text) throw new Error('pob2_price_item requires league, slot and item_text');
+      return await handlePob2PriceItem({ tradeClient: deps.tradeClient, statMapper: deps.statMapper || undefined, ninjaClient: deps.ninjaClient, getLuaClient: deps.getLuaClient, ensureLuaClient: deps.ensureLuaClient }, {
+        league: String(args.league),
+        slot: String(args.slot),
+        item_text: String(args.item_text),
+        cap_div: args.cap_div === undefined ? undefined : Number(args.cap_div),
+        options: args.options as Record<string, unknown> | undefined,
+        limit: args.limit === undefined ? undefined : Number(args.limit),
+      });
+
+    case "pob2_craft_base":
+      if (!deps.tradeClient) throw new Error('Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.');
+      if (!args?.league || !args?.base) throw new Error('pob2_craft_base requires league and base');
+      return await handlePob2CraftBase({ tradeClient: deps.tradeClient, statMapper: deps.statMapper || undefined, ninjaClient: deps.ninjaClient }, {
+        league: String(args.league),
+        base: String(args.base),
+        cap_div: args.cap_div === undefined ? undefined : Number(args.cap_div),
+        open: args.open as 'prefix' | 'suffix' | 'any' | undefined,
+        ilvl: args.ilvl === undefined ? undefined : Number(args.ilvl),
+        key_mods: args.key_mods as Array<{ id: string; min?: number }> | undefined,
+        limit: args.limit === undefined ? undefined : Number(args.limit),
+      });
+
     case "get_item_price": {
       if (!deps.tradeClient) {
         throw new Error("Trade API is not enabled. Set POE_TRADE_ENABLED=true to enable.");
@@ -936,6 +974,69 @@ export async function routeToolCall(
         include_unobtainable: Boolean(args?.include_unobtainable),
         max_results: args?.max_results === undefined ? undefined : Number(args.max_results),
       });
+
+    case "pob2_sets":
+      return await handlePob2Sets(luaContext, args ?? {});
+
+    case "pob2_loadouts":
+      return await handlePob2Loadouts(luaContext, args ?? {});
+
+    case "pob2_minions":
+      return await handlePob2Minions(luaContext, args ?? {});
+
+    case "pob2_power_report":
+      return await handlePob2PowerReport(luaContext, args ?? {});
+
+    case "pob2_breakdown":
+      return await handlePob2Breakdown(luaContext, args ?? {});
+
+    case "pob2_compare":
+      return await handlePob2Compare(luaContext, args ?? {});
+
+    case "list_tree_versions":
+      return await handleListTreeVersions(luaContext);
+
+    case "convert_tree_version":
+      return await handleConvertTreeVersion(luaContext, args ?? {});
+
+    case "export_share_code":
+      return await handleExportShareCode(luaContext, args ?? {});
+
+    case "import_character":
+      return await handleImportCharacter(luaContext, args ?? {});
+
+    case "pob2_calcs":
+      return await handlePob2Calcs(luaContext, args ?? {});
+
+    case "pob2_item_db":
+      return await handlePob2ItemDb(luaContext, args ?? {});
+
+    case "pob2_runes":
+      return await handlePob2Runes(luaContext, args ?? {});
+
+    case "pob2_attribute_node":
+      return await handlePob2AttributeNode(luaContext, args ?? {});
+
+    case "pob2_simulate":
+      return await handlePob2Simulate(luaContext, args ?? {});
+
+    case "pob2_party":
+      return await handlePob2Party(luaContext, args ?? {});
+
+    case "pob2_undo":
+      return await handlePob2Undo(luaContext, args ?? {});
+
+    case "pob2_audit":
+      return await handlePob2Audit(luaContext, args ?? {});
+
+    case "pob2_builds":
+      return await handlePob2Builds(handlerContext, args ?? {});
+
+    case "pob2_craft":
+      return await handlePob2Craft(luaContext, args ?? {});
+
+    case "pob2_minion_library":
+      return await handlePob2MinionLibrary(luaContext, args ?? {});
 
     default:
       throw new Error(`Unknown tool: ${name}`);

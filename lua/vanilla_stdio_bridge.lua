@@ -506,6 +506,12 @@ handlers.update_tree_delta = function(params)
   return { ok = true, tree = result.tree, droppedNodes = result.droppedNodes }
 end
 
+handlers.switch_attribute_node = function(params)
+  local result, err = BuildOps.switch_attribute_node(params or {})
+  if not result then return { ok = false, error = err } end
+  return { ok = true, result = result }
+end
+
 handlers.set_config = function(params)
   local result, err = BuildOps.set_config(params or {})
   if not result then return { ok = false, error = err } end
@@ -609,6 +615,22 @@ handlers.set_weapon_set = op(BuildOps.set_weapon_set, 'result')
 handlers.set_skill_slot = op(BuildOps.set_skill_slot, 'result')
 handlers.measure_weapon_sets = op(BuildOps.measure_weapon_sets, 'result')
 handlers.select_item_set = op(BuildOps.select_item_set, 'result')
+handlers.set_manage = op(BuildOps.set_manage, 'result')
+handlers.loadout_manage = op(BuildOps.loadout_manage, 'result')
+handlers.minion_options = op(BuildOps.minion_options, 'result')
+handlers.minion_manage = op(BuildOps.minion_manage, 'result')
+handlers.power_report = op(BuildOps.power_report, 'result')
+handlers.breakdown = op(BuildOps.breakdown, 'result')
+handlers.compare_manage = op(BuildOps.compare_manage, 'result')
+handlers.list_tree_versions = op(BuildOps.list_tree_versions, 'result')
+handlers.convert_tree_version = op(BuildOps.convert_tree_version, 'result')
+handlers.calcs_rows = op(BuildOps.calcs_rows, 'result')
+handlers.item_db = op(BuildOps.item_db, 'result')
+handlers.runes = op(BuildOps.runes, 'result')
+handlers.party = op(BuildOps.party, 'result')
+handlers.undo_redo = op(BuildOps.undo_redo, 'result')
+handlers.craft = op(BuildOps.craft, 'result')
+handlers.minion_library = op(BuildOps.minion_library, 'result')
 handlers.set_socket_group_enabled = op(BuildOps.set_socket_group_enabled, 'result')
 
 handlers.evaluate_anoint_candidates = evaluate_anoint_candidates

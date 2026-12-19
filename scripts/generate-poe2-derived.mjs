@@ -12,6 +12,7 @@ import path from "node:path";
 import process from "node:process";
 import { createHash } from "node:crypto";
 import { TREE05 } from "../build/data/tree05.generated.js";
+import { TREE10 } from "../build/data/tree10.generated.js";
 import { GEMS05 } from "../build/data/gems05.generated.js";
 
 const { resolveConfiguredPoBLayout } = await import("../build/utils/pobLayout.js").catch((error) => {
@@ -36,7 +37,7 @@ try {
   fail(`cannot resolve the PoB2 install: ${error.message}`);
 }
 if (layout.game !== "poe2") fail("the configured engine is not PoE2");
-const root = layout.root ?? layout.src;
+const root = layout.src ?? layout.root;
 
 function luaNumbers(source, name) {
   const body = source.match(new RegExp(`${name}\\s*=\\s*\\{([^}]*)\\}`))?.[1];
@@ -62,6 +63,9 @@ const damage = damageAll.slice(0, 100);
 const sockets = Object.values(TREE05.nodes)
   .filter((node) => node.isJewelSocket)
   .map((node) => node.id);
+const sockets10 = Object.values(TREE10.nodes)
+  .filter((node) => node.isJewelSocket)
+  .map((node) => node.id);
 const meta = { source: null, pobVersion: layout.version ?? null };
 
 const files = [
@@ -75,6 +79,17 @@ const files = [
       sockets,
     },
     summary: `tree=${Object.keys(TREE05.nodes).length}/${sockets.length} sockets`,
+  },
+  {
+    file: "tree10.json",
+    value: {
+      _meta: { ...meta, source: "TreeData/1_0/tree.lua", nodeCount: Object.keys(TREE10.nodes).length, socketCount: sockets10.length },
+      nodes: TREE10.nodes,
+      classes: TREE10.classes,
+      groups: TREE10.groups,
+      sockets: sockets10,
+    },
+    summary: `tree10=${Object.keys(TREE10.nodes).length}/${sockets10.length} sockets`,
   },
   {
     file: "gems_poe2.json",
@@ -100,10 +115,13 @@ const hashFile = (file) =>
 
 const sources = {
   "src/data/tree05.generated.ts": hashFile(path.resolve("src/data/tree05.generated.ts")),
+  "src/data/tree10.generated.ts": hashFile(path.resolve("src/data/tree10.generated.ts")),
   "src/data/gems05.generated.ts": hashFile(path.resolve("src/data/gems05.generated.ts")),
   "build/data/tree05.generated.js": hashFile(path.resolve("build/data/tree05.generated.js")),
+  "build/data/tree10.generated.js": hashFile(path.resolve("build/data/tree10.generated.js")),
   "build/data/gems05.generated.js": hashFile(path.resolve("build/data/gems05.generated.js")),
   "TreeData/0_5/tree.lua": hashFile(path.join(root, "TreeData", "0_5", "tree.lua")),
+  "TreeData/1_0/tree.lua": hashFile(path.join(root, "TreeData", "1_0", "tree.lua")),
   "Data/Gems.lua": hashFile(path.join(root, "Data", "Gems.lua")),
   "Data/Misc.lua": hashFile(miscPath),
 };

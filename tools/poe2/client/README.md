@@ -26,15 +26,20 @@ node tools/poe2/client/bundle_reader.mjs extract data/balance/tags.datc64 --out 
 
 `--client <root>` or `POE2_CLIENT` overrides the path.
 
-## Verified numbers
+## Verified numbers (client 1.0.0c, 2026-12-19)
 
-- `Bundles2/_.index.bin` — 116,446,613 bytes
-- index SHA-256 — `47c172b3aa044ce79409f5b719d57e9048e6f6ae1368f34a3ea6e583a1c94402`
-- paths — **4,325,204**
-- bundles — **65,055**
-- `data/balance/baseitemtypes.datc64` — **2,828,102 bytes**, SHA-256 `4773e929…4860be7`
+- `Bundles2/_.index.bin` — 142,300,195 bytes
+- index SHA-256 — `9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983`
+- paths — **5,027,170**
+- bundles — **28,333** (1.0 consolidated the bundle layout; 0.5.5h had 65,055)
+- files in the index — **4,915,200**
+- `data/balance/baseitemtypes.datc64` — **3,077,473 bytes**, SHA-256 `337b1915…37c299e2`
 
-Evidence: `builds/2026-11-23_poe2-port/logs/client-bundle-probe.log`.
+Evidence: `tools/data/poe2-client/manifest.json` and the client gate
+(`tests/poe2/client.mjs`) generated from this install. Client version
+**1.0.0c**: `PathOfExileSteam.exe` embeds `tags/1.0.0` and `1.0.0c`
+(Steam `appmanifest_2694490.acf`: buildid 27491293, lastupdated
+2026-12-18T13:32:45Z; exe SHA-256 `e2631a38…292cb8e`).
 
 ## Snapshot
 
@@ -59,14 +64,19 @@ node scripts/generate-client-schema.mjs --check  # offline structural check
 node scripts/generate-client-json.mjs --check    # re-decode and compare hashes
 ```
 
-Client version: **0.5.5h** (`logs/Client.txt`, `poe2_production/tags/0.5.5h`).
+Client version: **1.0.0c** (`PathOfExileSteam.exe` tags/string, see above).
 
 Schema: `poe-tool-dev/dat-schema` release `schema.min.json`, version 7,
-`createdAt 2026-11-18T15:59:01.000Z`, source SHA-256
-`5d598f4c…29c137`. The subset is vendored at
-`tools/data/poe2-client/schema/schema-poe2.json` (158,584 bytes, SHA-256
-`43aa233b…1bc16`); `--check` verifies its manifest hash, the table set and the
+`createdAt 2026-12-17T10:32:21.000Z`, source SHA-256
+`232de549…65ec1623`. The subset is vendored at
+`tools/data/poe2-client/schema/schema-poe2.json` (159,904 bytes, SHA-256
+`93448e3a…7e364691`); `--check` verifies its manifest hash, the table set and the
 derived tables.
+
+The 2026-12-17 schema covers the 1.0.0c rows exactly: `clientTails` is empty
+(`BaseItemTypes` 365 bytes, `MonsterVarieties` 1,046 bytes). The earlier
+1.0.0.1 schema needed opaque tails for `BaseItemTypes` +5 and
+`MonsterVarieties` +16; that workaround is now dormant.
 
 Byte sizes come from `pathofexile-dat` v7 and match the client row lengths
 byte-for-byte for all 11 upstream tables:
@@ -90,11 +100,18 @@ Both row lengths match the client, and row 0 resolves through `Stats` to
 
 Output: `tools/data/poe2-client/json/<table>.json.gz` + `decode-manifest.json`
 (row count, row length, decompressed JSON SHA-256, unknown-type array
-warnings). 13 tables, 49.24 MB of JSON in 1.95 MB of gzip.
+warnings). 13 tables, 56.10 MiB of JSON in 2.22 MiB of gzip.
+
+1.0.0 → 1.0.0c row counts: Mods 18,605 → 18,698 (+93), Stats 30,148 → 30,151
+(+3), MonsterTypes 1,875 → 1,926 (+51), MonsterVarieties 3,453 → 3,465 (+12).
+`BaseItemTypes` (5,921), `Tags` (1,364), `WorldAreas` (558),
+`MonsterResistances` (24), `DefaultMonsterStats` (100),
+`MonsterMapDifficulty` (25), `MonsterMapBossDifficulty` (90), `SkillGems`
+(1,492) and `SupportGems` (734) kept their row counts; the table hashes
+changed for `baseitemtypes`, `mods`, `stats`, `worldareas`, `monstertypes`,
+`monstervarieties` and `skillgems`.
 
 `enumrow` columns decode to the raw client index. The upstream enumeration
 names are shared with PoE1 and can drift between patches, so they are not
 baked into the JSON; `enumName(schema, "ModDomains", 38)` is available when a
 caller accepts that risk.
-
-

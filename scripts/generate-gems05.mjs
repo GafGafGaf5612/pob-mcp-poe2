@@ -27,7 +27,7 @@ const fail = (message) => {
 
 const layout = resolveConfiguredPoBLayout();
 if (layout.game !== "poe2") fail("the configured engine is not PoE2");
-const root = layout.root ?? layout.src;
+const root = layout.src ?? layout.root;
 const gemsLua = path.join(root, "Data", "Gems.lua");
 if (!fs.existsSync(gemsLua)) fail(`missing ${gemsLua}`);
 

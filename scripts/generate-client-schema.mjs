@@ -17,7 +17,9 @@ import {
   SCHEMA_FORMAT,
   TABLE_NAMES,
   referencedEnumerations,
+  tableLayout,
 } from "../tools/poe2/client/schema.mjs";
+import { readDat } from "../tools/poe2/client/datc64.mjs";
 
 const SOURCE = "https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json";
 const OUT_DIR = path.resolve("tools/data/poe2-client/schema");
@@ -85,6 +87,35 @@ if (tables.filter((table) => table.origin === "upstream").length !== UPSTREAM_TA
 }
 if (tables.length !== TOTAL_TABLES) fail(`${tables.length} tables, expected ${TOTAL_TABLES}`);
 
+// A game hotfix can add trailing bytes to a table before dat-schema catches up
+// (1.0.0: BaseItemTypes +5, MonsterVarieties +16). The trailing bytes are not
+// used by any tool, but the row stride must match or every later column reads
+// at the wrong offset. Append them as opaque padding and record the delta so a
+// future schema update simply stops adding it.
+const snapshotDir = path.resolve("tools", "data", "poe2-client");
+const clientTails = [];
+for (let i = 0; i < tables.length; i++) {
+  const table = tables[i];
+  const file = path.join(snapshotDir, `${table.name.toLowerCase()}.datc64`);
+  if (!fs.existsSync(file)) continue;
+  const dat = readDat(fs.readFileSync(file), { name: table.name });
+  const layout = tableLayout(table);
+  if (dat.rowLength === layout.rowLength) continue;
+  if (dat.rowLength < layout.rowLength) {
+    fail(`${table.name}: client row ${dat.rowLength} is shorter than schema ${layout.rowLength}`);
+  }
+  const extra = dat.rowLength - layout.rowLength;
+  tables[i] = {
+    ...table,
+    columns: [
+      ...table.columns,
+      { name: `_client_tail_${table.columns.length}`, type: "bytes", size: extra },
+    ],
+  };
+  clientTails.push(`${table.name}:+${extra}B`);
+  console.log(`client schema: ${table.name} client row ${dat.rowLength} > schema ${layout.rowLength}; appended ${extra} trailing byte(s)`);
+}
+
 const enums = referencedEnumerations(tables);
 const enumerations = source.enumerations.filter((enumeration) => enums.has(enumeration.name));
 for (const name of enums) {
@@ -121,6 +152,7 @@ fs.writeFileSync(
       upstream: UPSTREAM_TABLES,
       derived: tables.length - UPSTREAM_TABLES,
       enumerations: enumerations.length,
+      clientTails,
       generatedAt: new Date().toISOString(),
     },
     null,

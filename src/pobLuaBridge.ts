@@ -224,6 +224,188 @@ interface ItemSetList {
   activeItemSetId: number;
 }
 
+/** PoB2 parity: item / skill / config set list. */
+export interface Pob2SetEntry {
+  id: number;
+  title: string;
+  active: boolean;
+}
+
+export interface Pob2SetList {
+  kind: string;
+  label?: string;
+  sets: Pob2SetEntry[];
+  activeId?: number;
+}
+
+export interface Pob2LoadoutEntry {
+  name: string;
+  specId?: number;
+  itemSetId?: number;
+  skillSetId?: number;
+  configSetId?: number;
+  active: boolean;
+}
+
+export interface Pob2LoadoutList {
+  loadouts: Pob2LoadoutEntry[];
+  count: number;
+}
+
+export interface Pob2MinionOptions {
+  activeSkill?: string;
+  groupLabel?: string;
+  groupIndex?: number;
+  minionHasItemSet: boolean;
+  minionList: Array<{ id: string; name: string; category?: string; hasItemSet?: boolean }>;
+  minionSkills: Array<{ index: number; name: string }>;
+  statSets: Array<{ index: number; label: string }>;
+  itemSets: Array<{ id: number; title: string }>;
+  current: { minionId?: string; skillIndex?: number; statSetIndex?: number; itemSetId?: number };
+  minionCombinedDPS?: number;
+}
+
+export interface Pob2PowerStatEntry {
+  label: string;
+  stat?: string;
+  combinedOffDef: boolean;
+  ignoreForNodes: boolean;
+  ignoreForItems: boolean;
+  lowerIsBetter: boolean;
+}
+
+export interface Pob2PowerNode {
+  id: number;
+  name?: string;
+  type?: string;
+  power: number;
+  pathPower: number;
+  pathDist: number;
+  allocated: boolean;
+  offence?: number;
+  defence?: number;
+}
+
+export interface Pob2PowerReport {
+  stat?: string;
+  label: string;
+  combinedOffDef: boolean;
+  total: number;
+  returned: number;
+  ms: number;
+  steps: number;
+  nodes: Pob2PowerNode[];
+}
+
+export interface Pob2BreakdownTable {
+  kind: string;
+  label?: string;
+  footer?: string;
+  columns: Array<{ label: string; key: string }>;
+  rows: Array<Record<string, string | number | boolean>>;
+}
+
+export interface Pob2Breakdown {
+  actor: string;
+  key?: string;
+  lines?: string[];
+  radius?: unknown;
+  tables?: Pob2BreakdownTable[];
+  hasModList?: boolean;
+  count?: number;
+  keys?: Array<{ key: string; lines: number; radius: boolean; hasTable: boolean }>;
+}
+
+export interface Pob2CompareEntry {
+  index: number;
+  label: string;
+  combinedDPS?: number;
+  totalDPS?: number;
+  totalEHP?: number;
+  active?: boolean;
+}
+
+export interface Pob2CompareList {
+  entries: Pob2CompareEntry[];
+  count: number;
+  activeIndex: number;
+}
+
+export interface Pob2AttributeNodeResult {
+  action: "list" | "set";
+  nodes?: Array<{ nodeId: number; name?: string; allocated: boolean; attributeIndex?: number; attribute?: string }>;
+  nodeId?: number;
+  attributeIndex?: number;
+  attribute?: string;
+  tree?: TreeState;
+}
+
+export interface Pob2TreeVersions {
+  versions: Array<{ id: string; display: string; latest: boolean; current: boolean }>;
+  latest: string;
+  current?: string;
+}
+
+export interface Pob2CalcsRows {
+  rows: Array<{ stat: string; label: string; value: number; display: number; fmt?: string; flag?: string; lowerIsBetter?: boolean }>;
+  count: number;
+  sections: Array<{ id: string; label: string; subsections: string[] }>;
+}
+
+export interface Pob2ItemDbEntry {
+  source: string;
+  name: string;
+  baseName?: string;
+  type?: string;
+  rarity?: string;
+  level?: number;
+  str?: number;
+  dex?: number;
+  int?: number;
+  raw?: string;
+}
+
+export interface Pob2ItemDb {
+  action?: string;
+  total?: number;
+  returned?: number;
+  items?: Pob2ItemDbEntry[];
+  name?: string;
+  baseName?: string;
+  slot?: string;
+  id?: string;
+  raw?: string;
+}
+
+export interface Pob2Rune {
+  name: string;
+  type?: string;
+  lines?: string[];
+}
+
+export interface Pob2Runes {
+  slot: string;
+  item?: string;
+  socketCount: number;
+  runes: string[];
+  valid: Pob2Rune[];
+}
+
+export interface Pob2Party {
+  enableExportBuffs: boolean;
+  data?: Record<string, string>;
+  exports?: Record<string, string>;
+  imported?: number;
+}
+
+export interface Pob2UndoStatus {
+  tab: string;
+  canUndo: boolean;
+  canRedo: boolean;
+  undoDepth: number;
+  redoDepth: number;
+}
+
 /** get_config / set_config .config */
 export interface ConfigValues {
   [key: string]: string | number | boolean | undefined;
@@ -684,8 +866,13 @@ export class PoBLuaApiClient {
 
       // Read lines until we get valid JSON response
       // Skip non-JSON lines (like "LOADING", warnings, etc.)
+      // PoB2 0.26.0 leaves a ConPrintf debug line in CalcPerform.lua:1620
+      // ("minionTypes: ..."), emitted once per calculation pass: a single
+      // find_best_anointment call on the reference build produced 10,430
+      // non-JSON lines before the JSON reply. Keep a hard cap for protocol
+      // safety, but large enough to ride out that upstream noise.
       let attempts = 0;
-      const maxAttempts = 10000;
+      const maxAttempts = 200000;
 
       while (attempts < maxAttempts) {
         let line: string;
@@ -1026,6 +1213,12 @@ async setTree(params: {
     };
   }
 
+  async switchAttributeNode(params: { nodeId?: number; attributeIndex?: number }): Promise<Pob2AttributeNodeResult> {
+    const res = await this.send({ action: "switch_attribute_node", params });
+    if (!res.ok) throw new Error(res.error || "switch_attribute_node failed");
+    return res.result as Pob2AttributeNodeResult;
+  }
+
   /**
    * `unrecognisedLines` is present only for an item substitution: the lines PoB
    * could not parse, which contribute nothing to `output`.
@@ -1163,6 +1356,102 @@ async setTree(params: {
     const res = await this.send({ action: "select_item_set", params: { id } });
     if (!res.ok) throw new Error(res.error || "select_item_set failed");
     return res.result as ItemSetList;
+  }
+
+  async setManage(params: Record<string, unknown>): Promise<Pob2SetList> {
+    const res = await this.send({ action: "set_manage", params });
+    if (!res.ok) throw new Error(res.error || "set_manage failed");
+    return res.result as Pob2SetList;
+  }
+
+  async loadoutManage(params: Record<string, unknown>): Promise<Pob2LoadoutList> {
+    const res = await this.send({ action: "loadout_manage", params });
+    if (!res.ok) throw new Error(res.error || "loadout_manage failed");
+    return res.result as Pob2LoadoutList;
+  }
+
+  async minionOptions(): Promise<Pob2MinionOptions> {
+    const res = await this.send({ action: "minion_options" });
+    if (!res.ok) throw new Error(res.error || "minion_options failed");
+    return res.result as Pob2MinionOptions;
+  }
+
+  async minionManage(params: Record<string, unknown>): Promise<Pob2MinionOptions> {
+    const res = await this.send({ action: "minion_manage", params });
+    if (!res.ok) throw new Error(res.error || "minion_manage failed");
+    return res.result as Pob2MinionOptions;
+  }
+
+  async powerReport(params: Record<string, unknown>): Promise<Pob2PowerReport | { stats: Pob2PowerStatEntry[] }> {
+    const res = await this.send({ action: "power_report", params });
+    if (!res.ok) throw new Error(res.error || "power_report failed");
+    return res.result as Pob2PowerReport | { stats: Pob2PowerStatEntry[] };
+  }
+
+  async breakdown(params: Record<string, unknown>): Promise<Pob2Breakdown> {
+    const res = await this.send({ action: "breakdown", params });
+    if (!res.ok) throw new Error(res.error || "breakdown failed");
+    return res.result as Pob2Breakdown;
+  }
+
+  async compareManage(params: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const res = await this.send({ action: "compare_manage", params });
+    if (!res.ok) throw new Error(res.error || "compare_manage failed");
+    return res.result as Record<string, unknown>;
+  }
+
+  async calcsRows(params: Record<string, unknown> = {}): Promise<Pob2CalcsRows> {
+    const res = await this.send({ action: "calcs_rows", params });
+    if (!res.ok) throw new Error(res.error || "calcs_rows failed");
+    return res.result as Pob2CalcsRows;
+  }
+
+  async itemDb(params: Record<string, unknown> = {}): Promise<Pob2ItemDb> {
+    const res = await this.send({ action: "item_db", params });
+    if (!res.ok) throw new Error(res.error || "item_db failed");
+    return res.result as Pob2ItemDb;
+  }
+
+  async runes(params: Record<string, unknown>): Promise<Pob2Runes> {
+    const res = await this.send({ action: "runes", params });
+    if (!res.ok) throw new Error(res.error || "runes failed");
+    return res.result as Pob2Runes;
+  }
+
+  async party(params: Record<string, unknown> = {}): Promise<Pob2Party> {
+    const res = await this.send({ action: "party", params });
+    if (!res.ok) throw new Error(res.error || "party failed");
+    return res.result as Pob2Party;
+  }
+
+  async minionLibrary(params: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const res = await this.send({ action: "minion_library", params });
+    if (!res.ok) throw new Error(res.error || "minion_library failed");
+    return res.result as Record<string, unknown>;
+  }
+
+  async craft(params: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const res = await this.send({ action: "craft", params });
+    if (!res.ok) throw new Error(res.error || "craft failed");
+    return res.result as Record<string, unknown>;
+  }
+
+  async undoRedo(params: Record<string, unknown> = {}): Promise<Pob2UndoStatus> {
+    const res = await this.send({ action: "undo_redo", params });
+    if (!res.ok) throw new Error(res.error || "undo_redo failed");
+    return res.result as Pob2UndoStatus;
+  }
+
+  async listTreeVersions(): Promise<Pob2TreeVersions> {
+    const res = await this.send({ action: "list_tree_versions" });
+    if (!res.ok) throw new Error(res.error || "list_tree_versions failed");
+    return res.result as Pob2TreeVersions;
+  }
+
+  async convertTreeVersion(params: { version: string; remove?: boolean; all?: boolean }): Promise<Record<string, unknown>> {
+    const res = await this.send({ action: "convert_tree_version", params });
+    if (!res.ok) throw new Error(res.error || "convert_tree_version failed");
+    return res.result as Record<string, unknown>;
   }
 
   async stop(): Promise<void> {

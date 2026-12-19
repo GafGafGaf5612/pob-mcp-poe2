@@ -5,7 +5,11 @@ describe("TreeService on the PoE2 0_5 tree", () => {
     const service = new TreeService({} as never);
     const tree = await service.getTreeData("0_5");
 
-    expect(tree.nodes.size).toBe(4912);
+    expect(tree.nodes.size).toBe(4914);
+
+    const tree10 = await service.getTreeData("1_0");
+    expect(tree10.nodes.size).toBe(5422);
+    expect(tree10.nodes.get("65193")?.name).toBe("Viciousness");
 
     const vicio = tree.nodes.get("65193");
     expect(vicio?.name).toBe("Viciousness");

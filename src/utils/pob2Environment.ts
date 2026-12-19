@@ -16,7 +16,7 @@ export interface PoE2Layout {
   version: string | null;
 }
 
-const REQUIRED_POB2_VERSION = "0.23.1";
+const REQUIRED_POB2_VERSION = "0.26.0";
 
 const exists = (p: string): boolean => {
   try {

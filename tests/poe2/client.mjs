@@ -10,13 +10,13 @@ import { readDat, decodeTable } from "../../tools/poe2/client/datc64.mjs";
 const gameRoot = process.env.POE2_CLIENT || "D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2";
 const { index, readFile, paths } = await openClient({ gameRoot });
 assert.ok(index.fileCount > 4_000_000, `file count ${index.fileCount}`);
-assert.ok(index.bundleFiles.length > 60_000, `bundle count ${index.bundleFiles.length}`);
+assert.ok(index.bundleFiles.length > 20_000, `bundle count ${index.bundleFiles.length}`);
 assert.ok(paths.includes("data/balance/baseitemtypes.datc64"));
 const data = readFile("data/balance/baseitemtypes.datc64");
-assert.equal(data.length, 2_828_102);
+assert.equal(data.length, 3_077_473);
 assert.equal(
   createHash("sha256").update(data).digest("hex"),
-  "4773e9295ef988a709bcbd1b8274b9e90d1d23d01a9fa0f437cb2c2494860be7",
+  "337b191557a8be6e67de7689d766a6f716d82329bf0657d50fda2b6e37c299e2",
 );
 console.log(`PASS client: ${index.fileCount} files, ${index.bundleFiles.length} bundles, baseitemtypes ${data.length} bytes`);
 
@@ -44,18 +44,18 @@ const schema = loadSchema();
 assert.equal(schema.metadata.sourceVersion, 7);
 assert.equal(schema.tables.length, 13);
 const base = schema.tables.find((t) => t.name === "BaseItemTypes");
-assert.equal(tableLayout(base).rowLength, 360);
+assert.equal(tableLayout(base).rowLength, 365);
 assert.equal(schema.tables.filter((t) => t.origin === "derived").length, 2);
 const schemaCheck = spawnSync(process.execPath, [resolve("scripts/generate-client-schema.mjs"), "--check"], {
   encoding: "utf8",
 });
 assert.equal(schemaCheck.status, 0, schemaCheck.stderr);
 assert.match(schemaCheck.stdout, /client schema: up to date \(13 tables\)/);
-console.log("PASS client schema: 13 tables, BaseItemTypes 360 bytes");
+console.log("PASS client schema: 13 tables, BaseItemTypes 365 bytes (schema matches client row)");
 
 const readSnapshot = (file) => fs.readFileSync(`tools/data/poe2-client/${file}`);
 const tagsDat = readDat(readSnapshot("tags.datc64"), { name: "Tags" });
-assert.equal(tagsDat.rowCount, 1339);
+assert.equal(tagsDat.rowCount, 1364);
 assert.equal(tagsDat.rowLength, 44);
 const tags = decodeTable(tagsDat, tableLayout(schema.tables.find((t) => t.name === "Tags")));
 assert.equal(tags.rows[0].Id, "default");
@@ -66,14 +66,14 @@ const mmd = decodeTable(
   tableLayout(DERIVED_TABLES.find((t) => t.name === "MonsterMapDifficulty")),
 );
 assert.equal(mmd.rows[0].MapLevel, 66);
-assert.equal(mmd.rows[0].StatsKey1, 2396);
+assert.equal(mmd.rows[0].StatsKey1, 2375);
 
 const stats = decodeTable(
   readDat(readSnapshot("stats.datc64"), { name: "Stats" }),
   tableLayout(schema.tables.find((t) => t.name === "Stats")),
 );
-assert.equal(stats.rows[2396].Id, "map_hidden_monster_life_+%_final");
-assert.equal(stats.rows[2397].Id, "map_hidden_monster_damage_+%_final");
+assert.equal(stats.rows[2375].Id, "map_hidden_monster_life_+%_final");
+assert.equal(stats.rows[2376].Id, "map_hidden_monster_damage_+%_final");
 
 const mv = decodeTable(
   readDat(readSnapshot("monstervarieties.datc64"), { name: "MonsterVarieties" }),
@@ -89,7 +89,7 @@ const wa = decodeTable(
   tableLayout(schema.tables.find((t) => t.name === "WorldAreas")),
 );
 const hideout = wa.rows.find((r) => r.Id === "PersonalHideout");
-assert.equal(hideout.AreaLevel, 0);
+assert.equal(hideout.AreaLevel, 1);
 assert.equal(hideout.IsMapArea, false);
 console.log("PASS client datc64: Tags, map difficulty, Stats ids, MonsterVarieties, WorldAreas");
 
@@ -102,7 +102,7 @@ assert.match(jsonCheck.stdout, /client json: up to date \(13 tables\)/);
 const { loadTable } = await import("../../tools/poe2/client/decoded.mjs");
 assert.equal(loadTable("Tags")[0].Id, "default");
 assert.equal(loadTable("MonsterMapDifficulty")[0].MapLevel, 66);
-assert.equal(loadTable("MonsterVarieties").length, 2794);
+assert.equal(loadTable("MonsterVarieties").length, 3465);
 console.log("PASS client json: 13 tables decoded");
 
 // Array elements keep their own stride: a Tags row must resolve to real tags,

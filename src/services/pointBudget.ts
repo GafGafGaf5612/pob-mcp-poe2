@@ -3,7 +3,7 @@
  *
  * PoB2 counts common and weapon-set nodes together (`PassiveSpec:CountAllocNodes`)
  * and allows `99 + questPoints + ExtraPoints` common points, where questPoints
- * is the sum of `Data/QuestRewards.lua` (24 in 0.23.1). Ascendancy and
+ * is the sum of `Data/QuestRewards.lua` (24 in 0.26.0). Ascendancy and
  * secondary-ascendancy pools are separate and capped at 8 each.
  */
 export interface PointBudgetInput {
