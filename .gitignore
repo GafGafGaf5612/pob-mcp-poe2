@@ -4,7 +4,11 @@ dist/
 coverage/
 builds/
 .poe-session.env
+.env
+.env.local
 .mcp.json
 *.log
 __MACOSX/
 .superpowers/
+.DS_Store
+Thumbs.db

@@ -1,24 +1,65 @@
-# Path of Building MCP Server
+# Path of Exile 2 MCP Server — PoB2 Build Engine for AI Agents
 
-> **This fork targets Path of Exile 2** (client **1.0.0c**, PoB2 **0.26.0**). It is the PoE2 port of the upstream server: 141 MCP tools, PoE2 data from PoB2 and the installed client, no PoE1 tree/item assumptions.
->
-> - Current parity: **113 ok / 8 notSupported / 20 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`).
-> - Data: `tree05.json`, `tree10.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` (see `tools/data/README-poe2.md`).
-> - Client tables: 13 decoded `.datc64` tables in `tools/data/poe2-client/` (see `tools/poe2/client/README.md`); `node tools/poe2/pinnacle.mjs check` verifies the snapshot.
-> - Trade: `generate_shopping_list` and `create_budget_build` price real trade2 bands (4th lot + median) in Exalted/chaos/divine, at most 3 slots per call; the rest are deferred. `npm run test:poe2` is offline and includes import-code/lifecycle; `npm run test:poe2:live` is the opt-in live gate (PASS 2026-11-25: trade2, compare, bands, shopping, budget, import-pobb, network parity 98 ok / 8 notSupported / 7 skipped).
-> - Reports and plans: `docs/superpowers/reports/`, `docs/superpowers/plans/`.
->
-> Setup: `POB_GAME=poe2`, `POB2_ROOT` pointing at the PoB2 install, `POB_DIRECTORY` at this repo's `builds/`.
+[![Path of Exile 2](https://img.shields.io/badge/Path%20of%20Exile%202-1.0.0c-af6025?style=flat-square)](#)
+[![PoB2](https://img.shields.io/badge/PoB2-0.26.0-f0b90b?style=flat-square)](#)
+[![MCP tools](https://img.shields.io/badge/MCP-141%20tools-6e56cf?style=flat-square)](#available-tools)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](#quick-start)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
 
-An MCP (Model Context Protocol) server that enables Claude to analyze, modify, and optimize Path of Building builds using PoB's actual calculation engine.
+**pob-mcp-poe2** is a free, open-source **MCP (Model Context Protocol) server for Path of Exile 2**. It connects AI assistants — **Claude Desktop, Claude Code, Cursor, Windsurf, VS Code** and any MCP-compatible client — to **[Path of Building 2 (PoB2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** and gives them **141 tools** backed by PoB2's real calculation engine and **Path of Exile 2 1.0.0c** game data.
 
-Uses an **unmodified [PathOfBuildingCommunity](https://github.com/PathOfBuildingCommunity/PathOfBuilding) source tree** with a compatible LuaJIT interpreter. The server ships its own stdio adapter that loads PoB's `HeadlessWrapper.lua` as a library and drives the calculation engine. It can also locate the engine and Lua modules from a supported macOS PoB installation. Some PoB revisions require a patched interpreter; see [Lua bridge setup](#setting-up-the-lua-bridge).
+Ask your AI agent to analyze a build, recalculate DPS/EHP, plan passive tree changes, socket runes, price rare gear on the PoE2 trade market, check boss readiness, or build a leveling plan — with numbers from PoB2 instead of guesses.
 
-> **PoE2 1.0 compatibility:** This fork targets Path of Building PoE2 data and builds for the 1.0 league. Use a current PoB2 install for the matching tree, skills, and item data. Trade calls should always use `get_leagues` instead of hard-coding a challenge-league name.
+## Status
 
----
+| | |
+|---|---|
+| **Game** | Path of Exile 2 **1.0.0c** |
+| **Engine** | Path of Building 2 (PoB2) **0.26.0** |
+| **MCP tools** | **141** with Lua bridge + Trade API · **129** with Lua bridge only · **41** XML/data only (measured via `tools/list`) |
+| **Tool parity** | **113 ok / 8 notSupported / 20 skipped / 0 errors** (`node tools/poe2/tool-parity.mjs`) |
+| **Offline tests** | `npm run test:poe2` (no network, no trade session) |
+| **Live gate** | `npm run test:poe2:live` (opt-in; trade2, bands, shopping, budget, PoB2 parity) |
+| **Data** | PoB2-generated JSON (`tree05.json`, `tree10.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json`) + 13 decoded client `.datc64` tables in `tools/data/poe2-client/` |
+| **License** | GPL-3.0 |
 
-**☕ If you find this project helpful, consider [buying me a coffee](https://buymeacoffee.com/ianderse)!**
+## Table of Contents
+
+- [What is pob-mcp-poe2?](#what-is-pob-mcp-poe2)
+- [What can you ask it to do?](#what-can-you-ask-it-to-do)
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Connect your AI client](#connect-your-ai-client)
+- [Configuration](#configuration)
+- [Available tools](#available-tools)
+- [Typical workflows](#typical-workflows)
+- [PoE2 data and accuracy](#poe2-data-and-accuracy)
+- [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
+- [Development and tests](#development-and-tests)
+- [Credits and upstream](#credits-and-upstream)
+- [License](#license)
+
+## What is pob-mcp-poe2?
+
+`pob-mcp-poe2` is the **Path of Exile 2 port of the [pob-mcp](https://github.com/ianderse/pob-mcp) MCP server**. It drives the unmodified **Path of Building 2** engine through a LuaJIT stdio bridge (`lua/headless_pob2.lua`, a repo-owned wrapper that loads PoB2's `Launch.lua`) and exposes its calculations, build files, passive tree, items, skills, runes, trade pricing and client data as MCP tools.
+
+- **Real engine, not approximations:** live DPS, EHP, resistances, spirit, mana sustain and tree changes come from PoB2 itself.
+- **PoE2-first data:** PoE2 1.0.0c client tables (13 decoded `.datc64` tables), PoB2 0.26.0 tree/skill/item data and PoE2 trade2 pricing.
+- **Works with any MCP client:** Claude Desktop, Claude Code, Cursor, Windsurf, VS Code extensions and custom agents.
+- **Offline by default:** build analysis, calculations, tree and item tools need no network. Trade tools are optional.
+- **No trade session required for the core:** Trade API pricing and weighted searches are opt-in via `POE_TRADE_ENABLED=true` and `POE_SESSION_ID`.
+
+## What can you ask it to do?
+
+- *"Load my PoE2 build and show DPS and EHP against pinnacle bosses."*
+- *"Find the best 5 passive nodes I can take with my remaining points."*
+- *"Audit my resistances, spirit, mana sustain and gem links — what breaks first?"*
+- *"Socket the best runes and compare the result with my current gear."*
+- *"Price this rare item on the PoE2 trade market and find upgrades within my budget."*
+- *"Build a no-trade leveling plan for this character."*
+
+Website: [gafgafgaf5612.github.io/pob-mcp-poe2](https://gafgafgaf5612.github.io/pob-mcp-poe2/)
 
 ---
 
@@ -111,31 +152,42 @@ These tools need the corresponding data files from a PoB installation or checkou
 
 ---
 
-## Installation
+## Quick start
 
-Use Node.js 20 or later. CI runs on Node.js 20.
+### Requirements
+
+- **Node.js 20+**
+- **[Path of Building 2 (PoB2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) 0.26.0** (release install or checkout) — required for the live Lua bridge
+- **LuaJIT** 2.1 compatible executable (`POB_CMD`) — required for the Lua bridge
+- Optional: **PoE trade session** (`POE_SESSION_ID`) for authenticated trade tools; the server works without it
+
+### Install
 
 ```bash
-git clone https://github.com/ianderse/pob-mcp.git
-cd pob-mcp
+git clone https://github.com/GafGafGaf5612/pob-mcp-poe2.git
+cd pob-mcp-poe2
 npm install
 npm run build
 ```
 
-## Configuration
+On Windows, set `POB_CMD` to a command-line `luajit.exe` (LuaJIT 2.1 build from July 2026 or later); PoB2's `lua51.dll` alone is not a CLI interpreter.
 
-### Claude Desktop Configuration
+## Connect your AI client
 
-**Mac**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+### Claude Desktop
 
-#### XML-Only (No Lua Bridge)
+Config file:
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+
+Minimal XML/data-only config (no Lua bridge, no PoB2 engine needed):
+
 ```json
 {
   "mcpServers": {
     "pob": {
       "command": "node",
-      "args": ["/absolute/path/to/pob-mcp-server/build/index.js"],
+      "args": ["/absolute/path/to/pob-mcp-poe2/build/index.js"],
       "env": {
         "POB_DIRECTORY": "/path/to/your/Path of Building/Builds"
       }
@@ -144,63 +196,49 @@ npm run build
 }
 ```
 
-#### With the Lua Bridge
-
-On macOS, supported PoB app locations and common builds directories are detected.
-The interpreter is a separate executable: `POB_CMD` defaults to `luajit` on `PATH`.
-Set it to an absolute path when needed, and ensure it supports your PoB revision.
+Full config with the live PoB2 engine:
 
 ```json
 {
   "mcpServers": {
     "pob": {
       "command": "node",
-      "args": ["/absolute/path/to/pob-mcp-server/build/index.js"],
+      "args": ["/absolute/path/to/pob-mcp-poe2/build/index.js"],
       "env": {
         "POB_LUA_ENABLED": "true",
-        "POB_CMD": "/absolute/path/to/pob-compatible/luajit"
+        "POB_GAME": "poe2",
+        "POB2_ROOT": "/path/to/Path of Building Community (PoE2)",
+        "POB_CMD": "/absolute/path/to/luajit",
+        "POB_DIRECTORY": "/absolute/path/to/pob-mcp-poe2/builds",
+        "POE_TRADE_ENABLED": "true",
+        "POE_SESSION_ID": "optional-for-authenticated-trade-tools",
+        "POB_TIMEOUT_MS": "180000"
       }
     }
   }
 }
 ```
 
-For a checkout or a nonstandard engine location, also set `POB_PATH` in that
-`env` object. Override `POB_DIRECTORY` if your builds use another location:
+Notes:
 
-```json
-{
-  "POB_PATH": "/path/to/PathOfBuilding/src",
-  "POB_DIRECTORY": "/path/to/your/Path of Building/Builds"
-}
-```
+- `POB2_ROOT` is the PoB2 root (the folder with `Launch.lua` and `Modules/`) for a release install, or the `src/` folder of a PoB2 checkout (with a sibling `runtime/` directory). If omitted, the server checks the default PoB2 install location for your OS and then `POB_PATH`.
+- `POB_GAME` defaults to `poe2` in this fork.
+- `POB_CMD` is a command-line LuaJIT executable, not a DLL. Check syntax support against your PoB2 revision (see [Setting up the Lua bridge](#setting-up-the-lua-bridge)).
+- Keep `POE_SESSION_ID` out of commits. The cross-platform launcher `run-pob-mcp.mjs` reads it from `.poe-session.env` next to the repo root (already in `.gitignore`).
+- For **Claude Code**, **Cursor**, **Windsurf** or any other MCP client, use the same `command` / `args` / `env` block in that client's MCP configuration. Point `args` at the absolute path of `build/index.js`.
 
-#### A new league before PoB releases it
-
-A new league's passive tree and game data land on PathOfBuilding's `dev` branch days or
-weeks before a release ships them. To use them early, clone `dev` and set `POB_PATH` to
-its `src/`. On macOS the server keeps using the installed app's C modules, so no other
-setup is necessary:
-
-```bash
-git clone --branch dev https://github.com/PathOfBuildingCommunity/PathOfBuilding.git
-```
-
-```json
-        "POB_PATH": "/path/to/PathOfBuilding/src"
-```
-
-Run `git pull` in the clone to get later fixes, then restart the MCP server. The tree
-tools read passive tree data from the same PoB the Lua bridge runs. A tree version that
-PoB does not have is an error. The server does not substitute another league's tree.
+## Configuration
 
 ### Environment Variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `POB_DIRECTORY` | detected Builds dir | Path to your PoB builds directory |
-| `POB_LUA_ENABLED` | `false` | Set `"true"` to enable Lua bridge |
-| `POB_PATH` | installed PoB app, else `~/Projects/PathOfBuilding/src` | `src/` of a stock PathOfBuilding checkout. Usually unnecessary: an installed PoB is detected automatically (`POB_FORK_PATH` is a legacy alias) |
+| `POB_DIRECTORY` | detected Builds dir | Path to your Path of Building builds directory (this repo uses `builds/`) |
+| `POB_GAME` | `poe2` | Game profile: `poe2` (default) or `poe1` (legacy tests only) |
+| `POB_LUA_ENABLED` | `false` | Set `"true"` to enable the Lua bridge (live PoB2 calculations) |
+| `POB2_ROOT` | detected PoB2 install | PoB2 root: release folder with `Launch.lua`/`Modules`, or checkout `src/` with a sibling `runtime/` |
+| `POB2_ALLOW_VERSION_MISMATCH` | `false` | Set `"true"` to bypass the PoB2 `0.26.0` version check (not recommended) |
+| `POB_PATH` | (none) | Legacy fallback path used when `POB2_ROOT` is unset |
 | `POB_CMD` | `luajit` | Compatible LuaJIT executable; resolved through `PATH` unless an absolute path is supplied. Not detected from the app. A path ending in `.py` is a Python launcher script and is run with `POB_PYTHON` |
 | `POB_PYTHON` | `python` (Windows), `python3` | Python used when `POB_CMD` ends in `.py` |
 | `POB_TIMEOUT_MS` | `30000` | Lua request timeout (ms) |
@@ -227,29 +265,29 @@ live stats are not yet synchronized. Another active build is left untouched.
 Affix tools support both current `Data/ModExplicit.lua` and legacy `Data/ModItem.lua`
 installations. Unmatched or ambiguous explicit lines leave remaining slots unknown.
 
-### Setting Up the Lua Bridge
+### Setting up the Lua bridge
 
-#### 1. Locate the PoB engine
+#### 1. Locate PoB2
 
-On macOS, the server recognizes `Path of Building.app` and `PathOfBuilding.app`
-in `/Applications` or `~/Applications`. It prefers the app's writable engine
-under `~/Library/Application Support/PathOfBuildingMac/src`, falling back to the
-bundle's `Contents/Resources/src`. It also uses the app's Lua modules.
+A **release install** is detected automatically at the default PoB2 location:
 
-For a checkout, clone PoB and set `POB_PATH` to its `src/` directory:
+- **Windows:** `%APPDATA%\Path of Building Community (PoE2)`
+- **macOS:** `~/Library/Application Support/Path of Building Community (PoE2)`
+- **Linux:** `~/.local/share/Path of Building Community (PoE2)`
+
+For a **checkout**, clone PoB2 and set `POB2_ROOT` to its `src/` directory (the checkout must have a sibling `runtime/` directory with Lua modules):
 
 ```bash
-git clone https://github.com/PathOfBuildingCommunity/PathOfBuilding.git
-export POB_PATH="/absolute/path/to/PathOfBuilding/src"
+git clone https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git
+export POB2_ROOT="/absolute/path/to/PathOfBuilding-PoE2/src"
 ```
 
-With no detected app and no explicit path, the fallback is
-`~/Projects/PathOfBuilding/src`. Set `POB_DIRECTORY` separately to your builds folder.
+Set `POB_DIRECTORY` separately to your builds folder. The server requires PoB2 **0.26.0** (`REQUIRED_POB2_VERSION` in `src/utils/pob2Environment.ts`); a different version fails with an explicit error unless `POB2_ALLOW_VERSION_MISMATCH=true` is set.
 
 #### 2. Choose a compatible LuaJIT interpreter
 
 The server launches a command-line LuaJIT executable. It does not discover an
-interpreter inside the PoB app or bundle one with this repository.
+interpreter inside the PoB2 app or bundle one with this repository.
 
 For PoB revisions that use standard Lua syntax, system packages are sufficient:
 
@@ -261,93 +299,55 @@ brew install luajit
 sudo apt-get install luajit
 ```
 
-Newer PoB sources can use compound assignment such as `count += 1`. The revision
-recorded by this repo's item-format fixtures (`ed354c2`) uses that syntax in
-[`Modules/Main.lua`](https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/ed354c2/src/Modules/Main.lua).
-LuaJIT v2.1 builds from July 2026 on parse it (commit `a2ce8114`), and so does the
-current Homebrew `luajit`. With an older system package, supply a newer or patched
-interpreter and set `POB_CMD` to its path. This repository does not provide an
-installer for it.
-On Windows, a CLI executable is still required; PoB's `lua51.dll` alone is not a
-command-line interpreter.
+Newer PoB2 / PoB sources can use compound assignment such as `count += 1`. LuaJIT v2.1 builds from July 2026 on parse it (commit `a2ce8114`), and so does the current Homebrew `luajit`. With an older system package, supply a newer or patched interpreter and set `POB_CMD` to its path. This repository does not provide an installer for it.
+On Windows, a CLI executable is still required; PoB's `lua51.dll` alone is not a command-line interpreter.
 
 Check the chosen interpreter against your engine before configuring the server:
 
 ```bash
 export POB_CMD="/absolute/path/to/pob-compatible/luajit"
 "$POB_CMD" -v
-"$POB_CMD" -bl "$POB_PATH/Modules/Main.lua" > /dev/null
+"$POB_CMD" -bl "$POB2_ROOT/Modules/Main.lua" > /dev/null
 ```
 
 The second command only compiles the file. An error such as `'=' expected near '+'`
 means the interpreter cannot parse that PoB revision. Passing this check establishes
-syntax support; the smoke checks below exercise initialization and calculations.
-For a detected macOS app, use its resolved `src/` path as `POB_PATH` in this check.
+syntax support; the tests below exercise initialization and calculations.
+For a release install, use the install root as `POB2_ROOT` in this check.
 
-#### 3. Supply Lua modules for a checkout
+#### 3. Lua modules and the headless wrapper
 
-A recognized macOS app supplies its own Lua modules. A standalone checkout may need
-native modules built for the chosen interpreter and platform. PoB's bundled Windows
-DLLs cannot serve as macOS or Linux modules.
-
-For example, install `lua-utf8` locally with LuaRocks configured for your LuaJIT:
+Release installs ship the Lua modules under `<root>/lua/` and native libraries next to `Launch.lua`; the bridge loads them from `POB2_ROOT`. For a checkout, native modules must be built for your LuaJIT and platform (PoB's bundled Windows DLLs cannot serve as macOS or Linux modules); the bridge searches the checkout's `runtime/` and `~/.luarocks/lib/lua/5.1`. For example:
 
 ```bash
 luarocks --lua-version=5.1 --lua-dir=/path/to/your/luajit-prefix --local install luautf8
 ```
 
-The bridge searches the checkout's `runtime/` and `~/.luarocks/lib/lua/5.1`.
-Follow any missing-module diagnostic for additional dependencies. Windows checkouts
-can use the bundled DLLs with a compatible interpreter and architecture.
+PoB2 release installs omit `HeadlessWrapper.lua`, so this repository ships its own wrapper (`lua/headless_pob2.lua`, forked from PoB2's MIT-licensed `HeadlessWrapper.lua`) and drives `Launch.lua` over stdio without modifying PoB2 source. Use `lua_get_capabilities` for the loaded bridge's action list.
 
-The adapter uses the upstream `HeadlessWrapper.lua` without changing PoB source.
-It runs over stdio in a separate headless process. Use `lua_get_capabilities` for
-the loaded bridge's action list.
+#### 4. Verify
 
-#### 4. Verify and configure your MCP client
-
-After building this project, run:
+After building the project, run the offline PoE2 suite:
 
 ```bash
-npm run test:smoke
+npm run test:poe2
 ```
 
-The smoke tests resolve the engine the same way the server does. They exercise the
-adapter and MCP stdio transport: discovery, capabilities, build loading, snapshots,
-stats, items, skills, reversible tree mutation, configuration, and anointment ranking.
-Some smoke helpers invoke `luajit` by name, including the adapter check in this
-suite. Make the compatible interpreter available as `luajit` on `PATH` as well as
-setting `POB_CMD` for the server.
-
-The additional suites are:
-
-| Command | Checks | Requirements |
-|---|---|---|
-| `npm run test:smoke:offline` | Bridge lifecycle race, persistence, and state truthfulness, including a passive-removal simulation that must change Life | Compatible PoB engine and interpreter; no GUI or live Trade API required |
-| `npm run test:smoke:full` | Blank-build gem editing, file persistence, level changes, tree search, validation, config/snapshot restore, defense and boss readiness | Compatible PoB engine and interpreter |
-| `npm run test:smoke:persistence` | Overwrite protection, cache refresh, snapshot reload, XML notes/masteries, and rejected incomplete imports | Compatible PoB engine and interpreter |
-| `npm run test:smoke:trade` | Live league, stat, item-search, price, resistance-gear, currency-rate, and trading-profit requests through MCP | Network access |
-| `npm run test:smoke:crafting` | Live currency rates and base-mod data through MCP | Compatible PoB engine and interpreter, plus network access |
-| `npm run test:smoke:dossier` | Dossier tree drawing from a build's own spec, and rejection of a missing spec or a stray planned node | LuaJIT and a PoB with tree 3_13 (any current install) |
-
-For the authenticated weighted trade smoke, set your `POE_SESSION_ID` in the shell
-and run:
+It type-checks the project, verifies generated PoE2 data and runs the offline PoE2 test scripts (no network, no trade session). It resolves PoB2 the same way the server does, so `POB2_ROOT` (or the default install location) must point at PoB2 0.26.0. For the opt-in live gate (trade2, bands, shopping, budget, PoB2 parity, tool parity), put your session cookie in `.poe-session.env` as `POE_SESSION_ID=...` and run:
 
 ```bash
-npm run test:smoke:weighted
+npm run test:poe2:live
 ```
 
-This also requires a compatible PoB engine, interpreter, and network access.
-
-Finally, update the Claude Desktop configuration above and restart Claude Desktop.
+Then update your MCP client configuration (above) and restart the client.
 
 ---
 
 ## Available Tools
 
-With `POB_LUA_ENABLED=true`, `POE_TRADE_ENABLED=true`, and `POE_SESSION_ID` set,
-the server advertises **141 tools**. It advertises **40** with Lua and Trade disabled,
-and **125** with Lua enabled and Trade disabled. Tool discovery is not a guarantee
+With `POB_LUA_ENABLED=true` and `POE_TRADE_ENABLED=true` (and `POE_SESSION_ID` set for authenticated trade tools),
+the server advertises **141 tools**. It advertises **41** with Lua and Trade disabled,
+and **129** with Lua enabled and Trade disabled (measured via `tools/list`). Tool discovery is not a guarantee
 that the required engine, data files, credentials, or network service are usable.
 
 ### XML-Based Tools (Always Available)
@@ -649,7 +649,7 @@ Use `analyze_defenses` separately when you need the detailed defensive breakdown
 Check reachability and point cost before applying a suggestion. Simulated stat
 gains alone do not establish a legal allocation.
 
-### Test DPS against Shaper
+### Test DPS against a pinnacle boss
 ```text
 1. lua_load_build (build_name: "MyBuild.xml")
 2. set_enemy_stats (level: 84, fire_resist: 40, cold_resist: 40, lightning_resist: 40)
@@ -667,6 +667,51 @@ before interpreting the stats.
 2. find_best_anointment (slot: "Amulet", focus: "both")
 3. find_weighted_trade_items (league: "Standard", slot: "Amulet")   ← requires POE_TRADE_ENABLED + POE_SESSION_ID
 ```
+
+---
+
+## PoE2 data and accuracy
+
+The fork ships the data it calculates with, so results can be reproduced offline:
+
+- **PoB2 data:** `tree05.json`, `tree10.json`, `gems_poe2.json`, `bases_poe2.json`, `uniques_poe2.json`, `mods_poe2.json`, `monster_dmg_poe2.json`, `rates_poe2.json` under `tools/data/` (see `tools/data/README-poe2.md`).
+- **Client tables:** 13 decoded `.datc64` tables for PoE2 **1.0.0c** in `tools/data/poe2-client/` (`baseitemtypes`, `mods`, `stats`, `worldareas`, `monstertypes`, `monstervarieties`, `skillgems`, `supportgems`, `tags`, `defaultmonsterstats`, `monsterresistances`, `monstermapdifficulty`, `monstermapbossdifficulty`). Verify the snapshot with `node tools/poe2/pinnacle.mjs check` and `node tools/poe2/gem_source_check.mjs`.
+- **PoB2 version:** the Lua bridge requires PoB2 **0.26.0** (`src/utils/pob2Environment.ts`). Other versions fail loudly unless `POB2_ALLOW_VERSION_MISMATCH=true`.
+- **Tool parity:** `node tools/poe2/tool-parity.mjs` runs every advertised tool against the reference PoE2 build. Current result: **113 ok / 8 notSupported / 20 skipped / 0 errors**.
+- **Offline tests:** `npm run test:poe2` (type-check, generated-data checks, PoE2 test scripts). **Live gate:** `npm run test:poe2:live` (trade2, bands, shopping, budget, PoB2 parity, tool parity).
+- **Limits:** the 8 `notSupported` tools are PoE1-only mechanics without a PoE2 equivalent. Trade tools require `POE_TRADE_ENABLED=true`; authenticated weighted searches also require `POE_SESSION_ID`. PoB2's own calculation model remains the source of truth for live stats.
+
+Reports and plans for the port live in `docs/superpowers/reports/` and `docs/superpowers/plans/`.
+
+## FAQ
+
+### What is an MCP server for Path of Exile 2?
+
+An MCP (Model Context Protocol) server exposes tools and data to AI assistants. `pob-mcp-poe2` exposes **Path of Building 2** — build files, the passive tree, items, skills, runes, trade pricing and PoB2's calculation engine — so an AI assistant can analyze and edit PoE2 builds with real numbers.
+
+### How is this different from the upstream pob-mcp?
+
+The upstream [ianderse/pob-mcp](https://github.com/ianderse/pob-mcp) targets Path of Exile 1. This fork targets **Path of Exile 2**: PoE2 1.0.0c client data, PoB2 0.26.0 tree/skill/item data, PoE2 trade2 pricing, runes, PoB2 sets/loadouts/minions/power report/breakdown, and PoE2-specific tests. The MCP server architecture and many tool names are inherited from upstream.
+
+### Do I need the Path of Exile 2 trade API?
+
+No. Build analysis, live calculations, passive tree editing, items, runes and audits work without trade access. Trade tools are optional and enabled with `POE_TRADE_ENABLED=true`; authenticated weighted searches also need `POE_SESSION_ID`.
+
+### Does it work with Claude Desktop, Claude Code and Cursor?
+
+Yes. Any MCP-compatible client that can launch a stdio server works. Use the `command` / `args` / `env` block from [Connect your AI client](#connect-your-ai-client) in Claude Desktop, Claude Code, Cursor, Windsurf or another MCP client.
+
+### Do I need Path of Building 2 installed?
+
+The XML/data-only tools (41 tools) work with build files alone. Live calculations, tree edits, item simulations and PoB2 parity tools require a PoB2 **0.26.0** install or checkout plus a LuaJIT executable (`POB_CMD`) via the Lua bridge.
+
+### Is it free?
+
+Yes. The project is open source under **GPL-3.0**.
+
+### Why do I get a PoB2 version mismatch error?
+
+The bridge is pinned to PoB2 **0.26.0**. Update PoB2, or set `POB2_ROOT` to the matching install/checkout. `POB2_ALLOW_VERSION_MISMATCH=true` bypasses the check for testing but is not supported.
 
 ---
 
@@ -695,46 +740,54 @@ installing a Lua module will not add syntax support. Upgrade LuaJIT or use a
 compatible interpreter, and verify it with the compile-only command in the setup
 section.
 
-**`HeadlessWrapper.lua:1: unexpected symbol near '#'`**
+**`Expected PoB2 0.26.0 at ..., found ...`**
+The configured PoB2 install is missing or has a different version. Update PoB2 to **0.26.0**, or set `POB2_ROOT` to the correct release install / checkout `src/`. `POB2_ALLOW_VERSION_MISMATCH=true` bypasses the check for testing only.
+
+**`Not a Path of Building PoE2 install (Launch.lua/Modules missing)`**
+`POB2_ROOT` must point to a PoB2 release folder containing `Launch.lua` and `Modules/`, or to the `src/` directory of a checkout.
+
+**`unexpected symbol near '#'` (launcher header)**
 PoB's launcher files start with a `#@` line. LuaJIT builds from 20 Oct 2026 on read a
 leading `#` as a line number directive and skip only `#!`. The adapter removes the
 header before it loads these files, so this error means an adapter older than that fix.
 Update this server.
 
 **`Failed to find valid ready banner`**
-`POB_PATH` must point to the directory containing `HeadlessWrapper.lua`:
+`POB2_ROOT` must point to the directory containing `Launch.lua` and `Modules/`:
 ```bash
-ls "$POB_PATH/HeadlessWrapper.lua"   # must exist
-ls "$POB_PATH/Modules/"              # must exist
+ls "$POB2_ROOT/Launch.lua"   # must exist
+ls "$POB2_ROOT/Modules/"     # must exist
 ```
 
 **`Timed out waiting for response`**
-- If startup is slow, increase `POB_TIMEOUT_MS` above its default (try `60000`).
+- If startup is slow, increase `POB_TIMEOUT_MS` above its default (try `60000` or `180000`).
 - Check the server's stderr for missing-module or syntax errors.
-- Run `npm run test:smoke:truthfulness` to exercise the repo-owned adapter against
-  the resolved engine using `POB_CMD`. Run commands from this project's directory.
+- Run `npm run test:poe2` to exercise the repo-owned adapter against the resolved engine.
+  Run commands from this project's directory with `POB2_ROOT` configured.
 
 **Stats don't match PoB GUI**
 - Check bandit/pantheon/enemy settings with `get_config`
 - Ensure the correct tree spec is active in the XML
-- Make sure your PathOfBuilding checkout is up to date
+- Make sure your PoB2 install is 0.26.0 and the build uses the matching tree version
 
 **Bridge becomes unresponsive**
 ```
 lua_stop → wait a moment → lua_start
 ```
-If still unresponsive, restart Claude Desktop.
+If still unresponsive, restart your MCP client.
 
 **Nodes dropped after `lua_set_tree`**
 Nodes must form a valid connected path from the class starting node. Disconnected nodes are silently dropped by PoB. Ensure all intermediate nodes are included.
 
 ---
 
-## Development
+## Development and tests
 
 ```bash
 npm run build   # compile TypeScript
 npm run dev     # watch mode
+npm run test:poe2        # offline PoE2 suite (requires PoB2 0.26.0 in POB2_ROOT or default install)
+npm run test:poe2:live   # opt-in live gate (network + trade session)
 ```
 
 ### Drawing a build's passive tree
@@ -759,7 +812,16 @@ PoB builds are XML files with:
 
 ## Contributing
 
-Issues and pull requests are welcome!
+Issues and pull requests are welcome! When reporting a problem, include your PoE2 client version, PoB2 version, the tool call and the full error text.
+
+## Credits and upstream
+
+This project is a **Path of Exile 2 fork** of [ianderse/pob-mcp](https://github.com/ianderse/pob-mcp). Thanks to Ian and all upstream contributors listed below for the original MCP server architecture and PoB bridge.
+
+- Upstream project: <https://github.com/ianderse/pob-mcp>
+- Path of Building 2 (PoB2): <https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2>
+- Model Context Protocol: <https://modelcontextprotocol.io>
+- PoE2 client data snapshot: client **1.0.0c**, see `tools/data/poe2-client/`
 
 ## Contributors
 

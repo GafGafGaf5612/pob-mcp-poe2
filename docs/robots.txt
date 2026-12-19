@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gafgafgaf5612.github.io/pob-mcp-poe2/sitemap.xml

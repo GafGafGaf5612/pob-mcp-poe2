@@ -1,7 +1,31 @@
 {
   "name": "pob-mcp-server",
   "version": "1.0.1",
-  "description": "MCP server for Path of Building integration",
+  "description": "Path of Exile 2 MCP server for Path of Building 2 (PoB2) — 141 AI tools for build analysis, passive tree, items, runes, trade pricing and boss readiness.",
+  "keywords": [
+    "path-of-exile-2",
+    "poe2",
+    "path-of-building",
+    "pob2",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai",
+    "claude",
+    "claude-desktop",
+    "cursor",
+    "poe2-trade",
+    "build-optimizer"
+  ],
+  "homepage": "https://gafgafgaf5612.github.io/pob-mcp-poe2/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GafGafGaf5612/pob-mcp-poe2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GafGafGaf5612/pob-mcp-poe2/issues"
+  },
+  "license": "GPL-3.0",
   "main": "build/index.js",
   "type": "module",
   "scripts": {

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Path of Exile 2 MCP Server (PoB2) — 141 AI Build Tools</title>
+  <meta name="description" content="Open-source MCP server for Path of Exile 2 and Path of Building 2 (PoB2 0.26): 141 AI tools for builds, passive tree, items, runes and trade pricing.">
+  <meta name="keywords" content="Path of Exile 2 MCP server, PoE2 MCP, Path of Building 2, PoB2 MCP, poe2 build planner, AI PoE2 build, Claude Desktop MCP, Cursor MCP, Model Context Protocol, PoE2 trade API, PoE2 passive tree">
+  <meta name="author" content="GafGafGaf5612">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://gafgafgaf5612.github.io/pob-mcp-poe2/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="pob-mcp-poe2">
+  <meta property="og:title" content="Path of Exile 2 MCP Server (PoB2) — 141 AI Build Tools">
+  <meta property="og:description" content="141 MCP tools for Path of Exile 2 builds backed by Path of Building 2 (PoB2 0.26.0) and PoE2 1.0.0c data. Claude, Cursor and any MCP client.">
+  <meta property="og:url" content="https://gafgafgaf5612.github.io/pob-mcp-poe2/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Path of Exile 2 MCP Server (PoB2) — 141 AI Build Tools">
+  <meta name="twitter:description" content="Open-source MCP server for Path of Exile 2 and Path of Building 2. 141 tools for builds, passive tree, items, runes, trade and boss readiness.">
+  <meta name="theme-color" content="#0d0b0a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314110e'/%3E%3Cpath d='M32 8 46 30 32 56 18 30z' fill='%23f0a020'/%3E%3Cpath d='M32 8v48L18 30z' fill='%23c87810'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0d0b0a;
+      --panel: #16120f;
+      --panel-2: #1d1713;
+      --border: #33271d;
+      --text: #f3ece3;
+      --muted: #b6a896;
+      --accent: #f0a020;
+      --accent-2: #ff7a45;
+      --green: #7ee787;
+      --code-bg: #0a0908;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 520px at 50% -10%, #2a1b0d 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+    header.site {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 20px 0; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); letter-spacing: .2px; }
+    .brand .gem { width: 22px; height: 22px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); transform: rotate(45deg); border-radius: 5px; display: inline-block; }
+    nav.top { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+    nav.top a { color: var(--muted); }
+    nav.top a:hover { color: var(--accent); text-decoration: none; }
+    .hero { padding: 68px 0 40px; text-align: center; }
+    .eyebrow { display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--border); background: rgba(240,160,32,.07); border-radius: 999px; padding: 5px 12px; margin-bottom: 18px; }
+    h1 { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -1px; }
+    h1 span { color: var(--accent); }
+    .lead { font-size: clamp(16px, 2vw, 20px); color: var(--muted); max-width: 800px; margin: 0 auto 26px; }
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
+    .badge { font-size: 12.5px; color: var(--muted); border: 1px solid var(--border); background: var(--panel); border-radius: 999px; padding: 4px 11px; }
+    .badge b { color: var(--text); font-weight: 600; }
+    .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; border: 1px solid var(--border); color: var(--text); background: var(--panel); }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a1008; border-color: transparent; }
+    .btn.primary:hover { filter: brightness(1.06); }
+    section { padding: 34px 0; }
+    h2 { font-size: clamp(24px, 3.2vw, 34px); margin: 0 0 10px; letter-spacing: -.4px; }
+    .sub { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .card .ico { font-size: 20px; margin-bottom: 8px; display: block; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    p code, li code, td code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: .9em; }
+    .steps { counter-reset: step; display: grid; gap: 12px; }
+    .step { display: flex; gap: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+    .step::before { counter-increment: step; content: counter(step); flex: 0 0 28px; height: 28px; border-radius: 50%; background: rgba(240,160,32,.14); color: var(--accent); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+    .step h3 { margin: 0 0 4px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--accent); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+    td { color: var(--muted); }
+    details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+    summary { cursor: pointer; font-weight: 700; font-size: 15.5px; }
+    details p { color: var(--muted); margin: 10px 0 0; font-size: 14.5px; }
+    footer { border-top: 1px solid var(--border); margin-top: 26px; padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+    .note { font-size: 13px; color: var(--muted); }
+    @media (max-width: 640px) { .hero { padding-top: 44px; } nav.top { display: none; } }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "pob-mcp-poe2 — Path of Exile 2 MCP Server",
+        "alternateName": ["PoE2 MCP Server", "PoB2 MCP", "pob-mcp PoE2 fork"],
+        "description": "Free open-source Model Context Protocol (MCP) server for Path of Exile 2 (1.0.0c) and Path of Building 2 (PoB2 0.26.0). 141 tools for build analysis, live DPS/EHP calculations, passive tree editing, items, runes, trade pricing, leveling and boss readiness.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "programmingLanguage": "TypeScript",
+        "url": "https://gafgafgaf5612.github.io/pob-mcp-poe2/",
+        "codeRepository": "https://github.com/GafGafGaf5612/pob-mcp-poe2",
+        "downloadUrl": "https://github.com/GafGafGaf5612/pob-mcp-poe2/releases",
+        "softwareVersion": "1.0.1",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "keywords": "Path of Exile 2, PoE2, Path of Building 2, PoB2, MCP server, Model Context Protocol, Claude Desktop, Cursor, AI build planner, PoE2 trade"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is an MCP server for Path of Exile 2?",
+            "acceptedAnswer": { "@type": "Answer", "text": "An MCP server exposes tools and data to AI assistants. pob-mcp-poe2 exposes Path of Building 2 — build files, passive tree, items, skills, runes, trade pricing and PoB2's calculation engine — so Claude, Cursor and any MCP client can analyze and edit PoE2 builds with real numbers." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with Claude Desktop, Claude Code and Cursor?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Any MCP-compatible client that launches a stdio server works, including Claude Desktop, Claude Code, Cursor and Windsurf. Use the same command, args and env configuration block." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need the Path of Exile 2 trade API?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Build analysis, live calculations, passive tree editing, items, runes and audits work offline. Trade tools are optional and enabled with POE_TRADE_ENABLED=true; authenticated weighted searches also need POE_SESSION_ID." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need Path of Building 2 installed?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The 41 XML/data-only tools work with build files alone. Live calculations, tree edits, item simulations and PoB2 parity tools require a Path of Building 2 0.26.0 install or checkout plus a LuaJIT executable (POB_CMD) through the Lua bridge." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is pob-mcp-poe2 free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is open source under GPL-3.0." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="brand" href="./"><span class="gem" aria-hidden="true"></span>pob-mcp-poe2</a>
+      <nav class="top" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#tools">Tools</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/GafGafGaf5612/pob-mcp-poe2">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="eyebrow">Path of Exile 2 · PoB2 · Model Context Protocol</span>
+        <h1>Path of Exile 2 <span>MCP Server</span><br>for Path of Building 2</h1>
+        <p class="lead">Connect Claude, Cursor or any MCP client to <strong>PoB2's real calculation engine</strong>. 141 tools for PoE2 builds: DPS/EHP, passive tree, items, runes, trade pricing, leveling and boss readiness.</p>
+        <div class="badges" aria-label="Project status">
+          <span class="badge">Game <b>PoE2 1.0.0c</b></span>
+          <span class="badge">Engine <b>PoB2 0.26.0</b></span>
+          <span class="badge"><b>141</b> MCP tools</span>
+          <span class="badge">Parity <b>113 ok / 0 errors</b></span>
+          <span class="badge">License <b>GPL-3.0</b></span>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/GafGafGaf5612/pob-mcp-poe2">View on GitHub</a>
+          <a class="btn" href="#quick-start">Quick start</a>
+          <a class="btn" href="https://github.com/GafGafGaf5612/pob-mcp-poe2#readme">Full README</a>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2>Everything an AI agent needs for PoE2 builds</h2>
+        <p class="sub">The server runs the unmodified Path of Building 2 engine over a LuaJIT stdio bridge, so the numbers match PoB2 instead of heuristics.</p>
+        <div class="grid">
+          <article class="card"><span class="ico" aria-hidden="true">⚔️</span><h3>Live DPS &amp; EHP</h3><p>Real PoB2 calculations for any loaded build, skill, item swap, flask toggle or passive change — without editing the file.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">🌳</span><h3>Passive tree &amp; specs</h3><p>Search nodes, allocate or remove paths, rank notables and masteries, manage specs, and convert tree versions.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">💎</span><h3>Items, runes &amp; crafting</h3><p>Parse clipboard item text, equip gear, socket runes, search PoB2's item DB, classify affixes and suggest crafts.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">🪙</span><h3>PoE2 trade pricing</h3><p>Optional trade2 integration: 4–20 listing bands, 4th-lot price, medians, shopping lists and budget builds in Exalted/chaos/divine.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">🧠</span><h3>PoB2 parity</h3><p>Sets, loadouts, minions, power report, Calcs breakdown, compare sessions, share codes, character import and undo.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">🛡️</span><h3>Audits &amp; boss readiness</h3><p>Point budget, implicits, gems vs sockets, mana/life sustain, resistances, ailment and boss-readiness checks in one call.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">📈</span><h3>Leveling &amp; no-trade mode</h3><p>Stage-by-stage leveling plans, gem availability, measured tree growth and budget/no-trade builds using real data.</p></article>
+          <article class="card"><span class="ico" aria-hidden="true">🔌</span><h3>Any MCP client</h3><p>Standard stdio MCP server: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code extensions or custom agents.</p></article>
+        </div>
+      </section>
+
+      <section id="quick-start">
+        <h2>Quick start</h2>
+        <p class="sub">Requires Node.js 20+. For live calculations you also need Path of Building 2 0.26.0 and a command-line LuaJIT executable.</p>
+        <div class="steps">
+          <div class="step"><div><h3>Clone and build</h3><pre><code>git clone https://github.com/GafGafGaf5612/pob-mcp-poe2.git
+cd pob-mcp-poe2
+npm install
+npm run build</code></pre></div></div>
+          <div class="step"><div><h3>Point it at PoB2 and your builds</h3><p>Set <code>POB_LUA_ENABLED=true</code>, <code>POB2_ROOT</code> to your PoB2 install or checkout <code>src/</code>, <code>POB_CMD</code> to LuaJIT, and <code>POB_DIRECTORY</code> to your builds folder. <code>POB_GAME</code> defaults to <code>poe2</code>.</p></div></div>
+          <div class="step"><div><h3>Add the MCP server to your AI client</h3><pre><code>{
+  "mcpServers": {
+    "pob": {
+      "command": "node",
+      "args": ["/absolute/path/to/pob-mcp-poe2/build/index.js"],
+      "env": {
+        "POB_LUA_ENABLED": "true",
+        "POB2_ROOT": "/path/to/Path of Building Community (PoE2)",
+        "POB_CMD": "/absolute/path/to/luajit",
+        "POB_DIRECTORY": "/absolute/path/to/pob-mcp-poe2/builds"
+      }
+    }
+  }
+}</code></pre></div></div>
+          <div class="step"><div><h3>Ask your agent</h3><p>“Load my PoE2 build, audit resistances and mana sustain, then find the best 5 passive nodes for damage.”</p></div></div>
+        </div>
+        <p class="note">See the <a href="https://github.com/GafGafGaf5612/pob-mcp-poe2#readme">README</a> for the full configuration, environment variables and Lua bridge setup.</p>
+      </section>
+
+      <section id="tools">
+        <h2>141 MCP tools for Path of Exile 2</h2>
+        <p class="sub">The tool set grows with the enabled capabilities: 41 tools with XML/data only, 129 with the Lua bridge, 141 with Lua and the optional Trade API.</p>
+        <table>
+          <thead><tr><th>Area</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr><td>Build files</td><td>List, analyze, compare, export and snapshot builds; watch the builds directory for changes.</td></tr>
+            <tr><td>Live engine</td><td>Load or create builds, edit the tree, add items and gems, toggle flasks, read stats, export every calculated stat.</td></tr>
+            <tr><td>Optimization</td><td>Defensive layers, optimal nodes, masteries, anointments, skill links, crafting advice, Watcher's Eye suggestions.</td></tr>
+            <tr><td>PoB2 parity</td><td>Sets, loadouts, minions, power report, Calcs breakdown, compare session, tree conversion, share code, character import, runes, party buffs, undo.</td></tr>
+            <tr><td>Trade (optional)</td><td>Weighted searches, price bands, shopping lists, budget builds, resistance gear, cluster jewels and poe.ninja currency rates.</td></tr>
+            <tr><td>Data &amp; checks</td><td>PoE2 1.0.0c client tables, affix tiers, item parser, point budget, sockets, implicits, sustain and boss-readiness audits.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <details open><summary>What is an MCP server for Path of Exile 2?</summary><p>An MCP (Model Context Protocol) server exposes tools and data to AI assistants. pob-mcp-poe2 exposes Path of Building 2 — build files, passive tree, items, skills, runes, trade pricing and PoB2's calculation engine — so Claude, Cursor and any MCP client can analyze and edit PoE2 builds with real numbers.</p></details>
+        <details><summary>Does it work with Claude Desktop, Claude Code and Cursor?</summary><p>Yes. Any MCP-compatible client that launches a stdio server works, including Claude Desktop, Claude Code, Cursor and Windsurf. Use the same <code>command</code>, <code>args</code> and <code>env</code> block.</p></details>
+        <details><summary>Do I need the Path of Exile 2 trade API?</summary><p>No. Build analysis, live calculations, passive tree editing, items, runes and audits work offline. Trade tools are optional and enabled with <code>POE_TRADE_ENABLED=true</code>; authenticated weighted searches also need <code>POE_SESSION_ID</code>.</p></details>
+        <details><summary>Do I need Path of Building 2 installed?</summary><p>The 41 XML/data-only tools work with build files alone. Live calculations, tree edits, item simulations and PoB2 parity tools require Path of Building 2 0.26.0 plus a LuaJIT executable (<code>POB_CMD</code>) through the Lua bridge.</p></details>
+        <details><summary>Is pob-mcp-poe2 free?</summary><p>Yes. It is open source under GPL-3.0.</p></details>
+      </section>
+    </main>
+
+    <footer>
+      <div class="row">
+        <div><strong>pob-mcp-poe2</strong> — Path of Exile 2 MCP server for Path of Building 2.</div>
+        <div><a href="https://github.com/GafGafGaf5612/pob-mcp-poe2">GitHub</a> · <a href="https://github.com/GafGafGaf5612/pob-mcp-poe2/releases">Releases</a> · <a href="https://github.com/GafGafGaf5612/pob-mcp-poe2/issues">Issues</a> · <a href="https://github.com/ianderse/pob-mcp">Upstream</a></div>
+      </div>
+      <p class="note">Path of Exile 2 is a trademark of Grinding Gear Games. This is an unofficial community project, not affiliated with or endorsed by Grinding Gear Games or the Path of Building Community.</p>
+    </footer>
+  </div>
+</body>
+</html>
