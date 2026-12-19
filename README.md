@@ -225,7 +225,7 @@ Notes:
 - `POB_GAME` defaults to `poe2` in this fork.
 - `POB_CMD` is a command-line LuaJIT executable, not a DLL. Check syntax support against your PoB2 revision (see [Setting up the Lua bridge](#setting-up-the-lua-bridge)).
 - Keep `POE_SESSION_ID` out of commits. The cross-platform launcher `run-pob-mcp.mjs` reads it from `.poe-session.env` next to the repo root (already in `.gitignore`).
-- For **Claude Code**, **Cursor**, **Windsurf** or any other MCP client, use the same `command` / `args` / `env` block in that client's MCP configuration. Point `args` at the absolute path of `build/index.js`.
+- For **Claude Code**, **Cursor**, **Windsurf** or any other MCP client, use the same `command` / `args` / `env` block in that client's MCP configuration. Point `args` at the absolute path of `build/index.js`. A copy-paste template is in [`claude_desktop_config.example.json`](claude_desktop_config.example.json).
 
 ## Configuration
 

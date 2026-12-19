@@ -2,11 +2,14 @@
   "mcpServers": {
     "pob": {
       "command": "node",
-      "args": [
-        "/CHANGE/THIS/PATH/pob-mcp-server/build/index.js"
-      ],
+      "args": ["/absolute/path/to/pob-mcp-poe2/build/index.js"],
       "env": {
-        "POB_DIRECTORY": "/Users/YOUR_USERNAME/Documents/Path of Building/Builds"
+        "POB_LUA_ENABLED": "true",
+        "POB_GAME": "poe2",
+        "POB2_ROOT": "/path/to/Path of Building Community (PoE2)",
+        "POB_CMD": "/absolute/path/to/luajit",
+        "POB_DIRECTORY": "/absolute/path/to/pob-mcp-poe2/builds",
+        "POE_TRADE_ENABLED": "false"
       }
     }
   }
